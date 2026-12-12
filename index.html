@@ -131,7 +131,34 @@ h2.sys{font-variant:small-caps;letter-spacing:.06em;font-size:19px;color:var(--i
 .qseen{margin:4px 0}.qlab{font-variant:small-caps;letter-spacing:.05em;font-size:13px;color:var(--ink2);margin-bottom:3px}
 .qchip{display:inline-block;font-size:12.5px;padding:2px 9px;margin:2px 3px 2px 0;border-radius:12px;background:var(--ink);color:var(--paper)}
 .qchip.neg{background:var(--ok)}.qchip.ign{background:transparent;color:var(--ink2);border:1px dashed var(--ink2);text-decoration:line-through}
-.qalert{background:#f6dcd2;border-left:4px solid var(--rust);padding:7px 10px;margin:6px 0;font-size:13.5px;border-radius:0 6px 6px 0}
+/* safety alerts (one panel, every tab) */
+.alertpanel{display:none;margin:0 0 8px}.alertpanel.on{display:block}
+.al-h{font-variant:small-caps;letter-spacing:.06em;font-size:13.5px;color:var(--ink);margin:2px 0 3px}.al-h span{color:var(--ink2);font-size:12px;letter-spacing:.02em;margin-left:6px}
+.al{border:1px solid var(--line);border-left:5px solid var(--ink);border-radius:0 7px 7px 0;margin:4px 0;background:#fff;box-shadow:var(--shadow);overflow:hidden}
+.al-critical{border-left-color:var(--red);background:#f6dcd2}.al-warning{border-left-color:var(--amber);background:#f8edd6}.al-reminder{border-left-color:var(--ink2);background:#eef0f2}
+.al.ack{background:#efece6;border-left-color:#b9b2a3;box-shadow:none;opacity:.75}
+.al-top{display:block;width:100%;text-align:left;font-family:inherit;color:var(--ink);background:transparent;border:none;padding:6px 10px;cursor:pointer;min-width:0}
+.al-row{display:flex;align-items:baseline;gap:8px;min-width:0}
+.al-lv{flex:0 0 auto;font-variant:small-caps;letter-spacing:.05em;font-size:11.5px;font-weight:bold;color:#fff;background:var(--ink);border-radius:10px;padding:0 8px}
+.al-critical .al-lv{background:var(--red)}.al-warning .al-lv{background:var(--amber)}.al-reminder .al-lv{background:var(--ink2)}.al.ack .al-lv{background:#9a8f76}
+.al-t{flex:1 1 auto;font-weight:bold;font-size:13.5px;min-width:0}.al.ack .al-t{font-weight:normal;font-size:12.5px;color:var(--ink2)}
+.al-chev{flex:0 0 auto;color:var(--ink2);font-size:11px}
+.al-tr{display:block;font-size:12.5px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.al-body{padding:2px 12px 10px;font-size:13px;border-top:1px dashed var(--line);background:rgba(255,255,255,.55)}
+.al-sec{margin:7px 0 0}.al-sec b{display:block;font-variant:small-caps;letter-spacing:.05em;font-size:12.5px;color:var(--rust)}
+.al-sec p{margin:1px 0}.al-sec ol{margin:2px 0;padding-left:20px}.al-sec li{margin:2px 0}
+.al-src{font-size:11px;color:#8a7c5e;font-style:italic;margin-top:7px}
+.al-ack{font-family:inherit;font-size:12.5px;margin-top:8px;padding:4px 12px;border-radius:5px;border:1px solid var(--ink);background:var(--paper2);color:var(--ink);cursor:pointer}
+@media(pointer:coarse){.al-top{min-height:44px}.al-ack{min-height:44px;font-size:15px}.al-t{font-size:15px}.al-tr{font-size:13.5px}}
+@media print{.alertpanel{display:none!important}}
+/* this patient's treatment (Treatment tab) */
+.txpt{background:var(--paper2);border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:10px 0}
+.txpt-h{font-variant:small-caps;letter-spacing:.05em;font-size:14px;color:var(--ink)}
+.txpt-chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.txpt-dates{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:12.5px;color:var(--ink2)}
+.txpt-dates label{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.txdate{font-family:inherit;font-size:13px;padding:3px 6px;border:1px solid var(--line);border-radius:5px;background:#fff;color:var(--ink)}
+@media(pointer:coarse){.txdate{min-height:44px;font-size:16px}}
 .qrow{background:var(--paper2);border:1px solid var(--line);border-radius:7px;padding:8px 12px;margin:7px 0;box-shadow:var(--shadow)}
 .qtop{display:flex;align-items:center;gap:8px}.qn{font-weight:bold;color:var(--rust);min-width:16px}
 .qdx{font-weight:bold;flex:1 1 auto}.qwhy{font-size:12.5px;color:var(--ink2);margin-top:3px}
@@ -296,12 +323,12 @@ body.onquick .mobjump{display:none!important}
 
 <div class="layout">
   <div class="main">
+    <div id="alertpanel" class="alertpanel" aria-live="polite"></div>
     <div id="v-quick" class="view">
       <div class="hint"><b>Quick differential.</b> Type what the patient has, in your own words — age, laterality, course, signs, imaging, results. Negatives count too (“no vitritis”, “no synechiae”) and clinic shorthand (bilat, PS, AAU, KPs, LBP, 68F, x3). It ranks the differential, shows what fits and what argues against, and suggests next tests. Anything you tap in the other tabs or enter in Results feeds the same list. Runs on the phone; nothing is sent or saved. <button class="sumbtn" onclick="quickExample()">Example</button> <button class="sumbtn" onclick="quickClear()">Clear</button></div>
       <details class="qpickwrap"><summary>Tap to add findings</summary><div id="qpicks"></div></details>
       <textarea id="qtext" class="qtext" rows="5" placeholder="e.g. 34 yo woman, bilateral, mutton-fat KP, iris nodules, snowballs, candle-wax, cough, erythema nodosum, no back pain"></textarea>
       <div id="qseen" class="qseen"></div>
-      <div id="qalerts"></div>
       <div id="qout"></div>
       <div class="sysnote">One differential for the whole tool: specific findings count for more, and rare diagnoses need more evidence. Keyword matching for decision support — check the “Recognised” list.</div>
     </div>
@@ -350,6 +377,11 @@ body.onquick .mobjump{display:none!important}
       <div class="interp" id="interp"></div>
     </div>
     <div id="v-tx" class="view">
+      <div class="txpt" id="txpt">
+        <div class="txpt-h">This patient's treatment (current or planned)</div>
+        <div class="txpt-chips" id="txptchips"></div>
+        <div class="txpt-dates"><label>Treatment started <input type="date" class="txdate" data-k="start"></label><label>Last monitoring bloods <input type="date" class="txdate" data-k="bloods"></label></div>
+      </div>
       <div class="hint"><b>Treatment &amp; monitoring.</b> A memory aid for the steroid ladder, steroid-sparing agents, the first treatment of the main infections, macular oedema, surgery, JIA uveitis and vaccination, drawn from your notes, BCSC and UK guidance. <b>Check every dose against the BNF and your local protocol before prescribing</b> — each card names its source. Doses were checked against those sources in November 2026.</div>
       <div id="txgrid"></div>
     </div>
@@ -1943,6 +1975,191 @@ function interpret(){
  return out;
 }
 
+/* ==================== SAFETY ALERT WORDING — START (paste signed-off wording here) ====================
+   One entry per alert. Only the wording lives here; when each alert fires is decided in ALERT_RULES below.
+   Fields:  id (do not change) · level ('critical' | 'warning' | 'reminder') · title (one line)
+            triggerText  — "what triggered it"; {findings} is replaced live by the matching findings and the tab each came from
+            next         — ordered list of steps
+            why          — why it matters
+            changes      — what finding would change the decision (may be "")
+            escalate     — when to stop and seek senior / specialist help
+            source       — reference
+            alt          — (pregnancy-teratogen only) the wording used when it shows as a 'reminder' because no teratogenic drug is recorded
+            ifSteroid    — (iop only) extra line shown when a steroid is recorded
+   Text marked [wording pending sign-off] is a placeholder. Titles of the six alerts that existed on Quick DDx keep that wording. */
+const ALERTS=[
+ {id:"steroid-before-infection", level:"critical",
+  title:"Exclude syphilis and TB before steroid or immunosuppression",
+  triggerText:"{findings}",
+  next:["Always exclude syphilis (serology) and TB (IGRA) before steroids or immunosuppression.","[wording pending sign-off]"],
+  why:"[wording pending sign-off]", changes:"[wording pending sign-off]", escalate:"[wording pending sign-off]",
+  source:"Existing Quick DDx alert; [wording pending sign-off]"},
+ {id:"retinitis", level:"critical",
+  title:"Retinitis = infection until proven otherwise",
+  triggerText:"{findings}",
+  next:["Aqueous PCR.","Don't give steroid without antimicrobial cover.","[wording pending sign-off]"],
+  why:"[wording pending sign-off]", changes:"[wording pending sign-off]", escalate:"[wording pending sign-off]",
+  source:"Existing Quick DDx alert; [wording pending sign-off]"},
+ {id:"endophthalmitis", level:"critical",
+  title:"Post-op inflammation with hypopyon or pain: endophthalmitis",
+  triggerText:"{findings}",
+  next:["Same-day tap and inject.","[wording pending sign-off]"],
+  why:"[wording pending sign-off]", changes:"[wording pending sign-off]", escalate:"[wording pending sign-off]",
+  source:"Existing Quick DDx alert; [wording pending sign-off]"},
+ {id:"pregnancy-teratogen", level:"critical",
+  title:"Pregnancy with a potentially teratogenic drug [wording pending sign-off]",
+  triggerText:"{findings}",
+  next:["[wording pending sign-off]"],
+  why:"[wording pending sign-off]", changes:"[wording pending sign-off]", escalate:"[wording pending sign-off]",
+  source:"[wording pending sign-off]",
+  alt:{level:"reminder", title:"Pregnant, breastfeeding or planning pregnancy: check before choosing treatment [wording pending sign-off]",
+   next:["[wording pending sign-off]"], why:"[wording pending sign-off]", changes:"", escalate:"[wording pending sign-off]"}},
+ {id:"live-vaccine", level:"critical",
+  title:"Live vaccine with immunosuppression [wording pending sign-off]",
+  triggerText:"{findings}",
+  next:["[wording pending sign-off]"],
+  why:"[wording pending sign-off]", changes:"[wording pending sign-off]", escalate:"[wording pending sign-off]",
+  source:"[wording pending sign-off]"},
+ {id:"lymphoma", level:"warning",
+  title:"Over 50 with vitritis: think vitreoretinal lymphoma",
+  triggerText:"{findings}",
+  next:["Think vitreoretinal lymphoma, especially if it is steroid-resistant.","[wording pending sign-off]"],
+  why:"[wording pending sign-off]", changes:"[wording pending sign-off]", escalate:"[wording pending sign-off]",
+  source:"Existing Quick DDx alert; [wording pending sign-off]"},
+ {id:"immunosuppressed", level:"warning",
+  title:"Immunosuppressed: atypical presentations are the rule",
+  triggerText:"{findings}",
+  next:["Consider CMV, VZV (PORN), toxoplasma, syphilis, fungal — atypical presentations are the rule.","[wording pending sign-off]"],
+  why:"[wording pending sign-off]", changes:"[wording pending sign-off]", escalate:"[wording pending sign-off]",
+  source:"Existing Quick DDx alert; [wording pending sign-off]"},
+ {id:"serous-rd", level:"warning",
+  title:"Unilateral serous RD: also consider posterior scleritis and CSC",
+  triggerText:"{findings}",
+  next:["Also consider posterior scleritis (B-scan T-sign) and CSC.","[wording pending sign-off]"],
+  why:"[wording pending sign-off]", changes:"[wording pending sign-off]", escalate:"[wording pending sign-off]",
+  source:"Existing Quick DDx alert; [wording pending sign-off]"},
+ {id:"iop", level:"warning",
+  title:"Raised intraocular pressure [wording pending sign-off]",
+  triggerText:"{findings}",
+  ifSteroid:"A steroid is recorded: consider a steroid response as well as uveitic causes. [wording pending sign-off]",
+  next:["[wording pending sign-off]"],
+  why:"[wording pending sign-off]", changes:"[wording pending sign-off]", escalate:"[wording pending sign-off]",
+  source:"[wording pending sign-off]"},
+ {id:"monitoring-overdue", level:"reminder",
+  title:"Monitoring bloods may be due [wording pending sign-off]",
+  triggerText:"{findings}",
+  next:["[wording pending sign-off]"],
+  why:"[wording pending sign-off]", changes:"", escalate:"[wording pending sign-off]",
+  source:"[wording pending sign-off]"}
+];
+/* ==================== SAFETY ALERT WORDING — END ==================== */
+
+/* ---- Safety alert engine: one deduplicated list, from every tab ---- */
+/* Monitoring interval: [interval pending sign-off] */
+const MONITOR_RULE={bloodsMonths:3, noBloodsWeeks:4};
+const TXP_DRUGS=[["topsteroid","Topical steroid"],["syssteroid","Systemic steroid"],["mtx","Methotrexate"],["mmf","Mycophenolate"],
+ ["aza","Azathioprine"],["cni","Ciclosporin / tacrolimus"],["bio","Adalimumab / infliximab / other biologic"]];
+const TXP={d:{},start:"",bloods:""};      // this patient's treatment, current or planned (Treatment tab)
+const alertAck=new Set(), alertOpen=new Set(); let _alertsReady=false;
+const ATAB={quick:"Quick DDx",hx:"History",ros:"Review of systems",exam:"Eye signs",img:"Imaging",invest:"Investigations",labs:"Results",tx:"Treatment"};
+const ALEVEL={critical:0,warning:1,reminder:2};
+function computeAlerts(){
+ const qk=window._quick||{}, seen=qk.seen||[], txt=qExpand(qk.raw||'');
+ const I=(t,tab)=>({t,tab}), sum=(...a)=>[].concat(...a);
+ const qL=(...ls)=>ls.filter(l=>seen.some(([s,n])=>n===0&&s===l)).map(l=>I(l,'quick'));
+ const qRe=(re,skip)=>{const m=new RegExp(re.source,'g');let r;while((r=m.exec(txt))){if(!qNegated(txt,r.index)&&!(skip&&skip(r)))return [I('“'+r[0].trim()+'”','quick')];if(m.lastIndex===r.index)m.lastIndex++;}return [];};
+ const yes=(...ids)=>ids.filter(id=>flagged.has(id)).map(id=>I(shortQ(qText[id]),id[0]==='h'?'hx':'ros'));
+ const sg=(...ids)=>ids.filter(id=>examSel.has(id)).map(id=>I(examMeta[id].t,examMeta[id].src==='img'?'img':'exam'));
+ const pf=(...ks)=>ks.filter(k=>PB.flags[k]).map(k=>I((PB_FLAGS.find(f=>f.k===k)||{}).l||k,'invest'));
+ const tx=(...ks)=>ks.filter(k=>TXP.d[k]).map(k=>I(TXP_DRUGS.find(d=>d[0]===k)[1],'tx'));
+ const topical=r=>/topical|drops?\s*$/.test(txt.slice(Math.max(0,r.index-22),r.index))||/^[a-z]*\s*(eye ?)?drops?\b/.test(txt.slice(r.index+r[0].length,r.index+r[0].length+16));
+ // --- shared findings ---
+ const sysTx=sum(tx('syssteroid','mtx','mmf','aza','cni','bio'),yes('h3_2'),pf('antitnf'),
+   qRe(/\bsteroid|prednisol|methylpred|immunosupp|methotrexate|\bmtx\b|mycophenol|\bmmf\b|azathioprin|ciclosporin|cyclosporin|tacrolimus|adalimumab|humira|infliximab|biologic|rituximab|anti-?tnf|cyclophosph|chemo/,topical));
+ const immuno=sum(qL('immunosuppressed','HIV'),yes('h3_2','r12_0'),pf('immuno'),lab.hiv==='positive'?[I('HIV serology positive','labs')]:[]);
+ const steroidAny=sum(tx('topsteroid','syssteroid'),qRe(/\bsteroid|prednisol|dexameth/));
+ const out=[];
+ const fire=(id,parts,opt)=>{const def=ALERTS.find(a=>a.id===id);if(!def)return;
+   let d=def,level=def.level;if(opt&&opt.alt&&def.alt){d=Object.assign({},def,def.alt);level=def.alt.level;}
+   const fmt=items=>{const u=[];items.forEach(i=>{const s=i.t+' ('+ATAB[i.tab]+')';if(!u.includes(s))u.push(s);});return u.join(' · ');};
+   const findings=parts.filter(p=>p[1].length||p[2]).map(([lbl,items,extra])=>(lbl?lbl+': ':'')+(items.length?fmt(items):'')+(extra?(items.length?' · ':'')+extra:'')).join('; ');
+   let trig=(d.triggerText||'{findings}').replace('{findings}',findings);
+   if(opt&&opt.note)trig+=' '+opt.note;
+   out.push({id,level,key:id+':'+level,def:d,trigger:trig,tabs:[...new Set(parts.flatMap(p=>p[1].map(i=>ATAB[i.tab])))]});};
+ // 1 steroid-before-infection: syphilis excluded = treponemal non-reactive; TB excluded = IGRA negative, or TST under 5 mm
+ const synEx=lab.trep==='non-reactive', tbEx=lab.igra==='negative'||lab.tst==='0 mm (no reaction)'||lab.tst==='1–4 mm';
+ if(sysTx.length&&!(synEx&&tbEx)){
+   const st=[];if(!synEx)st.push('syphilis '+(lab.trep==='reactive'?'treponemal test REACTIVE':'not recorded as excluded'));
+   if(!tbEx)st.push('TB '+(lab.igra==='positive'?'IGRA POSITIVE':lab.igra==='indeterminate'?'IGRA indeterminate':'not recorded as excluded')+(lab.tst&&lab.tst!=='not done'&&!tbEx?' (TST '+lab.tst+')':''));
+   fire('steroid-before-infection',[['Steroid / immunosuppression',sysTx],['Results',[],st.join('; ')]]);}
+ // 2 retinitis
+ const ret=sum(sg('8_0','8_1','8_2','i0_3'),pf('retinitis'),seen.filter(([s,n])=>n===0&&/retinitis|necrosis|satellite|haemorrhagic/.test(s)).map(([s])=>I(s,'quick')));
+ if(ret.length)fire('retinitis',[['',ret]]);
+ // 3 endophthalmitis
+ const surg=sum(yes('h5_0'),pf('trauma'),qL('recent eye surgery'));
+ const inflam=sum(sg('2_0','2_1','2_2'),/^4\+/.test(sunVal.flare||'')?[I('AC flare '+sunVal.flare,'exam')]:[],yes('h1_0','h1_4'),qL('hypopyon','fibrin','acute / painful'));
+ if(surg.length&&inflam.length)fire('endophthalmitis',[['Recent surgery / injection',surg],['Pain / hypopyon / fibrin',inflam]]);
+ // 4 pregnancy-teratogen
+ const preg=sum(yes('r13_0','h7_10'),pf('preg'),qRe(/pregnan|breast-?feed|planning (a )?(baby|pregnancy|conception|family)|trying to conceive|post-?partum/));
+ const terat=sum(tx('mtx','mmf'),qRe(/methotrexate|\bmtx\b|mycophenol|\bmmf\b|cellcept/));
+ if(preg.length)fire('pregnancy-teratogen',[['Pregnancy',preg],['Teratogenic drug',terat,terat.length?'':'none recorded']],{alt:!terat.length});
+ // 5 live-vaccine
+ const live=sum(yes('h4_2'),qRe(/live vaccin|\bmmr\b|yellow fever|varicella vaccin|chickenpox vaccin|zostavax|oral typhoid|nasal flu|\blaiv\b/));
+ const isAll=sum(sysTx,immuno);
+ if(live.length&&isAll.length)fire('live-vaccine',[['Vaccine',live],['Immunosuppression',isAll]]);
+ // 6 lymphoma
+ const age=qk.age;
+ const old=sum(age!=null&&age>50?[I('age '+age,'quick')]:[],yes('h0_1'),PB.age==='older'?[I('Age band: adult >50','invest')]:[]);
+ const vit=sum(sg('7_0','7_1','7_3','7_4'),sunVal.haze&&!/^0 /.test(sunVal.haze)?[I('Vitreous haze '+sunVal.haze.split(' ')[0],'exam')]:[],qL('vitritis','dense vitritis','sheets of vitreous cells'));
+ if(old.length&&vit.length)fire('lymphoma',[['Age over 50',old],['Vitritis',vit]]);
+ // 7 immunosuppressed
+ if(immuno.length)fire('immunosuppressed',[['',immuno]]);
+ // 8 serous-rd (unilateral = not recorded as bilateral anywhere)
+ const srd=sum(sg('9_2','i0_2','i1_3','i4_1'),qL('serous RD'));
+ const bil=sum(qL('bilateral'),PB.lat==='bilateral'?[I('bilateral','invest')]:[],yes('h2_3'));
+ if(srd.length&&!bil.length)fire('serous-rd',[['',srd,'not recorded as bilateral']]);
+ // 9 iop: raised IOP anywhere, or an IOP over 21 typed in Quick DDx
+ const iopN=[];{const m=/\b(?:iop|intraocular pressure|pressures?)\s*(?:of|is|was|=|:|at|now)?\s*(\d{1,2})\b/g;let r;while((r=m.exec(txt))){if(!qNegated(txt,r.index)&&+r[1]>21)iopN.push(I('IOP '+r[1],'quick'));}}
+ const iop=sum(sg('5_0'),pf('iop'),qL('raised IOP'),iopN);
+ if(iop.length){const d=ALERTS.find(a=>a.id==='iop');fire('iop',[['',iop],['Steroid',steroidAny]],{note:steroidAny.length&&d?d.ifSteroid:''});}
+ // 10 monitoring-overdue: systemic immunosuppressant + dates
+ const imm=tx('mtx','mmf','aza','cni','bio');
+ if(imm.length&&(TXP.start||TXP.bloods)){
+   const now=new Date(), day=864e5; let due=false, why='';
+   if(TXP.bloods){const b=new Date(TXP.bloods+'T00:00:00'),lim=new Date(b);lim.setMonth(lim.getMonth()+MONITOR_RULE.bloodsMonths);
+     if(now>lim){due=true;why='last monitoring bloods '+TXP.bloods+' (over '+MONITOR_RULE.bloodsMonths+' months ago)';}}
+   else{const s=new Date(TXP.start+'T00:00:00');if(now-s>MONITOR_RULE.noBloodsWeeks*7*day){due=true;why='treatment started '+TXP.start+', no monitoring bloods recorded (over '+MONITOR_RULE.noBloodsWeeks+' weeks)';}}
+   if(due)fire('monitoring-overdue',[['',imm,why]]);}
+ return out.sort((a,b)=>ALEVEL[a.level]-ALEVEL[b.level]);
+}
+const aEsc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+function renderAlerts(){
+ if(!_alertsReady)return;
+ const act=computeAlerts(), keys=new Set(act.map(a=>a.key));
+ if(!_restoring)[...alertAck].forEach(k=>{if(!keys.has(k))alertAck.delete(k);});
+ [...alertOpen].forEach(k=>{if(!keys.has(k))alertOpen.delete(k);});
+ const box=document.getElementById('alertpanel');if(!box)return;
+ if(!act.length){box.innerHTML='';box.classList.remove('on');return;}
+ const rows=[...act].sort((a,b)=>(alertAck.has(a.key)-alertAck.has(b.key))||(ALEVEL[a.level]-ALEVEL[b.level]));
+ const n=l=>act.filter(a=>a.level===l&&!alertAck.has(a.key)).length;
+ const cnt=['critical','warning','reminder'].filter(n).map(l=>n(l)+' '+l).join(' · ');
+ const LV={critical:'Critical',warning:'Warning',reminder:'Reminder'};
+ box.innerHTML=`<div class="al-h">Safety alerts${cnt?' <span>'+cnt+'</span>':''}</div>`+rows.map(a=>{
+   const d=a.def, ack=alertAck.has(a.key), open=alertOpen.has(a.key);
+   const sec=(h,b)=>b&&String(b).trim()?`<div class="al-sec"><b>${h}</b>${b}</div>`:'';
+   return `<div class="al al-${a.level}${ack?' ack':''}${open?' open':''}" data-k="${a.key}" data-id="${a.id}">
+    <button type="button" class="al-top" aria-expanded="${open}"><span class="al-row"><span class="al-lv">${ack?'✓ ':''}${LV[a.level]}</span><span class="al-t">${aEsc(d.title)}</span><span class="al-chev">${open?'▴':'▾'}</span></span>${ack?'':`<span class="al-tr">${aEsc(a.trigger)}</span>`}</button>
+    ${open?`<div class="al-body">${sec('What triggered it','<p>'+aEsc(a.trigger)+'</p>')}${sec('What to do next',(d.next||[]).length?'<ol>'+d.next.map(x=>'<li>'+aEsc(x)+'</li>').join('')+'</ol>':'')}${sec('Why it matters','<p>'+aEsc(d.why||'')+'</p>')}${d.changes?sec('What would change the decision','<p>'+aEsc(d.changes)+'</p>'):''}${sec('When to stop and get senior help','<p>'+aEsc(d.escalate||'')+'</p>')}
+     ${d.source?`<div class="al-src">Source: ${aEsc(d.source)}</div>`:''}
+     <button type="button" class="al-ack">${ack?'Undo acknowledgement':'Acknowledge for this case'}</button></div>`:''}</div>`;}).join('');
+ box.classList.add('on');
+}
+function alertClick(e){const a=e.target.closest('.al');if(!a)return;const k=a.dataset.k;
+ if(e.target.closest('.al-ack')){if(alertAck.has(k))alertAck.delete(k);else{alertAck.add(k);alertOpen.delete(k);}}
+ else if(e.target.closest('.al-top')){if(alertOpen.has(k))alertOpen.delete(k);else alertOpen.add(k);}
+ else return;
+ renderAlerts();buildSummary();}
+
 /* ============ RENDER ============ */
 const flagged=new Set(); const qDx={}; const qText={}; const qTests={};
 function renderQ(container,data,prefix){
@@ -2022,6 +2239,13 @@ function atlasLinks(a){const e=encodeURIComponent,ext='target="_blank" rel="noop
 document.getElementById('txgrid').innerHTML=TX.map(G=>`<h2 class="sys">${G.group}</h2>${G.note?`<div class="sysnote">${G.note}</div>`:''}`+G.cards.map(c=>`<details class="atlas"><summary><span class="at-dx">${c.t}</span>${c.tag?`<span class="at-tag">${c.tag}</span>`:''}</summary>
  <div class="at-body">${c.rows.map(([m,t])=>`<div class="at-row"><span class="at-m" style="flex-basis:86px">${m}</span><span>${t}</span></div>`).join('')}
  <div class="at-links">Source: ${c.src}</div></div></details>`).join('')).join('');
+/* this patient's treatment, current or planned: feeds the safety alerts and the saved case */
+document.getElementById('txptchips').innerHTML=TXP_DRUGS.map(([k,l])=>`<button type="button" class="pbchip txchip" data-t="${k}">${l}</button>`).join('');
+function syncTxp(){document.querySelectorAll('.txchip').forEach(b=>b.classList.toggle('on',!!TXP.d[b.dataset.t]));
+ document.querySelectorAll('.txdate').forEach(i=>{i.value=TXP[i.dataset.k]||'';});}
+document.querySelectorAll('.txchip').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.t;if(TXP.d[k])delete TXP.d[k];else TXP.d[k]=true;syncTxp();renderAlerts();buildSummary();}));
+document.querySelectorAll('.txdate').forEach(i=>['input','change'].forEach(ev=>i.addEventListener(ev,()=>{TXP[i.dataset.k]=i.value||'';renderAlerts();buildSummary();})));
+document.getElementById('alertpanel').addEventListener('click',alertClick);
 /* ============ SUN 2021 CLASSIFICATION CRITERIA ============ */
 /* Transcribed from the criteria tables of the 25 SUN Working Group papers, Am J Ophthalmol 2021;228
    (overview: Jabs DA et al, Am J Ophthalmol 2021;228:96–105). A finding ticked once counts for every
@@ -2386,6 +2610,7 @@ function recompute(){
    ${against[d]?`<div class="qagainst">Against: ${[...new Set(against[d])].join(' · ')}</div>`:''}
    ${QTESTS[d]?`<div class="qtest"><b>Next:</b> ${QTESTS[d]}</div>`:''}
    ${QATLAS[d]?`<button class="qcard" type="button" onclick="qOpenAtlas('${QATLAS[d].replace(/'/g,"\\'")}')">Imaging signature →</button>`:''}</div>`).join('');
+ renderAlerts();
 }
 
 /* tabs */
@@ -2465,6 +2690,12 @@ function buildSummary(){
  L.push('UVEITIS WORKUP — SUMMARY');
  L.push('Generated by Uveitis Clinic Companion · decision-support, not a diagnosis');
  L.push('='.repeat(48));
+ // safety alerts (same engine as the panel)
+ if(_alertsReady){const al=computeAlerts();
+  if(al.length){L.push('','SAFETY ALERTS:');al.forEach(a=>{L.push('  • ['+a.level.toUpperCase()+'] '+a.def.title+' — '+(alertAck.has(a.key)?'acknowledged':'NOT acknowledged'));L.push('      Trigger: '+a.trigger);});}}
+ const txL=TXP_DRUGS.filter(([k])=>TXP.d[k]).map(([,l])=>l);
+ if(txL.length||TXP.start||TXP.bloods){L.push('','TREATMENT (current or planned):');if(txL.length)L.push('  • '+txL.join(', '));
+  if(TXP.start)L.push('  • Treatment started: '+TXP.start);if(TXP.bloods)L.push('  • Last monitoring bloods: '+TXP.bloods);}
  // positive history + ROS
  const posHx=[...flagged].filter(id=>id[0]==='h').map(id=>qText[id]);
  const posRos=[...flagged].filter(id=>id[0]==='r').map(id=>qText[id]);
@@ -2503,8 +2734,9 @@ function buildSummary(){
  const tset=[];
  flagged.forEach(id=>{const t=qTests[id];if(t)t.forEach(x=>{if(!tset.includes(x))tset.push(x);});});
  if(tset.length){L.push('','SUGGESTED NEXT TESTS:');tset.forEach(t=>L.push('  • '+t));}
- if(posHx.length+posRos.length+examSel.size+labLines.length+sunL.length+critM.length===0)L.push('','(Nothing entered yet — work through the tabs and this fills in.)');
+ if(posHx.length+posRos.length+examSel.size+labLines.length+sunL.length+critM.length+txL.length===0)L.push('','(Nothing entered yet — work through the tabs and this fills in.)');
  document.getElementById('summaryout').textContent=L.join('\n');
+ renderAlerts();
 }
 function copySummary(){buildSummary();const t=document.getElementById('summaryout').textContent;
  navigator.clipboard.writeText(t).then(()=>{const b=event.target;const o=b.textContent;b.textContent='Copied ✓';setTimeout(()=>b.textContent=o,1500);})
@@ -2782,21 +3014,12 @@ function quickAnalyse(){
  // phrases nothing understood, so gaps are visible
  const unk=raw.split(/[,;\n]|\band\b|\bwith\b/i).map(x=>x.trim()).filter(x=>x.length>2).filter(seg=>{const e=qExpand(seg);
    return !QRULES.some(([re])=>re.test(e))&&qAge(e)===null&&!/^(no|not|nil|patient|pt|history of|hx of|on|presents?|presenting|c\/o)\b/.test(e);});
- // must-not-miss alerts
- const has=l=>seen.some(([s,n])=>n===0&&s===l), A=[];
- const vit=has('vitritis')||has('dense vitritis')||has('sheets of vitreous cells');
- if(raw.trim())A.push('Always exclude <b>syphilis</b> (serology) and <b>TB</b> (IGRA) before steroids or immunosuppression.');
- if(age!==null&&age>=50&&vit)A.push('Over 50 with vitritis: think <b>vitreoretinal lymphoma</b>, especially if it is steroid-resistant.');
- if(seen.some(([s,n])=>n===0&&/retinitis|necrosis|satellite|haemorrhagic/.test(s)))A.push('Retinitis = infection until proven otherwise: <b>aqueous PCR</b>; don\'t give steroid without antimicrobial cover.');
- if(has('recent eye surgery')&&(has('hypopyon')||has('fibrin')||has('acute / painful')))A.push('Post-op inflammation with hypopyon or pain: <b>endophthalmitis</b> — same-day tap and inject.');
- if(has('immunosuppressed')||has('HIV'))A.push('Immunosuppressed: CMV, VZV (PORN), toxoplasma, syphilis, fungal — atypical presentations are the rule.');
- if(has('serous RD')&&!has('bilateral'))A.push('Unilateral serous RD: also consider posterior scleritis (B-scan T-sign) and CSC.');
+ // must-not-miss alerts now come from the one safety-alert engine (computeAlerts), shown on every tab
  // render
  const chips=seen.map(([s,n])=>`<span class="qchip${n===1?' neg':n===2?' ign':''}" title="${n===2?'negated — not used':''}">${s}</span>`).join('');
  const unkHtml=unk.length?`<div class="qlab">Not recognised</div>${unk.map(u=>`<span class="qchip ign" style="text-decoration:none">${u.replace(/</g,'&lt;')}</span>`).join('')}`:'';
  document.getElementById('qseen').innerHTML=raw.trim()?((chips?`<div class="qlab">Recognised</div>${chips}`:'<div class="empty">No findings recognised yet — try terms like “bilateral”, “mutton-fat KP”, “vitritis”, “serous RD”, “age 62”, or tap the findings above.</div>')+unkHtml):'';
- document.getElementById('qalerts').innerHTML=A.map(a=>`<div class="qalert">⚠ ${a}</div>`).join('');
- window._quick={raw:raw.trim(),score,why,pen,hits,n:seen.filter(([,n])=>n<2).length};
+ window._quick={raw:raw.trim(),score,why,pen,hits,n:seen.filter(([,n])=>n<2).length,seen,age};
  recompute();
 }
 let _qT;document.getElementById('qtext').addEventListener('input',()=>{clearTimeout(_qT);_qT=setTimeout(()=>{quickAnalyse();buildSummary();},250);});
@@ -2822,6 +3045,8 @@ function resetAll(){flagged.clear();
  if(typeof clearCrit==='function')clearCrit();
  document.querySelectorAll('.echip').forEach(c=>c.classList.remove('on'));
  document.querySelectorAll('.eg-why').forEach(w=>w.innerHTML="");
+ Object.keys(TXP.d).forEach(k=>delete TXP.d[k]);TXP.start=TXP.bloods="";syncTxp();
+ alertAck.clear();alertOpen.clear();
  renderInterp();recompute();buildSummary();
 }
 
@@ -2835,6 +3060,7 @@ renderInterp();recompute();buildSummary();
    Saved on this device only (no names or numbers that identify anyone are ever entered). ---- */
 const SAVE_KEY='uveitis-workup:v1';
 let _restoring=false,_saveT;
+_alertsReady=true;renderAlerts();buildSummary();
 document.querySelectorAll('.fsel').forEach(s=>{s.dataset.d0=s.value;});
 function snapshot(){const g=s=>[...document.querySelectorAll(s)];
  return {t:Date.now(),tab:(document.querySelector('.tab.on')||{dataset:{}}).dataset.v,
@@ -2846,8 +3072,9 @@ function snapshot(){const g=s=>[...document.querySelectorAll(s)];
   pb:Object.fromEntries(g('.pbsel').filter(s=>s.value).map(s=>[s.dataset.k,s.value])),
   sun:Object.fromEntries(g('.gsel').filter(s=>s.value).map(s=>[s.dataset.k,s.value])),
   crit:[...critSel],
+  txp:{d:Object.keys(TXP.d).filter(k=>TXP.d[k]),start:TXP.start,bloods:TXP.bloods},ack:[...alertAck],
   pbf:Object.keys(PB.flags).filter(k=>PB.flags[k]),q:document.getElementById('qtext').value};}
-function snapEmpty(s){return !(s.yes.length||s.no.length||s.chips.length||s.pbf.length||s.q.trim()||Object.keys(s.num).length||Object.keys(s.sel).length||Object.keys(s.pb).length||Object.keys(s.sun||{}).length||(s.crit||[]).length);}
+function snapEmpty(s){return !(s.yes.length||s.no.length||s.chips.length||s.pbf.length||s.q.trim()||Object.keys(s.num).length||Object.keys(s.sel).length||Object.keys(s.pb).length||Object.keys(s.sun||{}).length||(s.crit||[]).length||(s.txp&&(s.txp.d.length||s.txp.start||s.txp.bloods)));}
 function saveNow(){if(_restoring)return;clearTimeout(_saveT);
  try{const s=snapshot();if(snapEmpty(s))localStorage.removeItem(SAVE_KEY);else localStorage.setItem(SAVE_KEY,JSON.stringify(s));}catch(e){}}
 function queueSave(){if(_restoring)return;clearTimeout(_saveT);_saveT=setTimeout(saveNow,300);}
@@ -2868,11 +3095,13 @@ function applySaved(s){_restoring=true;
   Object.entries(s.sun||{}).forEach(([k,v])=>{const e=one('.gsel[data-k="'+k+'"]');if(e){e.value=v;fire(e,'change');}});
   (s.pbf||[]).forEach(k=>{const b=one('.pbchip[data-f="'+k+'"]');if(b&&!b.classList.contains('on'))b.click();});
   if(s.crit){critSel.clear();s.crit.forEach(k=>{if(CRI[k])critSel.add(k);});renderCrit();}
+  if(s.txp){Object.keys(TXP.d).forEach(k=>delete TXP.d[k]);(s.txp.d||[]).forEach(k=>{if(TXP_DRUGS.some(d=>d[0]===k))TXP.d[k]=true;});
+   TXP.start=s.txp.start||'';TXP.bloods=s.txp.bloods||'';syncTxp();}
   if(s.q){document.getElementById('qtext').value=s.q;quickAnalyse();}
+  alertAck.clear();(s.ack||[]).forEach(k=>alertAck.add(k));
   if(s.tab)goTab(s.tab);
-  buildSummary();
  }catch(e){}
- _restoring=false;}
+ _restoring=false;renderAlerts();buildSummary();}
 function resBar(msg,btns){const bar=document.getElementById('resbar');bar.innerHTML='<span></span>';bar.firstChild.textContent=msg;
  btns.forEach(([label,fn,cls])=>{const b=document.createElement('button');b.type='button';b.textContent=label;if(cls)b.className=cls;
   b.addEventListener('click',e=>{e.stopPropagation();fn();});bar.appendChild(b);});
