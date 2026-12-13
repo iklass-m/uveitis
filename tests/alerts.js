@@ -89,9 +89,9 @@ ok('4a indeterminate IGRA: SAF-01 remains',s3,await trig(p,'steroid-before-infec
 await sel(p,'igra','not done');await sel(p,'tst','1–4 mm');const s4=(await ids(p)).includes('steroid-before-infection');
 await clr(p,'#v-labs','tstNeg',true);
 ok('4b TST 1–4 mm alone does not clear; "TST interpreted as negative by clinician" does',s4&&!(await ids(p)).includes('steroid-before-infection'));
-await clr(p,'#v-labs','tstNeg',false);await sel(p,'trep','not done');await sel(p,'igra','negative');await clr(p,'#v-labs','synCons',true);
-ok('4c syphilis "previously treated / considered" + IGRA negative clears',!(await ids(p)).includes('steroid-before-infection'));
-await clr(p,'#v-labs','synCons',false);await sel(p,'igra','not done');
+await clr(p,'#v-labs','tstNeg',false);await sel(p,'trep','not done');await sel(p,'rpr','non-reactive');await sel(p,'igra','negative');
+ok('4c RPR non-reactive + IGRA negative does NOT clear (treponemal test needed)',(await ids(p)).includes('steroid-before-infection'));
+await sel(p,'rpr','not done');await sel(p,'igra','not done');
 await tx(p,'syssteroid');await tx(p,'topsteroid');
 ok('4d topical steroid alone does not fire it',!(await ids(p)).includes('steroid-before-infection'));
 await ctx.close();
@@ -99,13 +99,13 @@ await ctx.close();
 await yes(p,'hx','h3_2');await tab(p,'labs');await sel(p,'trep','reactive');
 const k5=await keys(p);await open(p,'steroid-before-infection');
 const noAckBtn=!(await p.$('#alertpanel .al[data-id="steroid-before-infection"] .al-ack'));
-await clr(p,'#v-labs','synCons',true);await sel(p,'igra','negative');const k6=await keys(p);
-ok('4e positive syphilis screen + already immunosuppressed -> critical positive-screen alert, no acknowledge; "previously treated" alone stays critical',
+await sel(p,'igra','negative');const k6=await keys(p);
+ok('4e positive syphilis screen + already immunosuppressed -> critical positive-screen alert, no acknowledge; negative IGRA does not clear it',
  k5.includes('steroid-before-infection:positive')&&noAckBtn&&k6.includes('steroid-before-infection:positive'));
-await clr(p,'#v-labs','posPlan',true);const k7=await keys(p);
+await open(p,'steroid-before-infection');await clr(p,'#alertpanel','posPlan',true);const k7=await keys(p);
 await open(p,'steroid-before-infection');const noAck7=!(await p.$('#alertpanel .al[data-id="steroid-before-infection"] .al-ack'));
 await tx(p,'mtx');const k8=await keys(p);const tick8=await p.evaluate(()=>CLR.posPlan);
-ok('4f B1 "Previously treated and senior/specialist plan agreed" -> visible warning (never cleared, no acknowledge); newly ticked drug -> back to critical, tick undone',
+ok('4f B1 "Senior/specialist plan agreed (documented)" -> visible warning (never cleared, no acknowledge); newly ticked drug -> back to critical, tick undone',
  k7.includes('steroid-before-infection:positiveAgreed')&&noAck7&&k8.includes('steroid-before-infection:positive')&&!tick8,k7.join(','));
 await ctx.close();
 
@@ -231,6 +231,17 @@ await p.click('#alertbar');await p.waitForTimeout(2000);   // smooth scroll from
 const after=await p.evaluate(()=>{const r=document.getElementById('alertpanel').getBoundingClientRect();return {inView:r.top>=0&&r.top<innerHeight,open:!!document.querySelector('#alertpanel .al.open')};});
 ok('12 375 px scrolled to bottom: sticky bar visible with count + highest severity, not covering content; tap scrolls to the panel and expands',
  bar.vis&&/2 safety alerts/.test(bar.text)&&/Critical/.test(bar.text)&&bar.clear&&bar.sw===375&&after.inView&&after.open,JSON.stringify(bar));
+await ctx.close();
+
+// 14 sensitive defaults
+[ctx,p]=await page();
+await tab(p,'invest');await p.click('.pbchip[data-f="antitnf"]');const s14a=(await ids(p)).includes('steroid-before-infection');
+await tab(p,'labs');await sel(p,'hiv','positive');await yes(p,'hx','h4_2');await clr(p,'#h4_2','vacType','live');
+await tab(p,'invest');await p.click('.pbchip[data-f="antitnf"]');const s14b=await keys(p);
+await yes(p,'hx','h7_10');const s14c=await keys(p);
+const ctlN=await p.evaluate(()=>document.querySelectorAll('.clr').length);
+ok('14 sensitive defaults: anti-TNF planned flag fires SAF-01; live vaccine + HIV positive (no drug) fires SAF-09 critical; contraception/pregnancy question unanswered asks to confirm even with no drug',
+ s14a&&s14b.includes('live-vaccine:main')&&s14c.includes('pregnancy-teratogen:confirmNoDrug'),'controls on page '+ctlN);
 await ctx.close();
 
 // 13 sticky bar headline = highest UNACKNOWLEDGED severity
