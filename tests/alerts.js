@@ -38,8 +38,20 @@ const e0=(await ids(p)).includes('endophthalmitis');
 await yes(p,'hx','h1_0');await chip(p,'exam','Hypopyon — mobile, painless');
 ok('2 surgery within 6 weeks + pain + hypopyon fires SAF-03',!e0&&(await keys(p)).includes('endophthalmitis:main'),await trig(p,'endophthalmitis'));
 await tab(p,'hx');await clr(p,'#h5_0','procTiming','unknown');const t2=await keys(p);
-await clr(p,'#h5_0','procTiming','longer ago');
-ok('2b timing unknown -> "Confirm procedure timing now"; longer ago -> no alert',t2.includes('endophthalmitis:timing')&&!(await ids(p)).includes('endophthalmitis'));
+await clr(p,'#h5_0','procTiming','longer ago');const t3=await keys(p);
+ok('2b timing unknown -> "Confirm procedure timing now"; longer than 6 weeks alone does NOT clear it',t2.includes('endophthalmitis:timing')&&t3.includes('endophthalmitis:timing'));
+await open(p,'endophthalmitis');await clr(p,'#alertpanel','endoAssessed',true);const t4=await keys(p);
+await yes(p,'hx','h1_4');const t5=await keys(p);const tick5=await p.evaluate(()=>CLR.endoAssessed);
+ok('2d B4 "Senior assessed…" tick downgrades SAF-03 to a warning; a new finding re-expands it to critical and unticks',
+ t4.includes('endophthalmitis:assessed')&&t5.includes('endophthalmitis:timing')&&!tick5,t4.join(','));
+await ctx.close();
+[ctx,p]=await page();
+await yes(p,'hx','h5_0');await clr(p,'#h5_0','procTiming','within 6 weeks');
+await chip(p,'exam','Heavy fibrin / plasmoid aqueous');const f1=await keys(p);
+await chip(p,'exam','Heavy fibrin / plasmoid aqueous');await p.selectOption('.gsel[data-k="flare"]',{index:5});const f2=(await ids(p)).includes('endophthalmitis');
+await p.selectOption('.gsel[data-k="haze"]',{index:4});const f3=await keys(p);
+ok('2e B4 recent procedure + heavy fibrin -> fibrin/TASS variant; AC flare 4+ alone does not fire; flare 4+ with poor fundus view (haze 3+) does',
+ f1.includes('endophthalmitis:fibrin')&&!f2&&f3.includes('endophthalmitis:main'),f3.join(','));
 await ctx.close();
 [ctx,p]=await page();
 await quick(p,'post-op, painful, hypopyon');const q2=(await ids(p)).includes('endophthalmitis');
@@ -87,9 +99,23 @@ await ctx.close();
 await yes(p,'hx','h3_2');await tab(p,'labs');await sel(p,'trep','reactive');
 const k5=await keys(p);await open(p,'steroid-before-infection');
 const noAckBtn=!(await p.$('#alertpanel .al[data-id="steroid-before-infection"] .al-ack'));
-await clr(p,'#v-labs','synCons',true);await sel(p,'igra','negative');
-ok('4e positive syphilis screen + already immunosuppressed -> critical positive-screen alert, no acknowledge, not cleared by ticks',
- k5.includes('steroid-before-infection:positive')&&noAckBtn&&(await keys(p)).includes('steroid-before-infection:positive'));
+await clr(p,'#v-labs','synCons',true);await sel(p,'igra','negative');const k6=await keys(p);
+ok('4e positive syphilis screen + already immunosuppressed -> critical positive-screen alert, no acknowledge; "previously treated" alone stays critical',
+ k5.includes('steroid-before-infection:positive')&&noAckBtn&&k6.includes('steroid-before-infection:positive'));
+await clr(p,'#v-labs','posPlan',true);const k7=await keys(p);
+await open(p,'steroid-before-infection');const noAck7=!(await p.$('#alertpanel .al[data-id="steroid-before-infection"] .al-ack'));
+await tx(p,'mtx');const k8=await keys(p);const tick8=await p.evaluate(()=>CLR.posPlan);
+ok('4f B1 "Previously treated and senior/specialist plan agreed" -> visible warning (never cleared, no acknowledge); newly ticked drug -> back to critical, tick undone',
+ k7.includes('steroid-before-infection:positiveAgreed')&&noAck7&&k8.includes('steroid-before-infection:positive')&&!tick8,k7.join(','));
+await ctx.close();
+
+// B5 typed drug names only prompt
+[ctx,p]=await page();
+await quick(p,'on methotrexate');const m1=await keys(p);
+await quick(p,'stopped pred, previous methotrexate, no steroid');const m2=await ids(p);
+await quick(p,'on methotrexate');await tx(p,'mtx');const m3=await ids(p);
+ok('B5 typed "on methotrexate" -> only the "possible treatment mentioned" prompt (no SAF-01); stopped/previous/negated mentions -> nothing; ticking it on Treatment -> prompt gone, SAF-01 fires',
+ m1.includes('treatment-mentioned:main')&&!m1.some(k=>/steroid-before|pregnancy|live-vaccine/.test(k))&&m2.length===0&&!m3.includes('treatment-mentioned')&&m3.includes('steroid-before-infection'),m1.join(','));
 await ctx.close();
 
 // 5 raised IOP fires; normal IOP does not
@@ -141,14 +167,27 @@ await ctx.close();
 await tx(p,'mtx');await yes(p,'hx','h7_10');const pc=await keys(p);
 await clr(p,'#h7_10','pregNow','no');const pn=(await ids(p)).includes('pregnancy-teratogen');
 await clr(p,'#h7_10','pregNow','yes');const py=await keys(p);
-await open(p,'pregnancy-teratogen');await clr(p,'#alertpanel','pregSpecChecked',true);const ps=await keys(p);
-ok('8 contraception/recent pregnancy: unknown + methotrexate -> confirm prompt; "not currently pregnant" -> no SAF-08; "yes" -> critical; specialist-checked -> warning',
- pc.includes('pregnancy-teratogen:confirm')&&!pn&&py.includes('pregnancy-teratogen:main')&&ps.includes('pregnancy-teratogen:other'));
+await open(p,'pregnancy-teratogen');await clr(p,'#alertpanel','pregPlan',true);const ps=await keys(p);
+await tab(p,'summary');const sum8=await p.textContent('#summaryout');
+await tx(p,'cyc');const pr=await keys(p);const tick=await p.evaluate(()=>CLR.pregPlan);
+ok('8 contraception/recent pregnancy: unknown + methotrexate -> confirm; "not currently pregnant" -> no SAF-08; "yes" -> critical',
+ pc.includes('pregnancy-teratogen:confirm')&&!pn&&py.includes('pregnancy-teratogen:main'));
+ok('8b B3 "Senior/specialist plan agreed (documented)" -> warning, listed in Summary; changing the drug -> critical again, tick undone',
+ ps.includes('pregnancy-teratogen:other')&&/SAF-08 Pregnancy: check this treatment's guidance/.test(sum8)&&pr.includes('pregnancy-teratogen:main')&&!tick);
+await ctx.close();
+[ctx,p]=await page();
+await tx(p,'aza');await yes(p,'hx','h7_10');await clr(p,'#h7_10','pregNow','yes');const q0=await keys(p);
+await open(p,'pregnancy-teratogen');await clr(p,'#alertpanel','pregPlan',true);const q1=await keys(p);
+ok('8c current pregnancy + non-teratogen -> warning; plan agreed -> reminder',q0.includes('pregnancy-teratogen:other')&&q1.includes('pregnancy-teratogen:planned'));
 await ctx.close();
 [ctx,p]=await page();
 await yes(p,'ros','r13_0');const p0=await keys(p);
-await tx(p,'aza');const p1=await keys(p);await tx(p,'cyc');const p2=await keys(p);
-ok('8a ROS pregnancy alone = reminder; + azathioprine = warning; + cyclophosphamide = critical',p0.includes('pregnancy-teratogen:none')&&p1.includes('pregnancy-teratogen:other')&&p2.includes('pregnancy-teratogen:main'));
+await tx(p,'cyc');const p1=await keys(p);
+await quick(p,'pregnant');const p2=await keys(p);
+await yes(p,'hx','h7_10');await clr(p,'#h7_10','pregNow','no');const p3=await keys(p);
+await quick(p,'breastfeeding');await tx(p,'cyc');await yes(p,'ros','r13_0');await tab(p,'hx');await clr(p,'#h7_10','pregNow','');const p4=await keys(p);
+ok('8d B2 ROS pregnancy item alone -> confirm (no drug); + cyclophosphamide -> confirm, not critical; typed "pregnant" -> critical; "not currently pregnant" + another source -> confirm, not cleared; breastfeeding alone -> confirm',
+ p0.includes('pregnancy-teratogen:confirmNoDrug')&&p1.includes('pregnancy-teratogen:confirm')&&p2.includes('pregnancy-teratogen:main')&&p3.includes('pregnancy-teratogen:confirm')&&p4.includes('pregnancy-teratogen:confirmNoDrug'),[p0,p1,p2,p3,p4].map(x=>x.filter(k=>/preg/.test(k))).join(' | '));
 await ctx.close();
 
 // 9 live vaccine (SAF-09)
@@ -194,13 +233,26 @@ ok('12 375 px scrolled to bottom: sticky bar visible with count + highest severi
  bar.vis&&/2 safety alerts/.test(bar.text)&&/Critical/.test(bar.text)&&bar.clear&&bar.sw===375&&after.inView&&after.open,JSON.stringify(bar));
 await ctx.close();
 
+// 13 sticky bar headline = highest UNACKNOWLEDGED severity
+[ctx,p]=await page();
+const barT=()=>p.$eval('#alertbar',e=>e.textContent.replace(/\s+/g,' ').trim());
+await chip(p,'exam','Pizza-pie retinitis (haemorrhage + necrosis)');const b1=await barT();
+await open(p,'retinitis');await p.click('#alertpanel .al[data-id="retinitis"] .al-ack');const b2=await barT();
+await chip(p,'exam','Raised IOP with the uveitis');const b3=await barT();
+ok('13 sticky bar: "Critical · 1 safety alert · View ▲"; all acknowledged -> "1 safety alert acknowledged · View ▲"; acknowledged critical + new warning -> "Warning · 2 safety alerts", never "Critical"',
+ b1==='Critical · 1 safety alert · View ▲'&&b2==='1 safety alert acknowledged · View ▲'&&b3==='Warning · 2 safety alerts · View ▲',[b1,b2,b3].join(' | '));
+await ctx.close();
+
 // widths: no sideways scroll with alerts open
 for(const [w,h,m] of [[375,740,true],[800,1100,true],[1280,800,false]]){[ctx,p]=await page(w,h,m);
  await quick(p,'70 yo, post-op, hypopyon, painful, retinitis, vitritis, serous RD, IOP 34, immunosuppressed, pregnant, on methotrexate');
  for(const k of await keys(p))await p.click(`#alertpanel .al[data-k="${k}"] .al-top`);
  const sw=await p.evaluate(()=>document.documentElement.scrollWidth);
  const cover=await p.evaluate(()=>{const a=document.getElementById('alertpanel').getBoundingClientRect(),q=document.getElementById('v-quick').getBoundingClientRect();return q.top>=a.bottom-1;});
- ok(w+' px: no horizontal scroll, panel above content (not covering)',sw===w&&cover,'scrollWidth '+sw+', alerts '+(await ids(p)).length);
+ await tx(p,'mtx');await p.fill('.txdate[data-k="start"]','2020-01-01');await tab(p,'quick');
+ for(const k of await keys(p))if(!await p.$(`#alertpanel .al[data-k="${k}"].open`))await p.click(`#alertpanel .al[data-k="${k}"] .al-top`);
+ const noOver=!/overdue/i.test(await p.evaluate(()=>document.body.innerText+document.getElementById('summaryout').textContent));
+ ok(w+' px: no horizontal scroll, panel above content (not covering), "overdue" never appears (B6)',sw===w&&cover&&noOver,'scrollWidth '+sw+', alerts '+(await ids(p)).length);
  await ctx.close();}
 
 console.log('ERRS',errs);console.log(fails?fails+' FAILED':'ALL PASS');await b.close();})();

@@ -2022,10 +2022,15 @@ const ALERTS=[
   source:"BASHH 2024 syphilis guideline; NICE NG33 (TB)",
   variants:{
    positive:{level:"critical", title:"SAF-01 Positive infection screen — specialist advice before immunosuppression",
-    next:["Do not start or escalate systemic steroid or immunosuppression on the strength of this screen alone.","Get specialist advice (sexual health / infectious diseases or the TB service) and record the agreed plan."],
-    why:"A positive treponemal test or IGRA may mean active or past infection that steroid or immunosuppression could worsen.",
-    changes:"Only a specialist-agreed plan changes this; acknowledgement does not clear it.",
-    escalate:"Discuss with a senior and the relevant specialist before any immunosuppression."}}},
+    next:["Pause before starting or escalating systemic steroid or immunosuppression.","Get senior and sexual-health/infectious-diseases or TB-service advice.","Record the agreed treatment and monitoring plan."],
+    why:"A positive treponemal test may mean active or previously treated syphilis; a positive IGRA may mean latent or active TB. Immunosuppression could worsen infection.",
+    changes:"A recorded senior/specialist-agreed plan downgrades this to a warning. It does not disappear.",
+    escalate:"Discuss before immunosuppression, urgently if vision is threatened or active infection is possible."},
+   positiveAgreed:{level:"warning", title:"SAF-01 Positive infection screen — senior/specialist plan agreed (documented)",
+    next:["Follow the documented treatment and monitoring plan.","Re-discuss before adding or escalating immunosuppression, or if a new infection concern arises."],
+    why:"A positive treponemal test may mean active or previously treated syphilis; a positive IGRA may mean latent or active TB. Immunosuppression could worsen infection.",
+    changes:"A new drug, a major escalation or a new infection concern returns this to critical.",
+    escalate:"Discuss before immunosuppression, urgently if vision is threatened or active infection is possible."}}},
  {id:"retinitis", level:"critical",
   title:"SAF-02 Retinitis: antimicrobial cover and sampling",
   triggerText:"{findings}",
@@ -2050,10 +2055,20 @@ const ALERTS=[
   source:"Endophthalmitis Vitrectomy Study (EVS) 1995",
   variants:{
    timing:{level:"critical", title:"SAF-03 Confirm procedure timing now",
-    next:["Confirm which procedure was done and when.","Until the timing is known, treat as possible endophthalmitis and arrange urgent senior review."],
-    why:"Endophthalmitis after surgery or injection needs same-day treatment; unknown timing must not delay it.",
-    changes:"Timing recorded as longer than 6 weeks ago, with no filtering bleb, wound leak or penetrating trauma, removes this prompt.",
-    escalate:"Immediate senior/vitreoretinal help for postoperative hypopyon, significant pain, reduced vision, vitritis, wound leak or filtering-bleb infection."}}},
+    next:["Confirm the procedure and date now.","Until timing and examination exclude infection, arrange urgent senior/vitreoretinal review and treat as possible endophthalmitis."],
+    why:"Acute postoperative endophthalmitis usually presents within 6 weeks, but delayed infection can occur later, especially with a filtering bleb, wound leak, trauma or retained material.",
+    changes:"More than 6 weeks alone does not clear it. Downgrade only after senior assessment identifies a safer explanation and no bleb, leak, trauma or delayed-infection features.",
+    escalate:"Immediate senior/vitreoretinal help for hypopyon, significant pain, reduced vision, vitritis or poor fundus view."},
+   fibrin:{level:"critical", title:"SAF-03 Heavy fibrin after a recent procedure: endophthalmitis or TASS?",
+    next:["Arrange urgent senior/vitreoretinal review today.","Treat as possible endophthalmitis until assessed; do not assume toxic anterior segment syndrome (TASS) or sterile inflammation."],
+    why:"Heavy fibrin soon after intraocular surgery or injection may be TASS or severe sterile inflammation, but endophthalmitis must be excluded first.",
+    changes:"Senior assessment recording a safer explanation, with no hypopyon, pain, vitritis or delayed-infection features, downgrades this to a warning.",
+    escalate:"Immediate senior/vitreoretinal help for hypopyon, significant pain, reduced vision, vitritis or poor fundus view."},
+   assessed:{level:"warning", title:"SAF-03 Senior assessed: safer explanation recorded",
+    next:["Keep the senior's documented explanation and review plan in the notes.","Re-review urgently if pain, hypopyon, vision or the fundus view worsens."],
+    why:"Endophthalmitis can still evolve after a reassuring first assessment.",
+    changes:"A new finding (hypopyon, pain, fibrin, reduced vision, vitritis or poor fundus view) returns this to critical.",
+    escalate:"Immediate senior/vitreoretinal help for hypopyon, significant pain, reduced vision, vitritis or poor fundus view."}}},
  {id:"lymphoma", level:"warning",
   title:"SAF-04 Age 50 or over with vitritis: consider lymphoma",
   triggerText:"{findings}",
@@ -2069,7 +2084,7 @@ const ALERTS=[
   why:"Immunosuppression changes both the likely organisms and the clinical appearance.",
   changes:"A confirmed non-infectious diagnosis and senior review may downgrade the alert.",
   escalate:"Same-day senior help for retinitis, rapid visual loss, severe inflammation or diagnostic uncertainty.",
-  source:"Clinician-approved wording, Dec 2026 (no external source named)"},
+  source:"SUN Working Group. Classification Criteria for Cytomegalovirus Retinitis. Am J Ophthalmol 2021;228:245–254. Gueudry J, Bodaghi B. Advances in the microbiological diagnosis of herpetic retinitis. Front Ophthalmol 2022;2:990240."},
  {id:"serous-rd", level:"warning",
   title:"SAF-06 Unilateral serous RD: posterior scleritis or CSC",
   triggerText:"{findings}",
@@ -2077,7 +2092,7 @@ const ALERTS=[
   why:"Posterior scleritis and CSC can mimic inflammatory serous detachment but need different treatment.",
   changes:"Bilateral disease, clear inflammatory signs or imaging supporting another cause changes the pathway.",
   escalate:"Senior review if there is pain, reduced vision, optic-disc swelling, choroidal folds/mass, or uncertainty between scleritis, CSC and tumour.",
-  source:"Clinician-approved wording, Dec 2026 (no external source named)"},
+  source:"Dong ZZ, et al. The clinical features of posterior scleritis with serous retinal detachment. Int J Ophthalmol 2019;12(7):1151–1157. AAO EyeWiki: Central Serous Chorioretinopathy (2024)."},
  {id:"iop", level:"warning",
   title:"SAF-07 Raised IOP / steroid response",
   triggerText:"{findings}",
@@ -2096,20 +2111,30 @@ const ALERTS=[
   source:"BSR pregnancy guideline 2022",
   variants:{
    other:{level:"warning", title:"SAF-08 Pregnancy: check this treatment's guidance",
-    next:["Check pregnancy and breastfeeding guidance for this drug.","Get specialist advice before starting or continuing it."],
-    why:"Pregnancy can change the choice of treatment; no drug should be assumed safe without checking.",
-    changes:"Confirmation that the patient is not currently pregnant clears the alert.",
-    escalate:"Senior and relevant specialist advice before starting or changing systemic treatment in pregnancy."},
+    next:["Check pregnancy and breastfeeding guidance for this drug.","Get senior/relevant specialist advice before starting or continuing it.","Record the agreed plan."],
+    why:"Pregnancy can change treatment choice; no systemic drug should be assumed safe without checking, but stopping abruptly may also threaten vision.",
+    changes:"A recorded specialist-agreed plan downgrades this to a reminder. A new drug or dose re-expands it.",
+    escalate:"Senior/specialist advice before treatment changes in pregnancy."},
+   planned:{level:"reminder", title:"SAF-08 Pregnancy: treatment plan agreed (documented)",
+    next:["Follow the documented plan.","Recheck if the drug, the dose or the pregnancy status changes."],
+    why:"Pregnancy can change treatment choice; the agreed plan should be kept under review.",
+    changes:"A new drug, a dose change or a change in pregnancy status re-expands this alert.",
+    escalate:"Senior/specialist advice before treatment changes in pregnancy."},
    none:{level:"reminder", title:"SAF-08 Pregnancy recorded: check before choosing treatment",
     next:["Check pregnancy and breastfeeding guidance before choosing any systemic treatment."],
-    why:"Some uveitis treatments are teratogenic.",
-    changes:"Confirmation that the patient is not currently pregnant clears the reminder.",
-    escalate:"Senior and relevant specialist advice before methotrexate, mycophenolate or cyclophosphamide in pregnancy or when pregnancy is planned."},
+    why:"Some uveitis treatments are teratogenic, and safer alternatives or timing may be needed.",
+    changes:"Selecting a systemic drug upgrades this to the pregnancy treatment warning or critical teratogen alert.",
+    escalate:"Ask a senior before systemic treatment if pregnancy status or drug safety is uncertain."},
    confirm:{level:"warning", title:"SAF-08 Confirm pregnancy status",
     next:["Ask and record whether the patient is currently pregnant before starting or continuing this treatment."],
-    why:"The choice of treatment depends on pregnancy status.",
-    changes:"Recording 'not currently pregnant' clears this prompt; 'yes' raises the full pregnancy alert.",
-    escalate:"Ask a senior if pregnancy status cannot be confirmed before a teratogenic drug is needed."}}},
+    why:"Treatment choice, monitoring and counselling depend on current pregnancy status.",
+    changes:"\"Currently pregnant\" fires the pregnancy treatment alert; \"not currently pregnant\" clears this prompt unless another explicit current-pregnancy source conflicts.",
+    escalate:"Ask a senior if pregnancy status cannot be confirmed and treatment is urgent."},
+   confirmNoDrug:{level:"warning", title:"SAF-08 Confirm pregnancy status",
+    next:["Ask and record whether the patient is currently pregnant before choosing any systemic treatment."],
+    why:"Treatment choice, monitoring and counselling depend on current pregnancy status.",
+    changes:"\"Currently pregnant\" fires the pregnancy treatment alert; \"not currently pregnant\" clears this prompt unless another explicit current-pregnancy source conflicts.",
+    escalate:"Ask a senior if pregnancy status cannot be confirmed and treatment is urgent."}}},
  {id:"live-vaccine", level:"critical",
   title:"SAF-09 Live vaccine and immunosuppression",
   triggerText:"{findings}",
@@ -2120,10 +2145,10 @@ const ALERTS=[
   source:"Green Book ch.6 and ch.28a",
   variants:{
    confirm:{level:"warning", title:"SAF-09 Confirm vaccine type",
-    next:["Confirm which vaccine was given, when, and whether it was live."],
-    why:"Only live vaccines carry the infection risk during immunosuppression.",
-    changes:"Recording 'not live' clears this prompt; 'live' raises the full alert.",
-    escalate:"Ask the prescribing specialist or immunisation service if the vaccine type cannot be confirmed."}}},
+    next:["Confirm the vaccine name, date and whether it was live.","If live, check timing against Green Book/specialist guidance."],
+    why:"Live vaccines can cause vaccine-strain infection during significant immunosuppression; non-live vaccines mainly raise timing and effectiveness questions.",
+    changes:"A confirmed non-live vaccine clears this prompt. A confirmed live vaccine fires the live-vaccine alert until timing is specialist-checked.",
+    escalate:"Ask the prescribing specialist or immunisation service if a live vaccine was recent or is planned."}}},
  {id:"monitoring-not-recorded", level:"reminder",
   title:"SAF-10 Baseline and monitoring not recorded",
   triggerText:"{findings}",
@@ -2131,7 +2156,15 @@ const ALERTS=[
   why:"Steroid-sparing drugs and biologics can cause marrow, liver, kidney, infection and other toxicity that monitoring is intended to detect early.",
   changes:"Recording baseline/monitoring results and the responsible team clears the reminder.",   // sentence "The app must not call tests overdue…" read as a build instruction, so not displayed
   escalate:"Ask a senior or the prescribing team before starting if baseline tests, monitoring responsibility or the schedule are unclear.",
-  source:"BSR csDMARD guideline 2025"}
+  source:"BSR csDMARD guideline 2025"},
+ {id:"treatment-mentioned", level:"warning",
+  title:"SAF-11 Possible treatment mentioned — confirm current/planned treatment",
+  triggerText:"{findings}",
+  next:["Confirm whether this drug is current or planned.","If it is, tick it under \"This patient's treatment\" on the Treatment tab so the treatment safety checks run."],
+  why:"Typed text cannot tell current, planned and past treatment apart, so it does not trigger the treatment safety alerts.",
+  changes:"Ticking the drug on the Treatment tab clears this prompt and runs the full checks.",
+  escalate:"Ask a senior if current treatment cannot be confirmed before an immunosuppressive decision.",
+  source:"Clinician decision, Dec 2026"}
 ];
 /* ==================== SAFETY ALERT WORDING — END ==================== */
 
@@ -2140,8 +2173,12 @@ const TXP_DRUGS=[["topsteroid","Topical steroid"],["syssteroid","Systemic steroi
  ["aza","Azathioprine"],["cni","Ciclosporin / tacrolimus"],["cyc","Cyclophosphamide"],["bio","Adalimumab / infliximab / other biologic"]];
 const TXP={d:{},start:"",bloods:""};      // this patient's treatment, current or planned (Treatment tab)
 /* clinician-recorded clarifiers and clearing ticks (saved with the case) */
-const CLR0={synCons:false,tstNeg:false,abxStarted:false,sampling:false,vacSpecChecked:false,pregSpecChecked:false,baselineDone:false,
- team:"",vacType:"",vacDate:"",pregNow:"",procText:"",procTiming:""};
+const CLR0={synCons:false,tstNeg:false,abxStarted:false,sampling:false,vacSpecChecked:false,baselineDone:false,
+ team:"",vacType:"",vacDate:"",pregNow:"",procText:"",procTiming:"",
+ /* "plan agreed" ticks: the findings at the moment of ticking are stored in <key>Sig; anything new re-expands the alert and unticks it */
+ pregPlan:false,pregPlanSig:[],posPlan:false,posPlanSig:[],endoAssessed:false,endoAssessedSig:[]};
+const PLAN_KEYS=["pregPlan","posPlan","endoAssessed"];
+let _sigNow={};   // current findings each plan tick is checked against (filled by computeAlerts)
 const CLR=Object.assign({},CLR0);
 const CLR_F={
  synCons:{l:"Syphilis: previously treated / considered by clinician"},
@@ -2149,7 +2186,9 @@ const CLR_F={
  abxStarted:{l:"Antimicrobial cover started"},
  sampling:{l:"Sampling done / deferred by senior"},
  vacSpecChecked:{l:"Timing specialist-checked"},
- pregSpecChecked:{l:"Pregnancy and this drug specialist-checked"},
+ pregPlan:{l:"Senior/specialist plan agreed (documented)"},
+ posPlan:{l:"Previously treated and senior/specialist plan agreed"},
+ endoAssessed:{l:"Senior assessed: safer explanation, no bleb/leak/trauma/delayed-infection features"},
  baselineDone:{l:"Baseline tests done"},
  team:{l:"Responsible team",text:true,ph:"e.g. uveitis clinic / rheumatology"},
  vacType:{l:"Vaccine type",o:["live","not live","unknown"]},
@@ -2160,8 +2199,8 @@ const CLR_F={
 /* the smallest clarifier under three broad History questions; shown once the question is answered Yes */
 const CLARIFY={h4_2:["vacType","vacDate"],h7_10:["pregNow"],h5_0:["procText","procTiming"]};
 /* controls shown inside an expanded alert */
-const ALERT_CTL={"steroid-before-infection":["synCons","tstNeg"],retinitis:["abxStarted","sampling"],endophthalmitis:["procTiming"],
- "pregnancy-teratogen":["pregNow","pregSpecChecked"],"live-vaccine":["vacType","vacSpecChecked"],"monitoring-not-recorded":["baselineDone"]};
+const ALERT_CTL={"steroid-before-infection":["synCons","tstNeg","posPlan"],retinitis:["abxStarted","sampling"],endophthalmitis:["procTiming","endoAssessed"],
+ "pregnancy-teratogen":["pregNow","pregPlan"],"live-vaccine":["vacType","vacSpecChecked"],"monitoring-not-recorded":["baselineDone"]};
 function clrField(k){const f=CLR_F[k];
  if(f.o)return `<label class="clrf">${f.l} <select class="clr" data-c="${k}"><option value="">— confirm… —</option>${f.o.map(o=>`<option${CLR[k]===o?' selected':''}>${o}</option>`).join('')}</select></label>`;
  if(f.date)return `<label class="clrf">${f.l} <input type="date" class="clr" data-c="${k}" value="${CLR[k]||''}"></label>`;
@@ -2171,7 +2210,7 @@ function syncClr(except){document.querySelectorAll('.clr').forEach(e=>{if(e===ex
 const alertAck=new Set(), alertOpen=new Set(); let _alertsReady=false;
 const ATAB={quick:"Quick DDx",hx:"History",ros:"Review of systems",exam:"Eye signs",img:"Imaging",invest:"Investigations",labs:"Results",tx:"Treatment"};
 const ALEVEL={critical:0,warning:1,reminder:2};
-const NOACK=new Set(["steroid-before-infection:positive"]);   // cannot be acknowledged away
+const NOACK=new Set(["steroid-before-infection:positive","steroid-before-infection:positiveAgreed"]);   // cannot be acknowledged away
 function computeAlerts(){
  const qk=window._quick||{}, seen=qk.seen||[], txt=qExpand(qk.raw||'');
  const I=(t,tab)=>({t,tab}), sum=(...a)=>[].concat(...a);
@@ -2184,9 +2223,19 @@ function computeAlerts(){
  const topical=r=>/topical|drops?\s*$/.test(txt.slice(Math.max(0,r.index-22),r.index))||/^[a-z]*\s*(eye ?)?drops?\b/.test(txt.slice(r.index+r[0].length,r.index+r[0].length+16));
  const blank=v=>!v||v==='unknown';
  // --- shared findings ---
- const sysTx=sum(tx('syssteroid','mtx','mmf','aza','cni','cyc','bio'),yes('h3_2'),pf('antitnf'),
-   qRe(/\bsteroid|prednisol|methylpred|immunosupp|methotrexate|\bmtx\b|mycophenol|\bmmf\b|azathioprin|ciclosporin|cyclosporin|tacrolimus|adalimumab|humira|infliximab|biologic|rituximab|anti-?tnf|cyclophosph|chemo/,topical));
- const immuno=sum(qL('immunosuppressed','HIV'),yes('h3_2','r12_0'),pf('immuno'),lab.hiv==='positive'?[I('HIV serology positive','labs')]:[]);
+ // Critical SAF-01/08/09 need Treatment-tab ticks (or History h3_2 "already on immunosuppression"); typed drug names only prompt (SAF-11)
+ const SYS=['syssteroid','mtx','mmf','aza','cni','cyc','bio'];
+ const sysTx=sum(tx(...SYS),yes('h3_2'));
+ const siKeys=SYS.filter(k=>TXP.d[k]).concat(flagged.has('h3_2')?['h3_2']:[]);
+ const hist=r=>topical(r)||/\b(stopped|stop|previous(ly)?|prior|past|former(ly)?|was on|were on|used to|history of|hx of|off|completed|finished|weaned)\b[^,;.]*$/.test(txt.slice(Math.max(0,r.index-30),r.index))
+   ||/^[^,;.]{0,24}\b(stopped|discontinued|ceased|in the past|previously|years? ago|months? ago|finished|completed)\b/.test(txt.slice(r.index+r[0].length));
+ const DRUGRE=[['syssteroid',/\bsteroid|prednisol|methylpred/],['mtx',/methotrexate|\bmtx\b/],['mmf',/mycophenol|\bmmf\b|cellcept/],['aza',/azathioprin/],
+   ['cni',/ciclosporin|cyclosporin|tacrolimus/],['cyc',/cyclophosph/],['bio',/adalimumab|humira|infliximab|biologic|rituximab|anti-?tnf/],['any',/\bchemo/]];
+ const mentioned=sum(...DRUGRE.filter(([k])=>k==='any'?!siKeys.length:!TXP.d[k]).map(([,re])=>qRe(re,hist)),TXP.d.bio?[]:pf('antitnf'));
+ // typed: the state only (drug names typed in Quick DDx give the SAF-11 prompt instead)
+ const immuno=sum(qRe(/immunosupp|immunocomp|transplant/,hist),qL('HIV'),yes('h3_2','r12_0'),pf('immuno'),lab.hiv==='positive'?[I('HIV serology positive','labs')]:[]);
+ _sigNow={};
+ const planOk=k=>CLR[k]&&(_sigNow[k]||[]).every(x=>(CLR[k+'Sig']||[]).includes(x));
  const steroidAny=sum(tx('topsteroid','syssteroid'),qRe(/\bsteroid|prednisol|dexameth/));
  const out=[];
  const fire=(id,parts,variant)=>{const def=ALERTS.find(a=>a.id===id);if(!def)return;
@@ -2200,8 +2249,9 @@ function computeAlerts(){
  //         TB cleared = IGRA negative, or TST interpreted as negative by the clinician. RPR/VDRL alone never clears it.
  const synPos=lab.trep==='reactive', tbPos=lab.igra==='positive';
  const synOk=lab.trep==='non-reactive'||CLR.synCons, tbOk=lab.igra==='negative'||CLR.tstNeg;
- if(sysTx.length&&(synPos||tbPos)){
-   fire('steroid-before-infection',[['Steroid / immunosuppression',sysTx],['Results',[],[synPos?'syphilis treponemal test REACTIVE':'',tbPos?'TB IGRA POSITIVE':''].filter(Boolean).join('; ')]],'positive');}
+ _sigNow.posPlan=siKeys.concat(synPos?['trep+']:[],tbPos?['igra+']:[]);
+ if(sysTx.length&&(synPos||tbPos)){const agreed=planOk('posPlan');
+   fire('steroid-before-infection',[['Steroid / immunosuppression',sysTx],['Results',[],[synPos?'syphilis treponemal test REACTIVE':'',tbPos?'TB IGRA POSITIVE':'',agreed?'senior/specialist plan agreed (documented)':''].filter(Boolean).join('; ')]],agreed?'positiveAgreed':'positive');}
  else if(sysTx.length&&!(synOk&&tbOk)){
    const st=[];if(!synOk)st.push('syphilis screen not recorded negative/considered');
    if(!tbOk)st.push('TB screen '+(lab.igra==='indeterminate'?'IGRA indeterminate, ':'')+'not recorded negative/considered');
@@ -2213,11 +2263,25 @@ function computeAlerts(){
  const h50=flagged.has('h5_0'), proc=CLR.procText?' — '+CLR.procText:'';
  const recent=sum(h50&&CLR.procTiming==='within 6 weeks'?[I(shortQ(qText.h5_0)+' within 6 weeks'+proc,'hx')]:[],pf('trauma'),qL('recent eye surgery','eye trauma'),
    qRe(/\bbleb|blebitis|trabeculectomy|wound leak|seidel/));
- const timingUnknown=h50&&blank(CLR.procTiming);
- const inflam=sum(sg('2_0','2_1'),yes('h1_0','h1_4'),qL('hypopyon'),
-   qRe(/\bpain(ful)?\b/,r=>/(back|joint|chest|neck|abdominal|heel|muscle)\s*$/.test(txt.slice(Math.max(0,r.index-12),r.index))));
- if(recent.length&&inflam.length)fire('endophthalmitis',[['Recent surgery / injection / bleb / trauma',recent],['Hypopyon / pain',inflam]]);
- else if(timingUnknown&&inflam.length)fire('endophthalmitis',[['Prior surgery / injection',[I(shortQ(qText.h5_0)+proc,'hx')],'timing not confirmed'],['Hypopyon / pain',inflam]],'timing');
+ // any other prior surgery/injection answer (timing unknown OR longer ago): more than 6 weeks alone does not clear it
+ const prior=h50&&CLR.procTiming!=='within 6 weeks'?[I(shortQ(qText.h5_0)+proc+(CLR.procTiming==='longer ago'?' — longer than 6 weeks ago':' — timing not confirmed'),'hx')]:[];
+ const hyp=sum(sg('2_0','2_1'),qL('hypopyon'));
+ const pain=sum(yes('h1_0','h1_4'),qRe(/\bpain(ful)?\b/,r=>/(back|joint|chest|neck|abdominal|heel|muscle)\s*$/.test(txt.slice(Math.max(0,r.index-12),r.index))));
+ const fibrin=sum(sg('2_2'),qL('fibrin'));
+ // AC flare 4+ counts only together with hypopyon, pain, reduced vision, vitritis, corneal oedema or poor fundus view
+ const vitE=sum(sg('7_0','7_1','7_3','7_4'),sunVal.haze&&!/^0 /.test(sunVal.haze)?[I('Vitreous haze '+sunVal.haze.split(' ')[0],'exam')]:[],qL('vitritis','dense vitritis','sheets of vitreous cells'));
+ const redVA=qRe(/reduced vision|blurred vision|visual loss|loss of vision|poor vision|decreased vision|drop in vision|hand movements|counting fingers|perception of light/);
+ const cornOed=qRe(/corneal o?edema|cloudy cornea/);
+ const poorView=sum(qRe(/poor (fundus |red )?view|no fundus view|no red reflex|loss of (the )?red reflex|hazy view/),/^[34]\+/.test(sunVal.haze||'')?[I('Vitreous haze '+sunVal.haze.split(' ')[0]+' (poor fundus view)','exam')]:[]);
+ const flareCo=sum(vitE,redVA,cornOed,poorView);
+ const flare=/^4\+/.test(sunVal.flare||'')&&(hyp.length||pain.length||flareCo.length)?sum([I('AC flare '+sunVal.flare,'exam')],flareCo):[];
+ const inflam=sum(hyp,pain,flare);
+ _sigNow.endoAssessed=sum(recent,prior,inflam,fibrin).map(i=>i.t+'|'+i.tab);
+ const eAss=planOk('endoAssessed'), eNote=eAss?'senior assessed: safer explanation recorded':'';
+ const eFire=(parts,v)=>fire('endophthalmitis',parts.concat(eAss?[['',[],eNote]]:[]),eAss?'assessed':v);
+ if(recent.length&&inflam.length)eFire([['Recent surgery / injection / bleb / trauma',recent],['Hypopyon / pain / severe inflammation',inflam],['Fibrin',fibrin]]);
+ else if(prior.length&&inflam.length)eFire([['Prior surgery / injection',prior],['Hypopyon / pain / severe inflammation',inflam],['Fibrin',fibrin]],'timing');
+ else if(recent.length&&fibrin.length)eFire([['Recent surgery / injection / bleb / trauma',recent],['Heavy fibrin',fibrin]],'fibrin');
  // SAF-04 lymphoma: age 50 or over + vitritis
  const age=qk.age;
  const old=sum(age!=null&&age>=50?[I('age '+age,'quick')]:[],yes('h0_1'),PB.age==='older'?[I('Age band: adult >50','invest')]:[]);
@@ -2233,25 +2297,33 @@ function computeAlerts(){
  const iopN=[];{const m=/\b(?:iop|intraocular pressure|pressures?)\s*(?:of|is|was|=|:|at|now)?\s*(\d{1,2})\b/g;let r;while((r=m.exec(txt))){if(!qNegated(txt,r.index)&&+r[1]>21)iopN.push(I('IOP '+r[1],'quick'));}}
  const iop=sum(sg('5_0'),pf('iop'),qL('raised IOP'),iopN);
  if(iop.length)fire('iop',[['',iop],['Steroid recorded',steroidAny]]);
- // SAF-08 pregnancy: current pregnancy (or planning / breastfeeding) + known teratogen = critical; other systemic drug = warning
- const pregNow=sum(yes('r13_0'),pf('preg'),flagged.has('h7_10')&&CLR.pregNow==='yes'?[I(shortQ(qText.h7_10)+' — currently pregnant','hx')]:[],
-   qRe(/pregnan|breast-?feed|planning (a )?(baby|pregnancy|conception|family)|trying to conceive|post-?partum/));
- const pregUnk=flagged.has('h7_10')&&blank(CLR.pregNow);
- const terat=sum(tx('mtx','mmf','cyc'),qRe(/methotrexate|\bmtx\b|mycophenol|\bmmf\b|cellcept|cyclophosph/));
- const otherSys=sum(tx('syssteroid','aza','cni','bio'),qRe(/prednisol|azathioprin|ciclosporin|cyclosporin|tacrolimus|adalimumab|humira|infliximab|biologic|rituximab/));
- if(pregNow.length){
-   if(terat.length&&!CLR.pregSpecChecked)fire('pregnancy-teratogen',[['Pregnancy',pregNow],['Known teratogen',terat]]);
-   else if(terat.length||otherSys.length)fire('pregnancy-teratogen',[['Pregnancy',pregNow],['Systemic treatment',sum(terat,otherSys),terat.length?'specialist-checked':'']],'other');
-   else fire('pregnancy-teratogen',[['Pregnancy',pregNow],['Systemic treatment',[],'none recorded']],'none');}
- else if(pregUnk&&(terat.length||otherSys.length))fire('pregnancy-teratogen',[['Contraception / recent pregnancy',[I(shortQ(qText.h7_10),'hx')],'current pregnancy not confirmed'],['Systemic treatment',sum(terat,otherSys)]],'confirm');
- // SAF-09 live vaccine: only a confirmed live vaccine fires the critical alert; unknown type gives the confirm prompt
- const isAll=sum(sysTx,immuno);
+ // SAF-08 pregnancy. Definitive only from an explicit current-pregnancy source: "Currently pregnant = yes", or "pregnant" typed (not negated,
+ // not "planning to get pregnant"). ROS r13_0, the panel flag and ambiguous words (breastfeeding, planning, postpartum…) ask to confirm.
+ const explicitT=qRe(/\bpregnant\b/,r=>/\b(planning|plans?|trying|hoping|wants?|wanting|intends?|intending)\s+(to\s+)?(get|become|be|fall)?\s*$/.test(txt.slice(Math.max(0,r.index-30),r.index)));
+ const ambig=sum(yes('r13_0'),pf('preg'),qRe(/pregnancy|breast-?feed|planning (a )?(baby|pregnancy|conception|family)|\b(planning|trying|hoping|want\w*) (to )?(get |become |be |fall )?pregnant|trying to conceive|post-?partum/));
+ const pYes=CLR.pregNow==='yes', pNo=CLR.pregNow==='no';
+ const terat=tx('mtx','mmf','cyc'), otherSys=sum(tx('syssteroid','aza','cni','bio'),yes('h3_2')), drugs=sum(terat,otherSys);
+ _sigNow.pregPlan=siKeys.concat(['preg:'+(CLR.pregNow||'-')+(explicitT.length?':typed':'')]);
+ const pSrc=sum(pYes?[I('Currently pregnant: yes','hx')]:[],pNo?[]:explicitT);
+ const P='pregnancy-teratogen';
+ if(pNo&&(explicitT.length||ambig.length))
+   fire(P,[['Conflicting',[I('Currently pregnant: no','hx')].concat(explicitT,ambig),'not auto-cleared'],['Systemic treatment',drugs]],drugs.length?'confirm':'confirmNoDrug');
+ else if(pSrc.length){const agreed=planOk('pregPlan'),aN=agreed?'senior/specialist plan agreed (documented)':'';
+   if(terat.length)fire(P,[['Currently pregnant',pSrc],['Known teratogen',terat],['Other systemic treatment',otherSys,aN]],agreed?'other':'main');
+   else if(otherSys.length)fire(P,[['Currently pregnant',pSrc],['Systemic treatment',otherSys,aN]],agreed?'planned':'other');
+   else fire(P,[['Currently pregnant',pSrc],['Systemic treatment',[],'none recorded']],'none');}
+ else if(ambig.length)fire(P,[['Possible pregnancy',ambig,'current pregnancy not confirmed'],['Systemic treatment',drugs]],drugs.length?'confirm':'confirmNoDrug');
+ else if(flagged.has('h7_10')&&blank(CLR.pregNow)&&drugs.length)
+   fire(P,[['Contraception / recent pregnancy',[I(shortQ(qText.h7_10),'hx')],'current pregnancy not confirmed'],['Systemic treatment',drugs]],'confirm');
+ // SAF-09 live vaccine: only a confirmed live vaccine + ticked/recorded immunosuppression fires the critical alert; unknown type gives the confirm prompt
  const liveYes=sum(flagged.has('h4_2')&&CLR.vacType==='live'?[I(shortQ(qText.h4_2)+' — live'+(CLR.vacDate?' ('+CLR.vacDate+')':''),'hx')]:[],
    qRe(/live vaccin|\bmmr\b|yellow fever|varicella vaccin|chickenpox vaccin|zostavax|oral typhoid|nasal flu|\blaiv\b/));
  const vacUnk=flagged.has('h4_2')&&blank(CLR.vacType);
- if(isAll.length&&!CLR.vacSpecChecked){
-   if(liveYes.length)fire('live-vaccine',[['Live vaccine',liveYes],['Immunosuppression',isAll]]);
-   else if(vacUnk)fire('live-vaccine',[['Vaccine',[I(shortQ(qText.h4_2),'hx')],'type not confirmed'],['Immunosuppression',isAll]],'confirm');}
+ if(!CLR.vacSpecChecked){
+   if(liveYes.length&&sysTx.length)fire('live-vaccine',[['Live vaccine',liveYes],['Immunosuppression',sysTx]]);
+   else if(vacUnk&&(sysTx.length||immuno.length))fire('live-vaccine',[['Vaccine',[I(shortQ(qText.h4_2),'hx')],'type not confirmed'],['Immunosuppression',sum(sysTx,immuno)]],'confirm');}
+ // SAF-11 typed drug names (not negated, stopped or historical) that are not ticked on the Treatment tab
+ if(mentioned.length)fire('treatment-mentioned',[['Mentioned',mentioned,'not ticked on the Treatment tab']]);
  // SAF-10 baseline and monitoring not recorded (no overdue rule until a drug-specific schedule is encoded)
  const imm=tx('mtx','mmf','aza','cni','cyc','bio');
  if(imm.length&&!(CLR.baselineDone&&String(CLR.team).trim())){
@@ -2265,7 +2337,11 @@ function computeAlerts(){
 const aEsc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
 function renderAlerts(){
  if(!_alertsReady)return;
- const act=computeAlerts(), keys=new Set(act.map(a=>a.key));
+ let act=computeAlerts();
+ // a plan/assessment tick whose findings have since changed (new drug, new infection concern, new sign, pregnancy status) is undone: the alert re-expands
+ if(!_restoring){const stale=PLAN_KEYS.filter(k=>CLR[k]&&!(_sigNow[k]||[]).every(x=>(CLR[k+'Sig']||[]).includes(x)));
+  if(stale.length){stale.forEach(k=>{CLR[k]=false;CLR[k+'Sig']=[];});syncClr();act=computeAlerts();}}
+ const keys=new Set(act.map(a=>a.key));
  if(!_restoring)[...alertAck].forEach(k=>{if(!keys.has(k)||NOACK.has(k))alertAck.delete(k);});
  [...alertOpen].forEach(k=>{if(!keys.has(k))alertOpen.delete(k);});
  const box=document.getElementById('alertpanel'),bar=document.getElementById('alertbar');if(!box)return;
@@ -2286,9 +2362,11 @@ function renderAlerts(){
      ${d.source?`<div class="al-src">Source: ${aEsc(d.source)}</div>`:''}
      ${a.noAck?'<div class="al-src">This alert cannot be acknowledged away: it needs specialist advice.</div>':`<button type="button" class="al-ack">${ack?'Undo acknowledgement':'Acknowledge for this case'}</button>`}</div>`:''}</div>`;}).join('');
  box.classList.add('on');
- if(bar){const live=act.filter(a=>!isAck(a)),top=(live[0]||act[0]).level,nA=act.length-live.length;
-  bar.className='on al-'+top;
-  bar.innerHTML=`<span class="ab-lv">${LV[top]}</span><span class="ab-t">${act.length} safety alert${act.length===1?'':'s'}${nA?' ('+nA+' acknowledged)':''}</span><span class="ab-go">View ▲</span>`;
+ // sticky bar: headline = highest UNACKNOWLEDGED severity; never "Critical" once every critical is acknowledged or downgraded
+ if(bar){const live=act.filter(a=>!isAck(a)),N=act.length+' safety alert'+(act.length===1?'':'s');
+  if(live.length){const top=live.reduce((t,a)=>ALEVEL[a.level]<ALEVEL[t]?a.level:t,'reminder');bar.className='on al-'+top;
+   bar.innerHTML=`<span class="ab-lv">${LV[top]}</span> <span class="ab-t">· ${N}</span> <span class="ab-go">· View ▲</span>`;}
+  else{bar.className='on al-ackd';bar.innerHTML=`<span class="ab-t">${N} acknowledged</span> <span class="ab-go">· View ▲</span>`;}
   document.body.classList.add('hasalerts');}
 }
 function alertClick(e){const a=e.target.closest('.al');if(!a)return;const k=a.dataset.k;
@@ -2392,10 +2470,12 @@ document.querySelectorAll('.txchip').forEach(b=>b.addEventListener('click',()=>{
 document.querySelectorAll('.txdate').forEach(i=>['input','change'].forEach(ev=>i.addEventListener(ev,()=>{TXP[i.dataset.k]=i.value||'';renderAlerts();buildSummary();})));
 document.getElementById('alertpanel').addEventListener('click',alertClick);
 document.getElementById('txptmon').innerHTML=clrField('baselineDone')+clrField('team');
-document.getElementById('labclr').innerHTML=clrField('synCons')+clrField('tstNeg');
+document.getElementById('labclr').innerHTML=clrField('synCons')+clrField('tstNeg')+clrField('posPlan');
 /* clinician-recorded clarifiers / ticks: the same key may appear in a tab and inside an alert; all copies stay in step */
 ['input','change'].forEach(ev=>document.addEventListener(ev,e=>{const t=e.target;if(!t.classList||!t.classList.contains('clr'))return;
- const k=t.dataset.c,v=t.type==='checkbox'?t.checked:t.value;if(CLR[k]===v)return;CLR[k]=v;syncClr(t);renderAlerts();buildSummary();}));
+ const k=t.dataset.c,v=t.type==='checkbox'?t.checked:t.value;if(CLR[k]===v)return;CLR[k]=v;
+ if(PLAN_KEYS.includes(k)){CLR[k+'Sig']=[];if(v){computeAlerts();CLR[k+'Sig']=[...(_sigNow[k]||[])];}}   // remember what the plan was agreed for
+ syncClr(t);renderAlerts();buildSummary();}));
 /* ============ SUN 2021 CLASSIFICATION CRITERIA ============ */
 /* Transcribed from the criteria tables of the 25 SUN Working Group papers, Am J Ophthalmol 2021;228
    (overview: Jabs DA et al, Am J Ophthalmol 2021;228:96–105). A finding ticked once counts for every
@@ -3225,7 +3305,7 @@ function snapshot(){const g=s=>[...document.querySelectorAll(s)];
   sun:Object.fromEntries(g('.gsel').filter(s=>s.value).map(s=>[s.dataset.k,s.value])),
   crit:[...critSel],
   txp:{d:Object.keys(TXP.d).filter(k=>TXP.d[k]),start:TXP.start,bloods:TXP.bloods},ack:[...alertAck],
-  clr:Object.fromEntries(Object.keys(CLR0).filter(k=>CLR[k]!==CLR0[k]).map(k=>[k,CLR[k]])),
+  clr:Object.fromEntries(Object.keys(CLR0).filter(k=>JSON.stringify(CLR[k])!==JSON.stringify(CLR0[k])).map(k=>[k,CLR[k]])),
   pbf:Object.keys(PB.flags).filter(k=>PB.flags[k]),q:document.getElementById('qtext').value};}
 function snapEmpty(s){return !(s.yes.length||s.no.length||s.chips.length||s.pbf.length||s.q.trim()||Object.keys(s.num).length||Object.keys(s.sel).length||Object.keys(s.pb).length||Object.keys(s.sun||{}).length||(s.crit||[]).length||(s.txp&&(s.txp.d.length||s.txp.start||s.txp.bloods))||Object.keys(s.clr||{}).length);}
 function saveNow(){if(_restoring)return;clearTimeout(_saveT);
