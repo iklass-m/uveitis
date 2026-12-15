@@ -24,6 +24,8 @@ node tests/quick-cases.js tests/cases-clinic.json      # expect 20 lines startin
 node tests/quick-cases.js tests/cases-shorthand.json   # expect 8 lines starting OK
 node tests/click-all.js                                # expect "clicked 330 ERRS []" (count may grow)
 node tests/unified.js /tmp                             # typed+tapped, restore, widths 375/800/1280
+node tests/alerts.js                                   # safety alerts: expect "ALL PASS"
+node tests/calculators.js                              # calculator pack (docs/calculator-pack.md): every test vector, expect "ALL PASS"
 ```
 Playwright and Chromium are preinstalled in Claude cloud sessions. Also check `document.documentElement.scrollWidth` equals the viewport at 375 px on any new tab.
 

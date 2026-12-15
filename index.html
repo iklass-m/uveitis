@@ -317,6 +317,51 @@ body.onquick .mobjump{display:none!important}
 #resbar button{font-family:inherit;font-size:14px;min-height:40px;padding:6px 14px;border-radius:20px;border:1px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
 #resbar button.go{background:var(--ink);color:var(--paper)}
 @media print{.tabs,.side,.mobjump,.controls,.sumbtn,.hint,#resbar{display:none!important}}
+/* guided calculators (Treatment tab) — docs/calculator-pack.md */
+.calcwrap{background:var(--paper2);border:1px solid var(--line);border-radius:8px;margin:10px 0;min-width:0}
+.calcwrap>summary{cursor:pointer;padding:9px 12px;font-variant:small-caps;letter-spacing:.05em;font-size:15px;color:var(--ink)}
+.calcwrap>summary small{font-variant:normal;letter-spacing:0;font-size:12px;color:var(--ink2);font-style:italic;margin-left:6px}
+.cbody{padding:0 10px 10px;min-width:0}
+.cintro{font-size:12.5px;color:var(--ink2);margin:0 0 6px}
+.cmode{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:12.5px;color:var(--ink2);margin:2px 0 8px}
+.cmode button,.cbtn{font-family:inherit;font-size:13px;padding:4px 14px;border-radius:16px;border:1px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+.cmode button.on{background:var(--ink);color:var(--paper)}
+.calc{background:#fff;min-width:0}.calc .at-body{min-width:0}
+.cbrief{font-style:normal!important}
+.csub{font-variant:small-caps;letter-spacing:.05em;font-size:13.5px;color:var(--rust);font-weight:bold;margin:10px 0 2px}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px 12px;margin:6px 0}
+.cfld{display:flex;flex-direction:column;gap:3px;min-width:0;font-size:12.5px;color:var(--ink)}
+.cbox{display:flex;align-items:center;border:1px solid var(--line);border-radius:5px;background:#fff;min-width:0}
+.cbox:focus-within{outline:2px solid var(--rust);outline-offset:1px}
+.cbox input{flex:1 1 auto;min-width:0;width:100%;border:none;background:transparent;font-family:inherit;font-size:14px;padding:5px 7px;color:var(--ink);outline:none;font-variant-numeric:tabular-nums}
+.cbox .cuin{flex:0 0 auto;padding:0 7px;font-size:12px;color:var(--ink2);border-left:1px solid var(--line);white-space:nowrap}
+.csel{font-family:inherit;font-size:13px;padding:5px 6px;border:1px solid var(--line);border-radius:5px;background:#fff;color:var(--ink);width:100%;min-width:0}
+.cauto{font-size:11px;color:var(--ok);font-style:italic}
+.cres{margin:8px 0 4px;border:1px solid var(--line);border-left:4px solid var(--ink);border-radius:0 7px 7px 0;padding:7px 10px;background:#fbf8f1;font-size:13px;min-width:0;overflow-wrap:anywhere}
+.clabel{font-variant:small-caps;letter-spacing:.05em;font-size:12px;color:var(--rust);font-weight:bold}
+.cmain{font-size:14.5px;margin:2px 0}.cmain b{font-size:16.5px}
+.cextra{margin:3px 0}
+.cflag{margin:5px 0;padding:5px 8px;border-radius:6px;background:#f6e3dc;color:var(--rust)}
+.cguide{margin-top:6px}.cguide div{margin:2px 0}.cguide b{color:var(--rust);font-variant:small-caps;letter-spacing:.04em}
+.cform,.csrc{font-size:11.5px;color:#7a6c4e;margin-top:5px}.csrc{font-style:italic}
+.clearn{display:none;margin-top:6px;padding-top:6px;border-top:1px dashed var(--line);font-size:12.5px;color:var(--ink2)}
+.clearn p{margin:4px 0}
+body.calc-learn .clearn{display:block}
+.cnone{margin:8px 0 4px;font-size:12.5px;color:var(--ink2);font-style:italic}
+.cstop{margin:8px 0 4px;padding:6px 9px;border-radius:6px;background:#f6dcd2;border-left:4px solid var(--red);font-size:13px;color:var(--ink)}
+.cstop b{color:var(--red)}
+.tprow{border:1px solid var(--line);border-radius:7px;padding:6px 8px;margin:6px 0;background:#fff;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;min-width:0}
+.tprow .cbox{width:108px}
+.tpn{font-weight:bold;color:var(--rust);font-size:12.5px;min-width:46px}
+.tpo{flex:1 1 100%;font-size:12.5px;min-width:0}
+.tpoth{display:none;align-items:center;gap:6px;font-size:12.5px}.tprow.part .tpoth{display:flex}
+.tpdel{margin-left:auto}
+.ceq{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;margin:4px 0}
+.ceq span:nth-child(even){text-align:right;white-space:nowrap}
+.cref li{margin:4px 0}
+.clink{font-family:inherit;font-size:12.5px;padding:0 4px;border:none;background:none;color:var(--ink);text-decoration:underline;cursor:pointer}
+@media(pointer:coarse){.cbox input,.csel{min-height:44px;font-size:16px}.cmode button,.cbtn{min-height:44px;font-size:15px}.tpoth input{width:24px;height:24px}}
+@media print{.calcwrap .cbox,.calcwrap .csel,.cmode,.cbtn{display:none!important}}
 </style>
 </head>
 <body>
@@ -406,6 +451,7 @@ body.onquick .mobjump{display:none!important}
         <div class="txpt-dates"><label>Treatment started <input type="date" class="txdate" data-k="start"></label><label>Last monitoring bloods <input type="date" class="txdate" data-k="bloods"></label></div>
         <div class="txpt-dates" id="txptmon"></div>
       </div>
+      <details class="calcwrap" id="calcwrap"><summary>Calculators<small>steroid equivalence · kidney function · taper planner · BMI/BSA · acuity · SUN activity · ratios</small></summary><div class="cbody" id="calcbody"></div></details>
       <div class="hint"><b>Treatment &amp; monitoring.</b> A memory aid for the steroid ladder, steroid-sparing agents, the first treatment of the main infections, macular oedema, surgery, JIA uveitis and vaccination, drawn from your notes, BCSC and UK guidance. <b>Check every dose against the BNF and your local protocol before prescribing</b> — each card names its source. Doses were checked against those sources in November 2026.</div>
       <div id="txgrid"></div>
     </div>
@@ -2922,6 +2968,7 @@ function buildSummary(){
  // safety alerts (same engine as the panel)
  if(_alertsReady){const al=computeAlerts();
   if(al.length){L.push('','SAFETY ALERTS:');al.forEach(a=>{L.push('  • ['+a.level.toUpperCase()+'] '+a.def.title+' — '+(alertAck.has(a.key)?'acknowledged':'NOT acknowledged'));L.push('      Trigger: '+a.trigger);});}}
+ const calcL=(typeof calcSummaryLines==='function'&&typeof CALC!=='undefined')?calcSummaryLines():[];L.push(...calcL);
  const txL=TXP_DRUGS.filter(([k])=>TXP.d[k]).map(([,l])=>l);
  if(txL.length||TXP.start||TXP.bloods){L.push('','TREATMENT (current or planned):');if(txL.length)L.push('  • '+txL.join(', '));
   if(TXP.start)L.push('  • Treatment started: '+TXP.start);if(TXP.bloods)L.push('  • Last monitoring bloods: '+TXP.bloods);
@@ -2964,7 +3011,7 @@ function buildSummary(){
  const tset=[];
  flagged.forEach(id=>{const t=qTests[id];if(t)t.forEach(x=>{if(!tset.includes(x))tset.push(x);});});
  if(tset.length){L.push('','SUGGESTED NEXT TESTS:');tset.forEach(t=>L.push('  • '+t));}
- if(posHx.length+posRos.length+examSel.size+labLines.length+sunL.length+critM.length+txL.length===0)L.push('','(Nothing entered yet — work through the tabs and this fills in.)');
+ if(posHx.length+posRos.length+examSel.size+labLines.length+sunL.length+critM.length+txL.length+calcL.length===0)L.push('','(Nothing entered yet — work through the tabs and this fills in.)');
  document.getElementById('summaryout').textContent=L.join('\n');
  renderAlerts();
 }
@@ -3277,9 +3324,392 @@ function resetAll(){flagged.clear();
  document.querySelectorAll('.eg-why').forEach(w=>w.innerHTML="");
  Object.keys(TXP.d).forEach(k=>delete TXP.d[k]);TXP.start=TXP.bloods="";syncTxp();
  alertAck.clear();alertOpen.clear();Object.assign(CLR,CLR0);syncClr();
+ if(typeof calcReset==='function')calcReset();
  document.querySelectorAll('.q').forEach(c=>c.classList.remove('yesq'));
  renderInterp();recompute();buildSummary();
 }
+
+/* ============ GUIDED CALCULATORS (Treatment tab) ============
+   Spec: docs/calculator-pack.md, clinician-approved 14 Dec 2026. Each calculator is a recognised formula run on
+   the device. The app never chooses a drug, a regimen or a rounding. Safeguards (§10): fixed units printed in the box,
+   plausible-range blocks that STOP, any missing input = no result, formula + source + date beside every result,
+   the original result kept in the Summary even if the inputs change later. */
+const CF={
+ r:(x,dp)=>Number(Number(x).toPrecision(12)).toFixed(dp),           // fixed decimals, float noise removed
+ t:(x,dp=3)=>String(Number(CF.r(x,dp))),                             // up to dp decimals, trailing zeros dropped
+ STER:[['pred','Prednisolone',1],['mp','Methylprednisolone',0.8],['dex','Dexamethasone (tablets)',0.15],
+  ['dexsp','Dexamethasone sodium phosphate (injection / oral solution)',0.15*1.3],['hc','Hydrocortisone',4],
+  ['defl','Deflazacort',1.2],['beta','Betamethasone',0.15],['tri','Triamcinolone',0.8]],
+ ster(from,dose){const m=CF.STER.find(x=>x[0]===from);const p=dose/m[2];return {pred:p,eq:CF.STER.map(([k,l,f])=>[k,l,p*f])};},
+ egfr(age,sex,cr){const s=cr/88.4,F=sex==='female',k=F?0.7:0.9,a=F?-0.241:-0.302;
+  return 142*Math.pow(Math.min(s/k,1),a)*Math.pow(Math.max(s/k,1),-1.2)*Math.pow(0.9938,age)*(F?1.012:1);},
+ ibw(sex,cm){return (sex==='female'?45.5:50)+2.3*(cm/2.54-60);},
+ adjbw(ibw,act){return ibw+0.4*(act-ibw);},
+ crcl(age,sex,wt,cr){return (140-age)*wt*(sex==='female'?0.85:1)/(72*(cr/88.4));},
+ bmi(wt,cm){return wt/Math.pow(cm/100,2);},
+ bsa(wt,cm){return Math.sqrt(cm*wt/3600);},
+ logmar(n,d){return -Math.log10(n/d);},
+ letters(lm){return 85-50*lm;},
+ LAD:['0','0.5+','1+','2+','3+','4+'],
+ sun(prev,now){const a=CF.LAD.indexOf(prev),b=CF.LAD.indexOf(now),st=b-a,toZero=b===0&&a>0;
+  let cls;
+  if(st<=-2)cls='Improved (two-step decrease'+(b===0?'; now grade 0)':')');
+  else if(toZero)cls='Improved (decrease to grade 0)';
+  else if(st>=2)cls='Worsening (two-step increase)';
+  else if(a===4&&b===5)cls='Worsening (3+ to 4+)';
+  else if(st===0)cls='No change';
+  else cls='Less than two steps — not a SUN-defined change';
+  return {steps:st,two:Math.abs(st)>=2,toZero,zero:b===0,cls};},
+ gwc(as,at,ss,st){return (as/at)/(ss/st);},
+ LADDER:[60,50,40,30,25,20,15,12.5,10,7.5],
+ TPL:{standard:{l:'Standard non-infectious uveitis taper (weekly steps)',days:7},rapid:{l:'Rapid taper (every 2 days)',days:2},
+  slow:{l:'Slow / chronic or relapsing taper (every 2 weeks)',days:14},custom:{l:'Custom (enter every step)'}},
+ tplRows(tpl,start){return [start,...CF.LADDER.filter(x=>x<start)].map(d=>({d:String(d),n:String(CF.TPL[tpl].days),o:false}));},
+ tabs(d){const n5=Math.floor(d/5+1e-9),n1=Number((d-5*n5).toPrecision(12));return {n5,n1,whole:Math.abs(n1-Math.round(n1))<1e-9};},
+ /* rows: [{d:mg/day, n:days, o:given another way}] -> dates, tablets, cumulative dose */
+ taper(rows,startISO){const base=Date.parse(startISO+'T00:00:00Z');let off=0,cum=0,t5=0,t1=0,part=0,prev=null;
+  const out=rows.map(r=>{const tb=CF.tabs(r.d),from=new Date(base+off*864e5),to=new Date(base+(off+r.n-1)*864e5),cross=[];
+   [7.5,5].forEach(x=>{if(r.d<=x&&(prev===null||prev>x))cross.push(x);});
+   if(!r.o){if(tb.whole){t5+=tb.n5*r.n;t1+=tb.n1*r.n;}else part++;}
+   cum+=r.d*r.n;off+=r.n;prev=r.d;return {from,to,tb,cross,o:r.o};});
+  return {rows:out,days:off,cum,t5,t1,part,end:new Date(base+(off-1)*864e5)};}
+};
+const fmtDate=d=>d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
+const todayISO=()=>{const t=new Date();return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');};
+const fmtMg=x=>Number(CF.r(x,1)).toLocaleString('en-GB',{maximumFractionDigits:1});
+
+/* every input: label, unit printed in the box, plausible range (outside it the calculation stops) */
+const CFD={
+ 'st.from':{l:'Converting from',t:'sel',opts:[['','— choose —'],...CF.STER.map(([k,l])=>[k,l])],def:'pred'},
+ 'st.dose':{l:'Dose',u:'mg',t:'num',min:0.01,max:5000},
+ 'pt.age':{l:'Age',u:'years',t:'num',min:18,max:110},
+ 'pt.sex':{l:'Sex',t:'sel',opts:[['','— choose —'],['female','Female'],['male','Male']]},
+ 'pt.creat':{l:'Serum creatinine',u:'µmol/L',t:'num',min:15,max:1500},
+ 'pt.wt':{l:'Actual body weight',u:'kg',t:'num',min:25,max:300},
+ 'pt.ht':{l:'Height',u:'cm',t:'num',min:120,max:230},
+ 'cg.w':{l:'Weight to use (your choice)',t:'sel',opts:[['','— choose —'],['actual','Actual body weight'],['ideal','Ideal body weight (Devine)'],['adjusted','Adjusted body weight']]},
+ 'tp.tpl':{l:'Template',t:'sel',opts:Object.entries(CF.TPL).map(([k,v])=>[k,v.l]),def:'standard'},
+ 'tp.start':{l:'Starting dose (prednisolone)',u:'mg/day',t:'num',min:7.5,max:60},
+ 'tp.date':{l:'First day of the taper',t:'date'},
+ 'va.cat':{l:'Today',t:'sel',opts:[['snellen','Snellen fraction'],['CF','Counting fingers (CF)'],['HM','Hand movements (HM)'],['PL','Perception of light (PL)'],['NPL','No perception of light (NPL)']],def:'snellen'},
+ 'va.num':{l:'Snellen top (distance)',u:'m or ft',t:'num',min:1,max:20,def:'6'},
+ 'va.den':{l:'Snellen bottom (line read)',u:'',t:'num',min:1,max:600},
+ 'va.pcat':{l:'Previous visit (optional)',t:'sel',opts:[['','— none —'],['snellen','Snellen fraction'],['CF','Counting fingers (CF)'],['HM','Hand movements (HM)'],['PL','Perception of light (PL)'],['NPL','No perception of light (NPL)']]},
+ 'va.pnum':{l:'Previous top',u:'m or ft',t:'num',min:1,max:20,def:'6'},
+ 'va.pden':{l:'Previous bottom',u:'',t:'num',min:1,max:600},
+ 'sun.what':{l:'What you are grading',t:'sel',opts:[['cells','AC cells (1×1 mm beam)'],['haze','Vitreous haze (NEI scale)']],def:'cells'},
+ 'sun.prev':{l:'Last visit',t:'sel',opts:[['','— choose —'],...CF.LAD.map(x=>[x,x])]},
+ 'sun.now':{l:'Today',t:'sel',opts:[['','— choose —'],...CF.LAD.map(x=>[x,x])]},
+ 'sun.off':{l:'Off ALL treatment for the eye disease, and inactive, for more than 3 months?',t:'sel',opts:[['','not known'],['yes','Yes'],['no','No']]},
+ 'gw.as':{l:'Aqueous specific IgG',u:'same unit as serum',t:'num',min:0.0001,max:1e6},
+ 'gw.at':{l:'Aqueous total IgG',u:'same unit as serum',t:'num',min:0.0001,max:1e6},
+ 'gw.ss':{l:'Serum specific IgG',u:'same unit as aqueous',t:'num',min:0.0001,max:1e6},
+ 'gw.st':{l:'Serum total IgG',u:'same unit as aqueous',t:'num',min:0.0001,max:1e6},
+ 'gw.cut':{l:"Your laboratory's cut-off (optional)",u:'ratio',t:'num',min:0.01,max:1000},
+ 'il.10':{l:'Vitreous IL-10',u:'pg/mL',t:'num',min:0,max:1e6},
+ 'il.6':{l:'Vitreous IL-6',u:'pg/mL',t:'num',min:0.01,max:1e6},
+ 'il.cut':{l:"Your laboratory's cut-off (optional)",u:'ratio',t:'num',min:0.01,max:1000}
+};
+const CMETA={
+ ster:{n:'Steroid equivalence',src:'the BNF/BNFC glucocorticoid equivalence table (via NICE)',date:'12 Dec 2026',
+  f:'equivalent dose = prednisolone-equivalent mg × multiplier (methylprednisolone ×0.8, dexamethasone ×0.15, hydrocortisone ×4, deflazacort ×1.2, betamethasone ×0.15, triamcinolone ×0.8); dexamethasone sodium phosphate = dexamethasone × 1.3. Units: mg.'},
+ egfr:{n:'eGFR (CKD-EPI 2021, creatinine)',src:'National Kidney Foundation / NIDDK',date:'12 Dec 2026',
+  f:'eGFR = 142 × min(Scr/κ,1)<sup>α</sup> × max(Scr/κ,1)<sup>−1.200</sup> × 0.9938<sup>age</sup> × 1.012 if female; Scr mg/dL = µmol/L ÷ 88.4; κ 0.7 F / 0.9 M; α −0.241 F / −0.302 M. Units: mL/min/1.73 m².'},
+ crcl:{n:'Creatinine clearance (Cockcroft–Gault)',src:'MDCalc review',date:'12 Dec 2026',
+  f:'CrCl = (140 − age) × weight kg × (0.85 if female) ÷ (72 × Scr mg/dL). Ideal weight (Devine): men 50 + 2.3 × (height in − 60); women 45.5 + 2.3 × (height in − 60). Adjusted weight = ideal + 0.4 × (actual − ideal). Units: mL/min.'},
+ bmi:{n:'BMI and BSA',src:'the clinician-approved calculator pack §4 (Mosteller BSA)',date:'14 Dec 2026',
+  f:'BMI = kg ÷ m². BSA (Mosteller) = √(cm × kg ÷ 3600). Units: kg/m², m².'},
+ va:{n:'Visual acuity conversion',src:'the clinician-approved calculator pack §5',date:'14 Dec 2026',
+  f:'logMAR = −log10(Snellen fraction). ETDRS letters ≈ 85 − 50 × logMAR (approximate). 0.30 logMAR = 15 letters = 3 lines.'},
+ sun:{n:'SUN activity',src:'SUN Working Group, Jabs et al., Am J Ophthalmol 2005',date:'12 Dec 2026',
+  f:'Ladder [0, 0.5+, 1+, 2+, 3+, 4+]. Improved = two-step decrease, or decrease to grade 0. Worsening = two-step increase, or 3+ to 4+. Inactive = grade 0 cells. Remission = inactive for more than 3 months after stopping all treatment for eye disease.'},
+ taper:{n:'Prednisolone taper planner',src:'Jabs et al. (suggested schedule) and the clinician-approved calculator pack §7',date:'14 Dec 2026',
+  f:'Dates from the first day and each step\'s days. Tablets a day from 5 mg and 1 mg prednisolone, whole tablets only. Cumulative dose = Σ (mg/day × days). Units: mg, days, tablets.'},
+ gwc:{n:'Goldmann–Witmer coefficient',src:'the clinician-approved calculator pack §8',date:'14 Dec 2026',
+  f:'GWC = (aqueous specific ÷ aqueous total IgG) ÷ (serum specific ÷ serum total IgG). A ratio: no units.'},
+ il:{n:'IL-10/IL-6 ratio',src:'the clinician-approved calculator pack §8',date:'14 Dec 2026',
+  f:'IL-10 ÷ IL-6, both in pg/mL. A ratio: no units.'}
+};
+/* the guide beside every result: next step / why / what changes it / what not to miss / senior check; Learn adds the reasoning */
+const CGUIDE={
+ ster:{next:'Check the new dose against the BNF and the drug\'s own dosing before you prescribe.',
+  why:'Equivalence is anti-inflammatory potency only, not clinical interchangeability (duration, mineralocorticoid effect, trial dosing).',
+  changes:'The formulation: 1 mg dexamethasone (tablets) ≡ 1.3 mg dexamethasone sodium phosphate (injection / oral solution). Select it before converting.',
+  miss:'The table takes no account of mineralocorticoid effects or duration of action.',
+  senior:'Senior check on any switch between steroids.',
+  learn:['BNF: prednisolone 1 mg ≡ betamethasone 150 micrograms ≡ deflazacort 1.2 mg ≡ dexamethasone 150 micrograms ≡ hydrocortisone 4 mg ≡ methylprednisolone 800 micrograms ≡ triamcinolone 800 micrograms.',
+   'Betamethasone: BNF gives 0.75 mg per 5 mg prednisolone; several non-UK tables give 0.6 mg. This uses BNF.']},
+ egfr:{next:'Use the number the drug\'s label or protocol names: eGFR here, or creatinine clearance (Cockcroft–Gault) below.',
+  why:'eGFR is indexed to 1.73 m², so it is not automatically what a drug label wants.',
+  changes:'Steady-state creatinine is assumed: not valid in AKI or when creatinine is changing quickly.',
+  miss:'Muscle-mass extremes mislead.',
+  senior:'Senior or pharmacist check before dosing a renally cleared drug on this number (antivirals, immunosuppressants).',
+  learn:['Adults only: the calculator stops under 18.','Creatinine is entered in µmol/L only; it is converted to mg/dL inside the formula and both are shown.']},
+ crcl:{next:'Use creatinine clearance when the label or protocol names CrCl; never substitute eGFR without saying so.',
+  why:'Cockcroft–Gault gives mL/min, not indexed to body size, and it depends on the weight used.',
+  changes:'The weight you choose (actual, ideal or adjusted): it is shown with the result. Use the one the label or protocol names.',
+  miss:'Steady-state creatinine is assumed; muscle-mass extremes mislead.',
+  senior:'Senior or pharmacist check for antiviral and immunosuppressant dosing.',
+  learn:['The SI shortcut (× 1.23 men, × 1.04 women, ÷ creatinine µmol/L) gives slightly different numbers; this uses the mg/dL form, which matches the pack\'s test values.']},
+ bmi:{next:'Use BSA only where a protocol doses by m²; otherwise use the weight the protocol names.',
+  why:'Weight-based dosing and the weight chosen for creatinine clearance depend on these.',
+  changes:'Recent weight change, oedema or amputation make both less reliable.',
+  miss:'Weigh and measure today: a remembered weight can be well out.',
+  senior:'Senior or pharmacist check where a dose depends on BSA.',learn:[]},
+ va:{next:'Record CF, HM and PL as categories; never convert them to a precise logMAR.',
+  why:'logMAR steps are equal: 0.30 logMAR = 15 letters = 3 lines (doubling or halving of the visual angle).',
+  changes:'Chart, distance, refraction and pinhole: compare like with like.',
+  miss:'ETDRS letters from Snellen are approximate.',
+  senior:'A fall of 0.30 logMAR (3 lines) or more: look for the cause (macular oedema, cataract, IOP, active inflammation) and tell a senior.',learn:[]},
+ sun:{next:'Grade the same way at every visit (1×1 mm beam for cells, NEI scale for haze).',
+  why:'SUN counts a change only if it is two steps, a fall to grade 0, or 3+ to 4+.',
+  changes:'0.5+ is NOT inactive.',
+  miss:'Remission needs inactivity for more than 3 months after stopping all treatment for eye disease.',
+  senior:'Worsening, or no improvement on treatment: senior review.',
+  learn:['AC cells in a 1×1 mm field: 0 (<1), 0.5+ (1–5), 1+ (6–15), 2+ (16–25), 3+ (26–50), 4+ (>50). Vitreous haze: NEI scale, "trace" = 0.5+.']},
+ taper:{next:'Taper only once inflammation is controlled; pause or step back for flare.',
+  why:'No universal validated taper exists: these are commonly used templates, for you to choose and edit.',
+  changes:'Flares on taper, or control needs more than 7.5–10 mg/day beyond about 3 months: discuss steroid-sparing treatment.',
+  miss:'Crossing 7.5 mg and 5 mg (physiological range): slow down, adrenal-insufficiency counselling, steroid card and sick-day rules.',
+  senior:'Senior check on the template, the starting dose and any part-tablet step. Disease-specific senior or local protocols override it.',
+  learn:['Standard (Jabs et al. suggested schedule): commonly 1 mg/kg/day, max 60 mg/day, held until controlled, usually ≤4 weeks at the starting dose. Then 60→30 by 10 mg weekly, 30→15 by 5 mg weekly, 15→7.5 by 2.5 mg weekly, below 7.5 by 1–2.5 mg every 1–4 weeks. Target ≤7.5 mg/day for chronic disease.',
+   'Rapid (same decrements, every 2 days): only for selected acute/short-course cases chosen by the clinician/senior; not the default for chronic posterior/panuveitis.',
+   'Slow (twice the standard interval: every 2 weeks above 15 mg; every 2–4 weeks at 15 mg and below, editable): for chronic, relapsing, VKH/scleritis-like behaviour or previous taper flare.',
+   'Disease-specific templates only with a named source/protocol; never silently substituted.']},
+ gwc:{next:"Compare the coefficient with your laboratory's own cut-off.",
+  why:'A raised coefficient means antibody is being made inside the eye.',
+  changes:'Units must match: the same assay for both specific results, the same unit for both total IgG results (serum is often reported in g/L, aqueous in mg/L).',
+  miss:'A ratio supports, it does not diagnose.',
+  senior:'Discuss the result with the uveitis team and the laboratory.',learn:[]},
+ il:{next:"Show the ratio beside the lab's own cut-off; cut-offs are laboratory-specific.",
+  why:'A ratio supports, it does not diagnose.',
+  changes:'Sample before steroid where possible.',
+  miss:'A ratio below the cut-off does not exclude lymphoma: cytology, flow and MYD88 still matter.',
+  senior:'Discuss lymphoma-range results with the uveitis / ocular oncology team.',learn:[]}
+};
+let CALC={v:{},src:{},first:{},rows:null,edited:false};
+const CALC_PREFILL={
+ 'pt.age':['from Quick DDx',()=>{const q=window._quick;const s=q&&q.seen&&q.seen.find(([l,n])=>n===0&&/^age \d+$/.test(l));return s?s[0].slice(4):null;}],
+ 'pt.sex':['from Quick DDx',()=>{const q=window._quick;if(!q||!q.seen)return null;const f=q.seen.some(([l,n])=>n===0&&l==='female'),m=q.seen.some(([l,n])=>n===0&&l==='male');return f!==m?(f?'female':'male'):null;}],
+ 'pt.creat':['from Results',()=>typeof num.creat==='number'&&!isNaN(num.creat)?CF.t(num.creat,1):null],
+ 'il.10':['from Results',()=>typeof num.il10==='number'&&!isNaN(num.il10)?CF.t(num.il10,2):null],
+ 'il.6':['from Results',()=>typeof num.il6==='number'&&!isNaN(num.il6)?CF.t(num.il6,2):null],
+ 'sun.now':['from Eye signs',()=>{const k=cv('sun.what')==='haze'?'haze':'cells';const v=sunVal[k];return v?v.split(' ')[0]:null;}]
+};
+function cv(k){if(CALC.v[k]!==undefined)return CALC.v[k];const d=CFD[k]&&CFD[k].def;return d===undefined?'':d;}
+function calcPrefill(){Object.entries(CALC_PREFILL).forEach(([k,[,f]])=>{if(CALC.src[k]==='user')return;
+ const v=f();if(v===null||v===undefined){if(CALC.src[k]==='auto'){delete CALC.v[k];delete CALC.src[k];}}else{CALC.v[k]=String(v);CALC.src[k]='auto';}});}
+/* numeric input: {v} or {miss} or {stop: message} */
+function cnum(k){const s=String(cv(k)).trim(),D=CFD[k];if(s==='')return {miss:D.l};const x=Number(s);
+ if(!isFinite(x))return {stop:D.l+' "'+s+'" is not a number.'};
+ if(x<D.min||x>D.max)return {stop:D.l+' '+s+(D.u?' '+D.u:'')+' is outside the plausible range ('+D.min+'–'+D.max+(D.u?' '+D.u:'')+'). Check the entry.'};
+ return {v:x};}
+function cget(keys){const o={},need=[],stop=[];keys.forEach(k=>{const D=CFD[k];if(D.t==='num'){const r=cnum(k);if(r.miss)need.push(r.miss);else if(r.stop)stop.push(r.stop);else o[k]=r.v;}
+ else{const v=cv(k);if(v==='')need.push(D.l);else o[k]=v;}});return {o,need,stop};}
+const CLAB=k=>{const D=CFD[k];return D.opts?(D.opts.find(x=>x[0]===cv(k))||['',''])[1]:cv(k);};
+
+/* each calculator: returns {need:[…]} | {stop:[…]} | {main:[[outKey,label,value,unit]],extra,flags,work,sum} */
+const CCALC={
+ ster(){const g=cget(['st.from','st.dose']);if(g.stop.length)return {stop:g.stop};if(g.need.length)return {need:g.need};
+  const from=g.o['st.from'],dose=g.o['st.dose'],R=CF.ster(from,dose);
+  if(R.pred>1250)return {stop:['That is more than 1,250 mg prednisolone-equivalent, above any plausible dose. Check the drug and the dose.']};
+  const fl=CF.STER.find(x=>x[0]===from)[1];
+  const main=R.eq.filter(([k])=>k!==from).map(([k,l,x])=>['st.'+k,l,CF.t(x,3),'mg']);
+  return {main:[],extra:['<b>'+CF.t(dose,3)+' mg '+fl+'</b> is equivalent to:<div class="ceq">'+main.map(([k,l,x,u])=>`<span>${l}</span><span><b class="cv" data-o="${k}">${x}</b> ${u}</span>`).join('')+'</div>',
+   'Betamethasone by several non-UK tables (0.6 mg per 5 mg prednisolone): '+CF.t(R.pred*0.12,3)+' mg. The BNF figure is used above.'],
+   flags:from==='dex'||from==='dexsp'?['Dexamethasone: you selected '+fl.toLowerCase()+'. Tablets and sodium phosphate are not the same mg (1 mg ≡ 1.3 mg).']:[],
+   work:CF.t(dose,3)+' mg '+fl+' ÷ '+CF.t(CF.STER.find(x=>x[0]===from)[2],4)+' = '+CF.t(R.pred,3)+' mg prednisolone-equivalent; then × each multiplier.',
+   sum:CF.t(dose,3)+' mg '+fl+' ≡ '+R.eq.filter(([k])=>k!==from).map(([k,l,x])=>l+' '+CF.t(x,3)+' mg').join(', ')};},
+ egfr(){const g=cget(['pt.age','pt.sex','pt.creat']);
+  const age=Number(String(cv('pt.age')).trim());if(String(cv('pt.age')).trim()!==''&&isFinite(age)&&age<18)return {stop:['Adults only: CKD-EPI is not used under 18. No result.']};
+  if(g.stop.length)return {stop:g.stop};if(g.need.length)return {need:g.need};
+  const a=g.o['pt.age'],s=g.o['pt.sex'],c=g.o['pt.creat'],e=CF.egfr(a,s,c),mg=c/88.4;
+  return {main:[['egfr','eGFR',CF.r(e,1),'mL/min/1.73 m²']],extra:['Creatinine '+CF.t(c,1)+' µmol/L = <b>'+CF.r(mg,2)+'</b> mg/dL.'],flags:[],
+   work:'Scr '+CF.t(c,1)+' ÷ 88.4 = '+CF.r(mg,4)+' mg/dL; κ '+(s==='female'?0.7:0.9)+', α '+(s==='female'?-0.241:-0.302)+'; 142 × min('+CF.r(mg/(s==='female'?0.7:0.9),3)+',1)^α × max(…,1)^−1.200 × 0.9938^'+a+(s==='female'?' × 1.012':'')+' = '+CF.r(e,2)+'.',
+   sum:CF.r(e,1)+' mL/min/1.73 m² (age '+a+', '+s+', creatinine '+CF.t(c,1)+' µmol/L)'};},
+ crcl(){const age=Number(String(cv('pt.age')).trim());if(String(cv('pt.age')).trim()!==''&&isFinite(age)&&age<18)return {stop:['Adults only: Cockcroft–Gault is not used under 18. No result.']};
+  const w=cv('cg.w'),keys=['pt.age','pt.sex','pt.creat','cg.w','pt.wt'].concat(w==='ideal'||w==='adjusted'?['pt.ht']:[]);const g=cget(keys);
+  if(g.stop.length)return {stop:g.stop};if(g.need.length)return {need:g.need};
+  const a=g.o['pt.age'],s=g.o['pt.sex'],c=g.o['pt.creat'],act=g.o['pt.wt'],flags=[];let wt=act,wl='actual body weight',ibw=null;
+  if(w!=='actual'){const ht=g.o['pt.ht'];ibw=CF.ibw(s,ht);if(ht<152.4)flags.push('Height under 152 cm (5 ft): the Devine ideal-weight formula is unreliable here.');
+   if(ibw<=0)return {stop:['Ideal body weight is not calculable at this height.']};
+   if(w==='ideal'){wt=ibw;wl='ideal body weight (Devine)';if(act<ibw)flags.push('Actual weight ('+CF.t(act,1)+' kg) is below ideal weight ('+CF.r(ibw,1)+' kg). Check which weight the label or protocol wants.');}
+   else{wt=CF.adjbw(ibw,act);wl='adjusted body weight';if(act<=ibw)flags.push('Adjusted weight is meant for patients above ideal weight; actual ('+CF.t(act,1)+' kg) is not above ideal ('+CF.r(ibw,1)+' kg).');}}
+  const x=CF.crcl(a,s,wt,c);
+  return {main:[['crcl','CrCl',CF.r(x,1),'mL/min']],extra:['Weight used: <b class="cv" data-o="cg.wt">'+CF.r(wt,1)+'</b> kg, '+wl+' (your choice)'+(ibw!==null?'; ideal '+CF.r(ibw,1)+' kg, actual '+CF.t(act,1)+' kg':'')+'.'],flags,
+   work:'(140 − '+a+') × '+CF.r(wt,2)+' kg'+(s==='female'?' × 0.85':'')+' ÷ (72 × '+CF.r(c/88.4,4)+') = '+CF.r(x,2)+'.',
+   sum:CF.r(x,1)+' mL/min using '+wl+' '+CF.r(wt,1)+' kg (age '+a+', '+s+', creatinine '+CF.t(c,1)+' µmol/L)'};},
+ bmi(){const g=cget(['pt.wt','pt.ht']);if(g.stop.length)return {stop:g.stop};if(g.need.length)return {need:g.need};
+  const w=g.o['pt.wt'],h=g.o['pt.ht'],b=CF.bmi(w,h),s=CF.bsa(w,h);
+  return {main:[['bmi','BMI',CF.r(b,1),'kg/m²'],['bsa','BSA',CF.r(s,2),'m²']],extra:[],flags:[],
+   work:'BMI '+CF.t(w,1)+' ÷ '+CF.r(h/100,2)+'² = '+CF.r(b,2)+'; BSA √('+CF.t(h,1)+' × '+CF.t(w,1)+' ÷ 3600) = '+CF.r(s,3)+'.',
+   sum:'BMI '+CF.r(b,1)+' kg/m², BSA '+CF.r(s,2)+' m² ('+CF.t(w,1)+' kg, '+CF.t(h,1)+' cm)'};},
+ va(){const one=(cat,nk,dk)=>{if(cat!=='snellen')return {cat};const g=cget([nk,dk]);if(g.stop.length)return {stop:g.stop};if(g.need.length)return {need:g.need};
+   const n=g.o[nk],d=g.o[dk],lm=CF.logmar(n,d);if(lm<-0.3||lm>2.0)return {stop:[CF.t(n,1)+'/'+CF.t(d,1)+' gives logMAR '+CF.r(lm,2)+', outside −0.3 to 2.0. Check the entry.']};return {n,d,lm};};
+  const cur=one(cv('va.cat'),'va.num','va.den');if(cur.stop)return {stop:cur.stop};if(cur.need)return {need:cur.need};
+  const pc=cv('va.pcat');const prev=pc?one(pc,'va.pnum','va.pden'):null;if(prev&&prev.stop)return {stop:prev.stop.map(x=>'Previous visit: '+x)};
+  const main=[],extra=[];let sum,work='';
+  if(cur.cat){main.push(['va.cat','Visual acuity',cur.cat,'(category)']);extra.push(cur.cat+' is recorded as a category and not converted to logMAR.');sum=cur.cat+' (category, not converted)';}
+  else{const L=CF.letters(cur.lm);main.push(['va.lm','logMAR',CF.r(cur.lm,2),'']);
+   main.push(['va.let','ETDRS letters ≈',L>=0?String(Math.round(L)):'below the letter scale',L>=0?'letters (approximate)':'']);
+   work='−log10('+CF.t(cur.n,1)+'/'+CF.t(cur.d,1)+') = '+CF.r(cur.lm,4)+'; 85 − 50 × '+CF.r(cur.lm,4)+' = '+CF.r(L,2)+'.';
+   sum=CF.t(cur.n,1)+'/'+CF.t(cur.d,1)+' = logMAR '+CF.r(cur.lm,2)+', ≈'+(L>=0?Math.round(L):'<0')+' letters';}
+  if(prev){if(prev.need)extra.push('Change: enter the previous Snellen line to compare.');
+   else if(prev.cat||cur.cat)extra.push('Change not calculated: CF, HM, PL and NPL are categories.');
+   else{const dl=cur.lm-prev.lm,ln=Math.abs(dl)/0.1,lt=Math.abs(dl)*50;
+    const t=Math.abs(dl)<1e-9?'No change':(dl<0?'Better':'Worse')+' by <b class="cv" data-o="va.lines">'+CF.r(ln,1)+'</b> lines (≈<b class="cv" data-o="va.letters">'+Math.round(lt)+'</b> letters)';
+    extra.push('Change since last visit ('+CF.t(prev.n,1)+'/'+CF.t(prev.d,1)+' → today): '+t+'.');
+    if(dl>=0.3-1e-9)extra.push('<span class="cflag" style="display:block">A loss of 0.30 logMAR (3 lines) or more.</span>');
+    sum+='; change since last visit: '+t.replace(/<[^>]+>/g,'');}}
+  return {main,extra,flags:[],work,sum};},
+ sun(){const g=cget(['sun.prev','sun.now']);if(g.need.length)return {need:g.need};
+  const p=g.o['sun.prev'],n=g.o['sun.now'],R=CF.sun(p,n),cells=cv('sun.what')!=='haze',extra=[];
+  extra.push('Steps on the ladder: <b class="cv" data-o="sun.steps">'+(R.steps>0?'+':'')+R.steps+'</b> ('+p+' → '+n+').');
+  extra.push('Two-step change: <b class="cv" data-o="sun.two">'+(R.two?'yes':'no')+'</b>.');
+  if(cells){extra.push('Inactive now (grade 0 cells): <b class="cv" data-o="sun.inactive">'+(R.zero?'yes':'no')+'</b>.'+(n==='0.5+'?' 0.5+ is not inactive.':''));
+   if(p==='0'&&n!=='0')extra.push('Was grade 0, now '+n+': no longer inactive.');
+   const off=cv('sun.off');if(R.zero)extra.push(off==='yes'?'Remission: inactive for more than 3 months after stopping all treatment for eye disease.':off==='no'?'Not remission yet: that needs more than 3 months inactive off all treatment for eye disease.':'Remission cannot be judged: it needs more than 3 months inactive off all treatment for eye disease.');}
+  else extra.push('Grade 0 haze now: '+(R.zero?'yes':'no')+'. SUN defines "inactive" by AC cells: grade the cells too.');
+  return {main:[['sun.class','Activity',R.cls,'']],extra,flags:[],work:'Ladder positions '+CF.LAD.indexOf(p)+' → '+CF.LAD.indexOf(n)+'.',
+   sum:(cells?'AC cells ':'Vitreous haze ')+p+' → '+n+': '+R.cls+' ('+(R.steps>0?'+':'')+R.steps+' steps)'};},
+ taper(){const tpl=cv('tp.tpl'),rows=CALC.rows;
+  if(!rows||!rows.length){if(tpl!=='custom'){const s=cnum('tp.start');if(s.stop)return {stop:[s.stop+' The templates run from 7.5 to 60 mg/day; for anything else use Custom.']};}
+   return {need:[tpl==='custom'?'at least one step':'the starting dose']};}
+  const date=cv('tp.date');if(!date)return {need:['the first day']};
+  const need=[],stop=[],R=[];rows.forEach((r,i)=>{const d=String(r.d).trim(),n=String(r.n).trim();
+   if(d===''||n===''){need.push('step '+(i+1)+(d===''?' dose':' days'));return;}
+   const dv=Number(d),nv=Number(n);
+   if(!isFinite(dv)||dv<=0||dv>100)stop.push('Step '+(i+1)+': '+d+' mg/day is outside 0–100 mg/day.');
+   if(!isFinite(nv)||nv<1||nv>365||Math.round(nv)!==nv)stop.push('Step '+(i+1)+': '+n+' days must be a whole number from 1 to 365.');
+   R.push({d:dv,n:nv,o:!!r.o});});
+  if(stop.length)return {stop};if(need.length)return {need};
+  const T=CF.taper(R,date);if(T.days>1095)return {stop:['The schedule runs over 3 years ('+T.days+' days). Check the days.']};
+  const flags=[];if(T.part)flags.push(T.part+' step'+(T.part>1?'s need':' needs')+' part-tablets: choose how '+(T.part>1?'they':'it')+' will be given (e.g. alternate-day or liquid) and edit the step. Not rounded.');
+  if(R.some(r=>r.d>60))flags.push('A step above 60 mg/day: above the usual 60 mg/day maximum. Senior check.');
+  const tl=CF.TPL[tpl].l+(CALC.edited&&tpl!=='custom'?' (edited)':'');
+  return {T,main:[['tp.days','Total',String(T.days),'days'],['tp.cum','Cumulative dose',fmtMg(T.cum),'mg prednisolone']],
+   extra:['From <b>'+fmtDate(new Date(Date.parse(date+'T00:00:00Z')))+'</b> to <b>'+fmtDate(T.end)+'</b> (last dose day).',
+    'Tablets to dispense (whole-tablet steps): <b class="cv" data-o="tp.t5">'+T.t5+'</b> × 5 mg and <b class="cv" data-o="tp.t1">'+T.t1+'</b> × 1 mg'+(T.part?'; <b class="cv" data-o="tp.part">'+T.part+'</b> part-tablet step'+(T.part>1?'s':'')+' not counted':'')+(R.some(r=>r.o)?'; steps given another way not counted':'')+'.'],
+   flags,work:R.map(r=>CF.t(r.d,2)+' × '+r.n).join(' + ')+' = '+fmtMg(T.cum)+' mg over '+T.days+' days.',
+   sum:tl+', first day '+date+': '+R.map(r=>CF.t(r.d,2)+' mg × '+r.n+' d').join(', ')+' → '+T.days+' days (last dose '+fmtDate(T.end)+'), cumulative '+fmtMg(T.cum)+' mg prednisolone; tablets '+T.t5+' × 5 mg + '+T.t1+' × 1 mg'+(T.part?'; '+T.part+' step(s) need part-tablets':'')};},
+ gwc(){const g=cget(['gw.as','gw.at','gw.ss','gw.st']);if(g.stop.length)return {stop:g.stop};if(g.need.length)return {need:g.need};
+  const [a,b,c,d]=['gw.as','gw.at','gw.ss','gw.st'].map(k=>g.o[k]),x=CF.gwc(a,b,c,d),cut=cnum('gw.cut'),extra=[];
+  if(cut.stop)return {stop:[cut.stop]};
+  extra.push(cut.v!==undefined?'Your laboratory\'s cut-off '+CF.t(cut.v,2)+': this result is <b>'+(x>cut.v?'above':'at or below')+'</b> it.':'Enter your laboratory\'s cut-off to compare. No universal threshold is applied.');
+  return {main:[['gwc','GWC',CF.r(x,1),'']],extra,flags:[],work:'('+a+' ÷ '+b+') ÷ ('+c+' ÷ '+d+') = '+CF.t(a/b,3)+' ÷ '+CF.t(c/d,3)+' = '+CF.r(x,3)+'.',
+   sum:'GWC '+CF.r(x,1)+(cut.v!==undefined?' (lab cut-off '+CF.t(cut.v,2)+')':'')};},
+ il(){const g=cget(['il.10','il.6']);if(g.stop.length)return {stop:g.stop};if(g.need.length)return {need:g.need};
+  const a=g.o['il.10'],b=g.o['il.6'],x=a/b,cut=cnum('il.cut'),extra=[];if(cut.stop)return {stop:[cut.stop]};
+  extra.push(cut.v!==undefined?'Your laboratory\'s cut-off '+CF.t(cut.v,2)+': this result is <b>'+(x>cut.v?'above':'at or below')+'</b> it.':'Enter your laboratory\'s cut-off to compare. No universal threshold is applied.');
+  return {main:[['il','IL-10/IL-6',CF.r(x,2),'']],extra,flags:[],work:CF.t(a,2)+' ÷ '+CF.t(b,2)+' = '+CF.r(x,3)+'.',
+   sum:'IL-10/IL-6 '+CF.r(x,2)+' (IL-10 '+CF.t(a,2)+', IL-6 '+CF.t(b,2)+' pg/mL'+(cut.v!==undefined?'; lab cut-off '+CF.t(cut.v,2):'')+')'};}
+};
+const CORDER=['ster','egfr','crcl','taper','bmi','va','sun','gwc','il'];
+function cResHTML(id,r){
+ if(r.stop)return `<div class="cstop" data-r="${id}"><b>Stopped — no result.</b> ${r.stop.join(' ')}</div>`;
+ if(r.need)return `<div class="cnone" data-r="${id}">No result yet — enter: ${r.need.join(', ')}.</div>`;
+ const G=CGUIDE[id],M=CMETA[id];
+ return `<div class="cres" data-r="${id}"><div class="clabel">calculated — clinician to confirm</div>
+ ${r.main.map(([k,l,v,u])=>`<div class="cmain">${l} <b class="cv" data-o="${k}">${v}</b> <span class="cu">${u}</span></div>`).join('')}
+ ${r.extra.map(x=>`<div class="cextra">${x}</div>`).join('')}${r.flags.map(x=>`<div class="cflag">⚠ ${x}</div>`).join('')}
+ <div class="cguide">${[['Next step',G.next],['Why',G.why],['What changes it',G.changes],['What not to miss',G.miss],['Senior check',G.senior]].map(([h,t])=>`<div><b>${h}:</b> ${t}</div>`).join('')}</div>
+ <div class="cform"><b>Formula:</b> ${M.f}</div><div class="csrc">Formula verified against ${M.src} on ${M.date}.</div>
+ <div class="clearn"><p><b>How this number was worked out:</b> ${r.work}</p>${G.learn.map(p=>`<p>${p}</p>`).join('')}</div></div>`;}
+function cBrief(id,r){if(r.stop)return 'stopped';if(r.need)return '';const m=r.main[0];return m?(m[1]+' '+m[2]+(m[3]&&m[3][0]!=='('?' '+m[3]:'')):'';}
+
+/* inputs */
+function cFld(k){const D=CFD[k];const tag=CALC_PREFILL[k]?`<span class="cauto" data-a="${k}"></span>`:'';
+ if(D.t==='sel')return `<label class="cfld"><span>${D.l} ${tag}</span><select class="csel" data-k="${k}">${D.opts.map(([v,l])=>`<option value="${v}">${l}</option>`).join('')}</select></label>`;
+ if(D.t==='date')return `<label class="cfld"><span>${D.l}</span><span class="cbox"><input type="date" class="cin" data-k="${k}"></span></label>`;
+ return `<label class="cfld"><span>${D.l} ${tag}</span><span class="cbox"><input class="cin" type="text" inputmode="decimal" autocomplete="off" data-k="${k}"><span class="cuin">${D.u||'&nbsp;'}</span></span></label>`;}
+const cGrid=ks=>`<div class="cgrid">${ks.map(cFld).join('')}</div>`;
+const cOut=id=>`<div class="cout" data-c="${id}"></div>`;
+const cCard=(id,title,body)=>`<details class="atlas calc" data-card="${id}"><summary><span class="at-dx">${title}</span><span class="at-tag cbrief" data-b="${id}"></span></summary><div class="at-body">${body}</div></details>`;
+function calcBuild(){
+ document.getElementById('calcbody').innerHTML=
+ `<div class="cmode">Show: <button type="button" data-m="clinic">Clinic (short)</button><button type="button" data-m="learn">Learn (reasoning and source)</button></div>
+ <div class="cintro">Arithmetic only: you choose the drug, regimen and weight; the app does the sums and dates. Every result is <b>calculated — clinician to confirm</b>, never a prescription. Units are fixed; implausible numbers stop the calculation. Results go into the Summary.</div>`+
+ cCard('ster','1 · Steroid equivalence',cGrid(['st.from','st.dose'])+cOut('ster'))+
+ cCard('kid','2 · Kidney function: eGFR and creatinine clearance',`<div class="csub">eGFR — CKD-EPI 2021</div>`+cGrid(['pt.age','pt.sex','pt.creat'])+cOut('egfr')+
+  `<div class="csub">Creatinine clearance — Cockcroft–Gault</div><div class="cintro">Uses the age, sex and creatinine above. Choose the weight yourself: the app does not choose it.</div>`+cGrid(['cg.w','pt.wt','pt.ht'])+cOut('crcl'))+
+ cCard('taper','3 · Prednisolone taper planner',`<div class="cintro">Choose a template and starting dose; every step stays editable. Templates stop at 7.5 mg/day: below that, add the steps yourself (1–2.5 mg every 1–4 weeks), or hold.</div>`+
+  cGrid(['tp.tpl','tp.start','tp.date'])+`<div><button type="button" class="cbtn" data-act="tpbuild"></button></div><div id="tprows"></div><div><button type="button" class="cbtn" data-act="tpadd">+ Add a step</button></div>`+cOut('taper'))+
+ cCard('bmi','4 · BMI and BSA',cGrid(['pt.wt','pt.ht'])+cOut('bmi'))+
+ cCard('va','5 · Visual acuity conversion',cGrid(['va.cat','va.num','va.den'])+cGrid(['va.pcat','va.pnum','va.pden'])+cOut('va'))+
+ cCard('sun','6 · SUN activity (this visit against the last)',cGrid(['sun.what','sun.prev','sun.now','sun.off'])+cOut('sun'))+
+ cCard('ratio','7 · Goldmann–Witmer coefficient and IL-10/IL-6',`<div class="csub">Goldmann–Witmer coefficient</div>`+cGrid(['gw.as','gw.at','gw.ss','gw.st','gw.cut'])+cOut('gwc')+
+  `<div class="csub">IL-10/IL-6 ratio (vitreous)</div>`+cGrid(['il.10','il.6','il.cut'])+cOut('il'))+
+ cCard('ref','Not calculated here (reference only)',`<div class="cintro">The app does not choose these. Guide only: indication, baseline tests, contraindication checklist, monitoring schedule, senior check and source are in the treatment cards below.</div><ul class="cref">
+  <li>Choice and dose of immunosuppressant or biologic: <button type="button" class="clink" data-tx="When to add a steroid-sparing agent">When to add a steroid-sparing agent</button>, <button type="button" class="clink" data-tx="Checks before steroid or immunosuppression">Checks before steroid or immunosuppression</button>, then the drug's own card. Senior / uveitis team decision.</li>
+  <li>Intravitreal drug and dose: <button type="button" class="clink" data-tx="Topical, periocular and intravitreal">Topical, periocular and intravitreal</button> and the infection cards. Senior decision.</li>
+  <li>IV methylprednisolone decision: <button type="button" class="clink" data-tx="Systemic steroid">Systemic steroid</button>. Senior decision.</li>
+  <li>Anti-TB and chemotherapy regimens: <button type="button" class="clink" data-tx="Tubercular uveitis">Tubercular uveitis</button>; regimens are set by the TB service and the haemato-oncology team.</li>
+  <li>Fracture risk (FRAX): <a href="https://www.fraxplus.org/calculation-tool" target="_blank" rel="noopener noreferrer">official FRAX calculator</a>. Cardiovascular risk (QRISK3): <a href="https://qrisk.org/" target="_blank" rel="noopener noreferrer">qrisk.org</a> (the site calls itself a demonstrator; the clinical version runs in GP systems). <span class="at-off">(needs internet)</span></li></ul>`);
+ calcMode(localStorage.getItem('uveitis-workup:calcmode')||'clinic');
+ tpRenderRows();}
+function calcMode(m){document.body.classList.toggle('calc-learn',m==='learn');document.querySelectorAll('.cmode button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));
+ try{localStorage.setItem('uveitis-workup:calcmode',m);}catch(e){}}
+function tpRenderRows(){const box=document.getElementById('tprows');if(!box)return;const rows=CALC.rows||[];
+ box.innerHTML=rows.map((r,i)=>`<div class="tprow" data-i="${i}"><span class="tpn">Step ${i+1}</span>
+  <span class="cbox"><input class="tpin" type="text" inputmode="decimal" autocomplete="off" data-i="${i}" data-f="d" aria-label="Step ${i+1} dose"><span class="cuin">mg/day</span></span>
+  <span class="cbox"><input class="tpin" type="text" inputmode="numeric" autocomplete="off" data-i="${i}" data-f="n" aria-label="Step ${i+1} days"><span class="cuin">days</span></span>
+  <label class="tpoth"><input type="checkbox" class="tpin" data-i="${i}" data-f="o"> given another way (e.g. liquid): no tablet count</label>
+  <button type="button" class="cbtn tpdel" data-act="tpdel" data-i="${i}" aria-label="Remove step ${i+1}">✕</button><div class="tpo" data-i="${i}"></div></div>`).join('');
+ box.querySelectorAll('.tpin').forEach(e=>{const r=rows[+e.dataset.i];if(e.type==='checkbox')e.checked=!!r.o;else e.value=r[e.dataset.f];});}
+function tpBuild(){const tpl=cv('tp.tpl');if(!CALC.v['tp.date'])CALC.v['tp.date']=todayISO();
+ if(tpl==='custom'){if(!CALC.rows||!CALC.rows.length)CALC.rows=[{d:'',n:'',o:false}];CALC.edited=true;tpRenderRows();return;}
+ const s=cnum('tp.start');CALC.rows=s.v!==undefined?CF.tplRows(tpl,s.v):null;CALC.edited=false;tpRenderRows();}
+function calcSync(){document.querySelectorAll('#calcbody .cin,#calcbody .csel').forEach(e=>{if(e===document.activeElement&&e.tagName==='INPUT')return;const v=cv(e.dataset.k);if(e.value!==v)e.value=v;});
+ document.querySelectorAll('#calcbody .cauto').forEach(e=>{const k=e.dataset.a;e.textContent=CALC.src[k]==='auto'?'('+CALC_PREFILL[k][0]+')':'';});
+ const b=document.querySelector('[data-act="tpbuild"]');if(b){const tpl=cv('tp.tpl');b.style.display=tpl==='custom'?'none':'';b.textContent=CALC.rows&&CALC.rows.length?'Rebuild from the template (replaces the steps below)':'Build the steps';}
+ const st=document.querySelector('.cin[data-k="tp.start"]');if(st)st.closest('.cfld').style.display=cv('tp.tpl')==='custom'?'none':'';}
+/* compute + show every calculator; record the ORIGINAL result once it is committed (not while typing) */
+function calcRender(typing){if(!document.getElementById('calcbody'))return;calcPrefill();calcSync();
+ CORDER.forEach(id=>{const r=CCALC[id]();const o=document.querySelector(`.cout[data-c="${id}"]`);if(o)o.innerHTML=cResHTML(id,r);
+  const card=o&&o.closest('details');
+  if(!typing&&!r.need&&!r.stop&&card&&card.open&&document.getElementById('calcwrap').open&&!CALC.first[id])CALC.first[id]={s:r.sum,at:Date.now()};
+  if(id==='taper'){const T=r.T;document.querySelectorAll('.tprow').forEach(row=>{const i=+row.dataset.i,x=T&&T.rows[i],out=row.querySelector('.tpo');
+   const rr=CALC.rows[i],tb=CF.tabs(Number(rr.d));row.classList.toggle('part',String(rr.d).trim()!==''&&isFinite(Number(rr.d))&&Number(rr.d)>0&&!tb.whole);
+   if(!x){out.innerHTML='';return;}
+   const tabl=x.tb.n5+' × 5 mg + '+CF.t(x.tb.n1,2)+' × 1 mg a day';
+   out.innerHTML=fmtDate(x.from)+' → '+fmtDate(x.to)+' · <span class="cv" data-o="tp.tabs.'+i+'">'+tabl+'</span>'+
+    (!x.tb.whole&&!x.o?'<div class="cflag">⚠ Part-tablet dose ('+tabl+'): choose how it will be given (e.g. alternate-day or liquid) and edit the step. Not rounded.</div>':'')+
+    x.cross.map(t=>'<div class="cflag">⚠ At or below '+t+' mg/day (physiological range): slow down, adrenal-insufficiency counselling, steroid card / sick-day rules, senior check.</div>').join('');});}
+  const sid=id==='egfr'||id==='crcl'?'kid':id==='gwc'||id==='il'?'ratio':id;
+  const bEl=document.querySelector(`.cbrief[data-b="${sid}"]`);if(bEl){if(id==='crcl'||id==='il'){const extra=cBrief(id,r);if(extra)bEl.textContent=(bEl.textContent?bEl.textContent+' · ':'')+extra;}else bEl.textContent=cBrief(id,r);}});}
+function calcSummaryLines(){if(typeof CALC==='undefined')return [];calcPrefill();const L=[];
+ CORDER.forEach(id=>{const f=CALC.first[id];if(!f)return;const r=CCALC[id]();const now=(!r.need&&!r.stop)?r.sum:'no result now (inputs incomplete or out of range)';
+  const at=new Date(f.at),when=at.toLocaleDateString('en-GB',{day:'numeric',month:'short'})+' '+at.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+  L.push('  • '+CMETA[id].n+':');L.push('      Original ('+when+'): '+f.s);L.push('      Latest: '+(now===f.s?'unchanged':now));});
+ return L.length?['','CALCULATIONS (calculated — clinician to confirm; formula and source on the Treatment tab):',...L]:[];}
+function calcReset(){CALC={v:{},src:{},first:{},rows:null,edited:false};tpRenderRows();calcRender(true);}
+function calcRestore(c){CALC={v:Object.assign({},c.v||{}),src:Object.assign({},c.src||{}),first:Object.assign({},c.first||{}),rows:Array.isArray(c.rows)?c.rows.map(r=>({d:String(r.d),n:String(r.n),o:!!r.o})):null,edited:!!c.edited};
+ tpRenderRows();calcRender(true);}
+function calcOpenTx(name){const d=[...document.querySelectorAll('#txgrid details')].find(x=>x.querySelector('.at-dx').textContent===name);
+ if(d){d.open=true;setTimeout(()=>d.scrollIntoView({behavior:'smooth',block:'start'}),60);}}
+calcBuild();
+(function(){const body=document.getElementById('calcbody');
+ body.addEventListener('input',e=>{const t=e.target;
+  if(t.classList.contains('cin')||t.classList.contains('csel')){const k=t.dataset.k;CALC.v[k]=t.value;CALC.src[k]='user';
+   document.querySelectorAll(`#calcbody [data-k="${k}"]`).forEach(x=>{if(x!==t)x.value=t.value;});
+   if(k==='sun.what'&&CALC.src['sun.now']==='auto'){delete CALC.v['sun.now'];delete CALC.src['sun.now'];}
+   if((k==='tp.tpl'||k==='tp.start')&&(!CALC.edited||cv('tp.tpl')==='custom'))tpBuild();
+   calcRender(t.tagName!=='SELECT');}
+  else if(t.classList.contains('tpin')){const r=CALC.rows[+t.dataset.i];if(t.dataset.f==='o')r.o=t.checked;else r[t.dataset.f]=t.value;CALC.edited=true;calcRender(t.type!=='checkbox');}});
+ body.addEventListener('change',e=>{const t=e.target;if(t.classList.contains('cin')||t.classList.contains('csel')||t.classList.contains('tpin')){calcRender(false);buildSummary();}});
+ body.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.m){calcMode(b.dataset.m);return;}
+  if(b.dataset.tx){calcOpenTx(b.dataset.tx);return;}
+  const a=b.dataset.act;if(!a)return;
+  if(a==='tpbuild')tpBuild();
+  else if(a==='tpadd'){if(!CALC.v['tp.date'])CALC.v['tp.date']=todayISO();(CALC.rows=CALC.rows||[]).push({d:'',n:'',o:false});CALC.edited=true;tpRenderRows();}
+  else if(a==='tpdel'){CALC.rows.splice(+b.dataset.i,1);CALC.edited=true;tpRenderRows();}
+  calcRender(false);buildSummary();});
+ document.getElementById('calcwrap').addEventListener('toggle',()=>calcRender(false));
+ body.querySelectorAll('details.calc').forEach(d=>d.addEventListener('toggle',()=>{calcRender(false);buildSummary();}));
+ document.querySelector('.tab[data-v="tx"]').addEventListener('click',()=>calcRender(true));
+})();
+calcRender(true);
 
 document.getElementById('footer').innerHTML='Sources: Foster CS &amp; Vitale AT, <i>Diagnosis &amp; Treatment of Uveitis</i> 2e (Tessler survey, test tables, pp.117–130); Samalia P, ch.2 in <i>Uveitis Management: A Clinical Handbook</i> (World Scientific, 2023); <i>Wills Eye Manual</i> 7e §12.1 (pp.603–606); <i>Oxford Handbook of Ophthalmology</i> 4e (pp.452–454). All in D:/ebooks. Abbreviations: AAU acute anterior uveitis · GPA granulomatosis with polyangiitis · IBD inflammatory bowel disease · TINU tubulointerstitial nephritis &amp; uveitis · VKH Vogt–Koyanagi–Harada · FHU/FUS Fuchs uveitis syndrome · PUK peripheral ulcerative keratitis. <b>Decision-support only — not a substitute for clinical assessment.</b>';
 
@@ -3305,8 +3735,9 @@ function snapshot(){const g=s=>[...document.querySelectorAll(s)];
   crit:[...critSel],
   txp:{d:Object.keys(TXP.d).filter(k=>TXP.d[k]),start:TXP.start,bloods:TXP.bloods},ack:[...alertAck],
   clr:Object.fromEntries(Object.keys(CLR0).filter(k=>JSON.stringify(CLR[k])!==JSON.stringify(CLR0[k])).map(k=>[k,CLR[k]])),
+  calc:JSON.parse(JSON.stringify(CALC)),
   pbf:Object.keys(PB.flags).filter(k=>PB.flags[k]),q:document.getElementById('qtext').value};}
-function snapEmpty(s){return !(s.yes.length||s.no.length||s.chips.length||s.pbf.length||s.q.trim()||Object.keys(s.num).length||Object.keys(s.sel).length||Object.keys(s.pb).length||Object.keys(s.sun||{}).length||(s.crit||[]).length||(s.txp&&(s.txp.d.length||s.txp.start||s.txp.bloods))||Object.keys(s.clr||{}).length);}
+function snapEmpty(s){return !(s.yes.length||s.no.length||s.chips.length||s.pbf.length||s.q.trim()||Object.keys(s.num).length||Object.keys(s.sel).length||Object.keys(s.pb).length||Object.keys(s.sun||{}).length||(s.crit||[]).length||(s.txp&&(s.txp.d.length||s.txp.start||s.txp.bloods))||Object.keys(s.clr||{}).length||(s.calc&&(Object.keys(s.calc.v||{}).length||Object.keys(s.calc.first||{}).length||(s.calc.rows||[]).length)));}
 function saveNow(){if(_restoring)return;clearTimeout(_saveT);
  try{const s=snapshot();if(snapEmpty(s))localStorage.removeItem(SAVE_KEY);else localStorage.setItem(SAVE_KEY,JSON.stringify(s));}catch(e){}}
 function queueSave(){if(_restoring)return;clearTimeout(_saveT);_saveT=setTimeout(saveNow,300);}
@@ -3331,6 +3762,7 @@ function applySaved(s){_restoring=true;
    TXP.start=s.txp.start||'';TXP.bloods=s.txp.bloods||'';syncTxp();}
   Object.assign(CLR,CLR0);Object.entries(s.clr||{}).forEach(([k,v])=>{if(k in CLR0)CLR[k]=v;});syncClr();
   if(s.q){document.getElementById('qtext').value=s.q;quickAnalyse();}
+  calcRestore(s.calc||{});
   alertAck.clear();(s.ack||[]).forEach(k=>alertAck.add(k));
   if(s.tab)goTab(s.tab);
  }catch(e){}
