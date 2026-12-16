@@ -362,6 +362,47 @@ body.calc-learn .clearn{display:block}
 .clink{font-family:inherit;font-size:12.5px;padding:0 4px;border:none;background:none;color:var(--ink);text-decoration:underline;cursor:pointer}
 @media(pointer:coarse){.cbox input,.csel{min-height:44px;font-size:16px}.cmode button,.cbtn{min-height:44px;font-size:15px}.tpoth input{width:24px;height:24px}}
 @media print{.calcwrap .cbox,.calcwrap .csel,.cmode,.cbtn{display:none!important}}
+/* Phase 2: right / left eye over dated visits (docs/phase2-visits.md) */
+.vanon{margin:10px 0 8px;padding:7px 11px;border:1px solid var(--rust);border-left:4px solid var(--rust);border-radius:0 7px 7px 0;background:#fbf3e4;font-size:13px}
+.vanon b{color:var(--rust)}.vidw{display:none;margin-top:4px;color:var(--red);font-weight:bold}.vanon.warn .vidw{display:block}
+.vbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.vbtn{font-family:inherit;font-size:13.5px;padding:6px 14px;border-radius:18px;border:1px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+.vbtn.go{background:var(--ink);color:var(--paper)}.vbtn.del{border-color:var(--rust);color:var(--rust)}.vbtn.sure{background:var(--rust);border-color:var(--rust);color:#fff}
+.vbtn:disabled{opacity:.45;cursor:default}
+.vchg{background:#fff;border:1px solid var(--line);border-left:4px solid var(--ink);border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0;box-shadow:var(--shadow);font-size:13.5px;min-width:0;overflow-wrap:anywhere}
+.vchg-h{font-variant:small-caps;letter-spacing:.05em;font-size:15px;color:var(--ink);font-weight:bold}.vchg-h small{font-variant:normal;letter-spacing:0;font-weight:normal;color:var(--ink2);font-size:12.5px;margin-left:6px}
+.vchg-eye{margin:7px 0 0;padding-top:6px;border-top:1px dotted var(--line)}
+.vchg ul{margin:3px 0;padding-left:19px}.vchg li{margin:2px 0}
+.vflag{color:var(--red);font-weight:bold}.vnr{color:var(--ink2);font-style:italic;font-size:12.5px;margin-top:2px}
+.vwarnbox{margin:6px 0;padding:6px 9px;border-radius:6px;background:#f8edd6;border-left:4px solid var(--amber);font-size:13px}
+.vguide{margin:8px 0 2px;background:#f0e2d2;border-left:3px solid var(--rust);padding:6px 9px;border-radius:0 5px 5px 0}.vguide b{color:var(--rust)}
+.vfoot{font-size:11.5px;color:#8a7c5e;font-style:italic;margin-top:6px}
+.vhead{display:flex;flex-wrap:wrap;align-items:flex-end;gap:6px 14px;margin:10px 0 4px}
+.vhead .cfld{width:180px}.vtag{font-size:12.5px;color:var(--ink2);font-style:italic}
+.vcopied{flex:1 1 100%;padding:6px 9px;border-radius:6px;background:#f8edd6;border-left:4px solid var(--amber);font-size:13px}
+.veyes{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin:8px 0}
+@media(min-width:700px){.veyes{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.vcard{background:var(--paper2);border:1px solid var(--line);border-radius:8px;overflow:hidden;min-width:0}
+.vcard-h{background:var(--ink);color:var(--paper);font-variant:small-caps;letter-spacing:.05em;padding:6px 12px;font-size:15px}
+.vcard-h small{opacity:.75;margin-left:4px}
+.vcard .cgrid{padding:0 10px;grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+.vwide{grid-column:1/-1}
+.vvarow{display:flex;gap:6px;min-width:0}.vvarow .csel{flex:0 0 46%;width:auto}.vvarow .cbox{flex:1 1 auto}
+.vtxt{font-family:inherit;font-size:14px;padding:5px 7px;border:1px solid var(--line);border-radius:5px;background:#fff;color:var(--ink);width:100%;min-width:0}
+textarea.vtxt{resize:vertical}
+.vwarn{color:var(--red);font-size:12px}.vwarn:empty{display:none}
+.vchecks{display:flex;flex-wrap:wrap;gap:4px 12px}.vck{display:inline-flex;align-items:center;gap:5px;font-size:13px}
+.vmore{margin:6px 10px 10px}.vmore>summary{cursor:pointer;font-size:13px;color:var(--ink2);font-style:italic;padding:4px 0}
+.vlist h2{margin-top:16px}
+.vrow2{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:7px;padding:7px 10px;margin:6px 0;font-size:13px;min-width:0;overflow-wrap:anywhere}
+.vrow2.on{border-color:var(--ink);border-left:4px solid var(--ink)}
+.vrow-d{flex:0 0 auto;min-width:110px}.vrow-s{flex:1 1 200px;min-width:0;color:var(--ink2)}.vrow-b{display:flex;gap:6px;margin-left:auto}
+.vcase{margin:14px 0;background:var(--paper2);border:1px solid var(--line);border-radius:8px;padding:0 12px}
+.vcase>summary{cursor:pointer;padding:9px 0;font-variant:small-caps;letter-spacing:.05em;font-size:14.5px;color:var(--ink)}
+.vcase .cfld{max-width:420px}
+.vimpbox{margin:6px 0;padding:7px 10px;border-radius:6px;font-size:13px}.vimpbox.err{background:#f6dcd2;color:var(--red)}.vimpbox.ask{background:#fbf3e4;border:1px solid var(--rust)}.vimpbox.ok{background:#e3efe6}
+@media(pointer:coarse){.vbtn{min-height:44px;font-size:15px}.vtxt{min-height:44px;font-size:16px}.vck{min-height:44px;font-size:15px}.vck input{width:22px;height:22px}}
+@media print{.vbar,.vcase,.vrow-b,#v-visits .vanon{display:none!important}}
 </style>
 </head>
 <body>
@@ -377,6 +418,7 @@ body.calc-learn .clearn{display:block}
 
 <div class="tabs">
   <button class="tab" data-v="quick">⚡ Quick DDx</button>
+  <button class="tab" data-v="visits">◉ Visits</button>
   <button class="tab on" data-v="hx">1 · History</button>
   <button class="tab" data-v="ros">2 · Review of systems</button>
   <button class="tab" data-v="exam">3 · Eye signs</button>
@@ -398,6 +440,19 @@ body.calc-learn .clearn{display:block}
       <div id="qseen" class="qseen"></div>
       <div id="qout"></div>
       <div class="sysnote">One differential for the whole tool: specific findings count for more, and rare diagnoses need more evidence. Keyword matching for decision support — check the “Recognised” list.</div>
+    </div>
+    <div id="v-visits" class="view">
+      <div class="vanon" id="vanon"><b>Anonymised cases only.</b> No name, date of birth, hospital number or other identifiers. Saved on this device only, unless you export it.<div class="vidw">Something typed here looks like an identifier (a long number, a date of birth or a hospital/NHS number). Please remove it.</div></div>
+      <div class="vbar"><button type="button" class="vbtn go" data-act="vadd">+ Add visit (today)</button><button type="button" class="vbtn" data-act="vcopy">Copy last visit forward</button></div>
+      <div id="vchg"></div>
+      <div id="vedit"></div>
+      <div id="vlist" class="vlist"></div>
+      <details class="vcase" id="vcase"><summary>Case file · label, export, import, clear</summary>
+        <label class="cfld"><span>Case label (optional, non-identifying, e.g. “Case A”)</span><input id="vlabel" class="vtxt" type="text" maxlength="60" autocomplete="off"></label>
+        <div class="vbar"><button type="button" class="vbtn" data-act="vexport">Export case (file)</button><button type="button" class="vbtn" data-act="vimport">Import case…</button><input type="file" id="vfile" accept=".json,application/json" hidden><button type="button" class="vbtn" data-act="vcopytxt">Copy visit note</button><button type="button" class="vbtn del" data-act="vclear">Clear whole case</button></div>
+        <div id="vimp"></div>
+        <div class="sysnote">Export saves the visits and the rest of this workup as a file on this device; nothing is sent anywhere. Import checks the file and asks before replacing the current case. Clear whole case is the same as “New patient · clear all”.</div>
+      </details>
     </div>
     <div id="v-hx" class="view on"></div>
     <div id="v-ros" class="view"></div>
@@ -2252,7 +2307,7 @@ function clrField(k){const f=CLR_F[k];
  return `<label class="clrf clrc"><input type="checkbox" class="clr" data-c="${k}"${CLR[k]?' checked':''}> ${f.l}</label>`;}
 function syncClr(except){document.querySelectorAll('.clr').forEach(e=>{if(e===except)return;const k=e.dataset.c;if(e.type==='checkbox')e.checked=!!CLR[k];else e.value=CLR[k]||'';});}
 const alertAck=new Set(), alertOpen=new Set(); let _alertsReady=false;
-const ATAB={quick:"Quick DDx",hx:"History",ros:"Review of systems",exam:"Eye signs",img:"Imaging",invest:"Investigations",labs:"Results",tx:"Treatment"};
+const ATAB={quick:"Quick DDx",visits:"Visits, latest",hx:"History",ros:"Review of systems",exam:"Eye signs",img:"Imaging",invest:"Investigations",labs:"Results",tx:"Treatment"};
 const ALEVEL={critical:0,warning:1,reminder:2};
 const NOACK=new Set(["steroid-before-infection:positive","steroid-before-infection:positiveAgreed"]);   // cannot be acknowledged away
 function computeAlerts(){
@@ -2261,7 +2316,10 @@ function computeAlerts(){
  const qL=(...ls)=>ls.filter(l=>seen.some(([s,n])=>n===0&&s===l)).map(l=>I(l,'quick'));
  const qRe=(re,skip)=>{const m=new RegExp(re.source,'g');let r;while((r=m.exec(txt))){if(!qNegated(txt,r.index)&&!(skip&&skip(r)))return [I('“'+r[0].trim()+'”','quick')];if(m.lastIndex===r.index)m.lastIndex++;}return [];};
  const yes=(...ids)=>ids.filter(id=>flagged.has(id)).map(id=>I(shortQ(qText[id]),id[0]==='h'?'hx':'ros'));
- const sg=(...ids)=>ids.filter(id=>examSel.has(id)).map(id=>I(examMeta[id].t,examMeta[id].src==='img'?'img':'exam'));
+ // the LATEST dated visit counts as if entered in Eye signs (one alert per id, both sources listed); older visits never drive alerts
+ const VD=visDerived();
+ const sg=(...ids)=>sum(ids.filter(id=>examSel.has(id)).map(id=>I(examMeta[id].t,examMeta[id].src==='img'?'img':'exam')),
+   ...ids.filter(id=>VD.signs[id]).map(id=>VD.signs[id].map(l=>I(l,'visits'))));
  const pf=(...ks)=>ks.filter(k=>PB.flags[k]).map(k=>I((PB_FLAGS.find(f=>f.k===k)||{}).l||k,'invest'));
  const tx=(...ks)=>ks.filter(k=>TXP.d[k]).map(k=>I(TXP_DRUGS.find(d=>d[0]===k)[1],'tx'));
  const topical=r=>/topical|drops?\s*$/.test(txt.slice(Math.max(0,r.index-22),r.index))||/^[a-z]*\s*(eye ?)?drops?\b/.test(txt.slice(r.index+r[0].length,r.index+r[0].length+16));
@@ -2302,7 +2360,7 @@ function computeAlerts(){
    if(!tbOk)st.push('TB screen '+(lab.igra==='indeterminate'?'IGRA indeterminate, ':'')+'not recorded negative/considered');
    fire('steroid-before-infection',[['Steroid / immunosuppression',sysTx],['Results',[],st.join('; ')]]);}
  // SAF-02 retinitis: cover started clears the critical level; sampling still to be recorded
- const ret=sum(sg('8_0','8_1','8_2','i0_3'),pf('retinitis'),seen.filter(([s,n])=>n===0&&/retinitis|necrosis|satellite|haemorrhagic/.test(s)).map(([s])=>I(s,'quick')));
+ const ret=sum(sg('8_0','8_1','8_2','i0_3'),pf('retinitis'),VD.ret.map(l=>I(l,'visits')),seen.filter(([s,n])=>n===0&&/retinitis|necrosis|satellite|haemorrhagic/.test(s)).map(([s])=>I(s,'quick')));
  if(ret.length){if(!CLR.abxStarted)fire('retinitis',[['',ret]]);else if(!CLR.sampling)fire('retinitis',[['',ret,'antimicrobial cover started; sampling not recorded']],'sampling');}
  // SAF-03 endophthalmitis: recent surgery/injection, bleb, wound leak or penetrating trauma + hypopyon or explicit pain
  const h50=flagged.has('h5_0'), proc='';
@@ -2310,16 +2368,21 @@ function computeAlerts(){
    qRe(/\bbleb|blebitis|trabeculectomy|wound leak|seidel/));
  // any other prior surgery/injection answer (timing unknown OR longer ago): more than 6 weeks alone does not clear it
  const prior=h50&&CLR.procTiming!=='within 6 weeks'?[I(shortQ(qText.h5_0)+proc+(CLR.procTiming==='longer ago'?' — longer than 6 weeks ago':' — timing not confirmed'),'hx')]:[];
- const hyp=sum(sg('2_0','2_1'),qL('hypopyon'));
+ const hyp=sum(sg('2_0','2_1'),qL('hypopyon'),VD.hyp.map(l=>I(l,'visits')));
  const pain=sum(yes('h1_0','h1_4'),qRe(/\bpain(ful)?\b/,r=>/(back|joint|chest|neck|abdominal|heel|muscle)\s*$/.test(txt.slice(Math.max(0,r.index-12),r.index))));
  const fibrin=sum(sg('2_2'),qL('fibrin'));
  // AC flare 4+ counts only together with hypopyon, pain, reduced vision, vitritis, corneal oedema or poor fundus view
- const vitE=sum(sg('7_0','7_1','7_3','7_4'),sunVal.haze&&!/^0 /.test(sunVal.haze)?[I('Vitreous haze '+sunVal.haze.split(' ')[0],'exam')]:[],qL('vitritis','dense vitritis','sheets of vitreous cells'));
+ // SUN haze / flare: Eye signs grading and the latest visit's worse eye both count
+ const hazeS=[[sunVal.haze,'','exam'],VD.haze?[VD.haze.g,' '+VD.haze.e,'visits']:[]].filter(x=>x[0]);
+ const hazeI=hazeS.filter(([g])=>!/^0 /.test(g)).map(([g,e,t])=>I('Vitreous haze '+g.split(' ')[0]+e,t));
+ const vitV=VD.vit.map(l=>I(l,'visits'));
+ const vitE=sum(sg('7_0','7_1','7_3','7_4'),hazeI,vitV,qL('vitritis','dense vitritis','sheets of vitreous cells'));
  const redVA=qRe(/reduced vision|blurred vision|visual loss|loss of vision|poor vision|decreased vision|drop in vision|hand movements|counting fingers|perception of light/);
  const cornOed=qRe(/corneal o?edema|cloudy cornea/);
- const poorView=sum(qRe(/poor (fundus |red )?view|no fundus view|no red reflex|loss of (the )?red reflex|hazy view/),/^[34]\+/.test(sunVal.haze||'')?[I('Vitreous haze '+sunVal.haze.split(' ')[0]+' (poor fundus view)','exam')]:[]);
+ const poorView=sum(qRe(/poor (fundus |red )?view|no fundus view|no red reflex|loss of (the )?red reflex|hazy view/),hazeS.filter(([g])=>/^[34]\+/.test(g)).map(([g,e,t])=>I('Vitreous haze '+g.split(' ')[0]+e+' (poor fundus view)',t)));
  const flareCo=sum(vitE,redVA,cornOed,poorView);
- const flare=/^4\+/.test(sunVal.flare||'')&&(hyp.length||pain.length||flareCo.length)?sum([I('AC flare '+sunVal.flare,'exam')],flareCo):[];
+ const flare4=[[sunVal.flare,'','exam'],VD.flare?[VD.flare.g,' '+VD.flare.e,'visits']:[]].filter(x=>/^4\+/.test(x[0]||''));
+ const flare=flare4.length&&(hyp.length||pain.length||flareCo.length)?sum(flare4.map(([g,e,t])=>I('AC flare '+g+e,t)),flareCo):[];
  const inflam=sum(hyp,pain,flare);
  _sigNow.endoAssessed=sum(recent,prior,inflam,fibrin).map(i=>i.t+'|'+i.tab);
  const eAss=planOk('endoAssessed'), eNote=eAss?'senior assessed: safer explanation recorded':'';
@@ -2330,13 +2393,13 @@ function computeAlerts(){
  // SAF-04 lymphoma: age 50 or over + vitritis
  const age=qk.age;
  const old=sum(age!=null&&age>=50?[I('age '+age,'quick')]:[],yes('h0_1'),PB.age==='older'?[I('Age band: adult >50','invest')]:[]);
- const vit=sum(sg('7_0','7_1','7_3','7_4'),sunVal.haze&&!/^0 /.test(sunVal.haze)?[I('Vitreous haze '+sunVal.haze.split(' ')[0],'exam')]:[],qL('vitritis','dense vitritis','sheets of vitreous cells'));
+ const vit=sum(sg('7_0','7_1','7_3','7_4'),hazeI,vitV,qL('vitritis','dense vitritis','sheets of vitreous cells'));
  if(old.length&&vit.length)fire('lymphoma',[['Age 50 or over',old],['Vitritis',vit]]);
  // SAF-05 immunosuppressed
  if(immuno.length)fire('immunosuppressed',[['',immuno]]);
  // SAF-06 serous RD, not recorded as bilateral
  const srd=sum(sg('9_2','i0_2','i1_3','i4_1'),qL('serous RD'));
- const bil=sum(qL('bilateral'),PB.lat==='bilateral'?[I('bilateral','invest')]:[],yes('h2_3'));
+ const bil=sum(qL('bilateral'),PB.lat==='bilateral'?[I('bilateral','invest')]:[],yes('h2_3'),VD.srd>=2?[I('serous RD in both eyes','visits')]:[]);
  if(srd.length&&!bil.length)fire('serous-rd',[['',srd,'not recorded as bilateral']]);
  // SAF-07 raised IOP anywhere, or an IOP over 21 typed in Quick DDx
  const iopN=[];{const m=/\b(?:iop|intraocular pressure|pressures?)\s*(?:of|is|was|=|:|at|now)?\s*(\d{1,2})\b/g;let r;while((r=m.exec(txt))){if(!qNegated(txt,r.index)&&+r[1]>21)iopN.push(I('IOP '+r[1],'quick'));}}
@@ -2851,6 +2914,8 @@ function computeEvidence(){
  const typed=t=>(qk.hits||[]).some(re=>re.test(String(t).toLowerCase()));
  flagged.forEach(id=>{if(typed(qText[id]))return;const w=specW(qDx[id].length),l=shortQ(qText[id]);qDx[id].forEach(d=>add(d,w,l));});
  examSel.forEach(id=>{const m=examMeta[id];if(typed(m.t))return;const w=specW(m.pts.length);m.pts.forEach(d=>add(d,w,m.t));});
+ // the latest dated visit counts as if tapped in Eye signs; a sign tapped there as well counts once
+ Object.keys(visDerived().signs).forEach(id=>{if(examSel.has(id))return;const m=examMeta[id];if(typed(m.t))return;const w=specW(m.pts.length);m.pts.forEach(d=>add(d,w,m.t+' (latest visit)'));});
  Object.entries(qk.score||{}).forEach(([d,v])=>{score[d]=(score[d]||0)+v;});
  Object.entries(qk.why||{}).forEach(([d,ls])=>{why[d]=(why[d]||[]).concat(ls);});
  interpret().forEach(r=>{
@@ -2870,8 +2935,8 @@ function computeScores(){return computeEvidence().rows;}
 function recompute(){
  const {rows,why,against}=computeEvidence();
  const list=document.getElementById('dxlist'),note=document.getElementById('flagnote');
- const nq=((window._quick||{}).n)||0, nf=flagged.size+examSel.size+nq;
- note.textContent=nf?`${flagged.size} history/ROS + ${examSel.size} eye/imaging sign${examSel.size===1?'':'s'}${nq?` + ${nq} typed`:''}.`:'Nothing flagged yet.';
+ const nq=((window._quick||{}).n)||0, nv=visDerived().n, nf=flagged.size+examSel.size+nq+nv;
+ note.textContent=nf?`${flagged.size} history/ROS + ${examSel.size} eye/imaging sign${examSel.size===1?'':'s'}${nq?` + ${nq} typed`:''}${nv?` + ${nv} from the latest visit`:''}.`:'Nothing flagged yet.';
  const max=rows.length?rows[0][1]:1;
  list.innerHTML=rows.length?rows.map(([d,v])=>`<div class="dxrow"><span class="dxname">${(DXMETA[d]||{}).name||d}</span>
    <span class="bar" style="width:${Math.max(10,(v/max)*110)}px"></span>
@@ -2893,7 +2958,7 @@ document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));t.classList.add('on');
  document.querySelectorAll('.view').forEach(v=>v.classList.remove('on'));
  document.getElementById('v-'+t.dataset.v).classList.add('on');
- document.body.classList.toggle('onquick',t.dataset.v==='quick'||t.dataset.v==='tx');
+ document.body.classList.toggle('onquick',t.dataset.v==='quick'||t.dataset.v==='tx'||t.dataset.v==='visits');
  if(t.dataset.v==='summary')buildSummary();
  window.scrollTo(0,0);
  if(t.scrollIntoView)t.scrollIntoView({inline:'center',block:'nearest'});
@@ -2968,6 +3033,7 @@ function buildSummary(){
  // safety alerts (same engine as the panel)
  if(_alertsReady){const al=computeAlerts();
   if(al.length){L.push('','SAFETY ALERTS:');al.forEach(a=>{L.push('  • ['+a.level.toUpperCase()+'] '+a.def.title+' — '+(alertAck.has(a.key)?'acknowledged':'NOT acknowledged'));L.push('      Trigger: '+a.trigger);});}}
+ const visL=visSummaryLines();L.push(...visL);
  const calcL=(typeof calcSummaryLines==='function'&&typeof CALC!=='undefined')?calcSummaryLines():[];L.push(...calcL);
  const txL=TXP_DRUGS.filter(([k])=>TXP.d[k]).map(([,l])=>l);
  if(txL.length||TXP.start||TXP.bloods){L.push('','TREATMENT (current or planned):');if(txL.length)L.push('  • '+txL.join(', '));
@@ -3011,7 +3077,7 @@ function buildSummary(){
  const tset=[];
  flagged.forEach(id=>{const t=qTests[id];if(t)t.forEach(x=>{if(!tset.includes(x))tset.push(x);});});
  if(tset.length){L.push('','SUGGESTED NEXT TESTS:');tset.forEach(t=>L.push('  • '+t));}
- if(posHx.length+posRos.length+examSel.size+labLines.length+sunL.length+critM.length+txL.length+calcL.length===0)L.push('','(Nothing entered yet — work through the tabs and this fills in.)');
+ if(posHx.length+posRos.length+examSel.size+labLines.length+sunL.length+critM.length+txL.length+calcL.length+visL.length===0)L.push('','(Nothing entered yet — work through the tabs and this fills in.)');
  document.getElementById('summaryout').textContent=L.join('\n');
  renderAlerts();
 }
@@ -3325,6 +3391,7 @@ function resetAll(){flagged.clear();
  Object.keys(TXP.d).forEach(k=>delete TXP.d[k]);TXP.start=TXP.bloods="";syncTxp();
  alertAck.clear();alertOpen.clear();Object.assign(CLR,CLR0);syncClr();
  if(typeof calcReset==='function')calcReset();
+ if(typeof visReset==='function')visReset();
  document.querySelectorAll('.q').forEach(c=>c.classList.remove('yesq'));
  renderInterp();recompute();buildSummary();
 }
@@ -3711,6 +3778,342 @@ calcBuild();
 })();
 calcRender(true);
 
+/* ============ PHASE 2 — RIGHT / LEFT EYE OVER DATED VISITS ============
+   Spec: docs/phase2-visits.md (clinician brief, 16 Dec 2026). Anonymised cases only; stays on the device unless exported.
+   Blank = not recorded, never normal, absent or "no change". Only the LATEST visit feeds the differential and the
+   safety alerts, mapped onto the existing Eye-sign ids (visDerived); older visits never drive alerts.
+   Reuses the SUN grade lists, the acuity arithmetic (CF.logmar, 0.1 logMAR = 1 line = 5 letters) and CF.sun. */
+var VIS={label:'',seq:0,visits:[]}, VIS_CUR=null;
+const VGR=k=>SUN.find(f=>f.k===k).o;
+const VPA=['present','absent','not assessed'];
+const VAF=['Snellen','logMAR','ETDRS letters','CF','HM','PL','NPL'], VCAT={NPL:0,PL:1,HM:2,CF:3};
+const VAPH={Snellen:'e.g. 6/12','logMAR':'e.g. 0.30','ETDRS letters':'e.g. 70'};
+const VDROPS=['none','1×/day','2×/day','3×/day','4×/day','6×/day','2-hourly','hourly'];
+const VF=[   // core: always visible
+ {k:'va',l:'Visual acuity',t:'va'},
+ {k:'iop',l:'IOP',t:'num',u:'mmHg',min:1,max:80},
+ {k:'iopm',l:'IOP method',o:['Goldmann','iCare','other']},
+ {k:'rapd',l:'Pupils / RAPD',o:VPA},
+ {k:'cells',l:'AC cells',o:VGR('cells')},
+ {k:'flare',l:'AC flare',o:VGR('flare')},
+ {k:'vcells',l:'Vitreous cells',o:['0','0.5+','1+','2+','3+','4+']},
+ {k:'haze',l:'Vitreous haze',o:VGR('haze')},
+ {k:'lens',l:'Lens',o:['clear','cataract','pseudophakic','aphakic','not assessed']},
+ {k:'lensn',l:'Lens note',t:'text'},
+ {k:'cmo',l:'CMO',o:VPA},
+ {k:'cmt',l:'CMT',t:'num',u:'µm',min:100,max:1500},
+ {k:'disc',l:'Optic disc',o:['normal','swollen','pale','not assessed']},
+ {k:'discn',l:'Disc note',t:'text'},
+ {k:'act',l:'Activity impression',o:['active','improving','inactive','worsening','not assessed']},
+ {k:'drops',l:'Steroid drops today',o:VDROPS},
+ {k:'dropn',l:'Drop name / other drops',t:'text'},
+ {k:'local',l:'Local steroid / injection today',o:['none','periocular / sub-Tenon steroid','intravitreal steroid','other intravitreal injection']},
+ {k:'adv',l:'Adverse effects / concerns',t:'text',w:1},
+ {k:'plan',l:'Plan',t:'text',w:1},
+ {k:'rev',l:'Review in',o:['1 day','2–3 days','1 week','2 weeks','4 weeks','6 weeks','3 months','6 months','discharge']}];
+const VFX=[  // "more detail" (expandable)
+ {k:'kp',l:'KPs',o:['none','fine','mutton-fat / granulomatous','stellate','not assessed']},
+ {k:'syn',l:'Synechiae',o:['none','posterior','peripheral anterior','posterior + peripheral anterior','not assessed']},
+ {k:'iris',l:'Iris changes',t:'text'},
+ {k:'hyp',l:'Hypopyon',o:['absent','present — mobile, painless','present — with pain / fibrin','present (type not noted)']},
+ {k:'fib',l:'Fibrin',o:['absent','present']},
+ {k:'vasc',l:'Retinal vasculitis',o:VPA},{k:'ret',l:'Retinitis',o:VPA},{k:'chor',l:'Choroiditis',o:VPA},
+ {k:'srd',l:'Serous RD',o:VPA},{k:'nv',l:'Neovascularisation',o:VPA},
+ {k:'img',l:'Imaging done today',t:'multi',o:['OCT','FFA','ICG','FAF','B-scan','other'],w:1},
+ {k:'note',l:'Exam note',t:'area',w:1}];
+const VDEF=Object.fromEntries([...VF,...VFX,{k:'vaf',l:'VA format',o:VAF}].map(f=>[f.k,f]));
+const vEsc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const vEye=e=>e==='R'?'Right eye':'Left eye';
+const vDate=iso=>/^\d{4}-\d{2}-\d{2}$/.test(iso||'')?new Date(Date.parse(iso+'T00:00:00Z')).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}):'no date';
+const vG=g=>String(g||'').split(' ')[0];                              // "2+ (16–25)" -> "2+"
+const vRec=(x,k)=>{const v=(x||{})[k];return v===undefined||v===''||v==='not assessed'||(Array.isArray(v)&&!v.length)?null:v;};
+const vHas=x=>Object.keys(x||{}).some(k=>k!=='vaf'&&vRec(x,k)!==null)||['CF','HM','PL','NPL'].includes((x||{}).vaf);
+function vNum(x,k){const s=String((x||{})[k]===undefined?'':x[k]).trim(),f=VDEF[k];if(s==='')return null;const v=Number(s);return isFinite(v)&&v>=f.min&&v<=f.max?v:NaN;}
+/* acuity: {lm, txt, rank} | {cat, txt, rank} | {bad} | null (not recorded) */
+function visVA(x){x=x||{};const f=x.vaf||'Snellen',s=String(x.va===undefined?'':x.va).trim();
+ if(f in VCAT)return {cat:f,txt:f,rank:VCAT[f]};
+ if(s==='')return null;
+ if(f==='Snellen'){const m=s.match(/^(\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)$/);if(!m||!(+m[1]>0&&+m[2]>0))return {bad:'enter Snellen as e.g. 6/12'};
+  const lm=CF.logmar(+m[1],+m[2]);if(lm<-0.3||lm>2.0)return {bad:'gives logMAR '+CF.r(lm,2)+', outside −0.3 to 2.0: check the entry'};return {lm,txt:CF.t(+m[1],1)+'/'+CF.t(+m[2],1),rank:4};}
+ const v=Number(s);
+ if(f==='logMAR'){if(!isFinite(v)||v<-0.3||v>2.0)return {bad:'logMAR must be −0.3 to 2.0'};return {lm:v,txt:'logMAR '+CF.r(v,2),rank:4};}
+ if(!Number.isInteger(v)||v<0||v>100)return {bad:'letters must be a whole number 0–100'};return {lm:(85-v)/50,txt:v+' letters',rank:4};}
+function visSorted(){return (VIS&&VIS.visits||[]).slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))||(b.n-a.n));}
+const visLatest=()=>visSorted()[0]||null;
+const visGet=id=>(VIS.visits||[]).find(v=>v.id===id)||null;
+/* findings from the LATEST visit that count as if entered in Eye signs (differential + alerts) */
+const vSignId=t=>Object.keys(examMeta).find(id=>examMeta[id].t===t&&examMeta[id].src==='eye');
+function visDerived(){const o={signs:{},vit:[],ret:[],hyp:[],srd:0,haze:null,flare:null,n:0};
+ if(typeof VIS==='undefined'||!VIS||!VIS.visits||!VIS.visits.length)return o;
+ const v=visLatest(),add=(t,lab)=>{const id=vSignId(t);if(id)(o.signs[id]=o.signs[id]||[]).push(lab);};
+ ['R','L'].forEach(e=>{const x=v[e]||{},E=e==='R'?'right eye':'left eye';
+  const iop=vNum(x,'iop');if(iop>21)add('Raised IOP with the uveitis','IOP '+iop+' mmHg '+E);
+  if(x.hyp==='present — mobile, painless')add('Hypopyon — mobile, painless','Hypopyon (mobile, painless) '+E);
+  else if(x.hyp==='present — with pain / fibrin')add('Hypopyon — with pain / fibrin','Hypopyon (with pain / fibrin) '+E);
+  else if(x.hyp==='present (type not noted)')o.hyp.push('Hypopyon '+E);
+  if(x.fib==='present')add('Heavy fibrin / plasmoid aqueous','Fibrin '+E);
+  if(x.kp==='fine')add('Fine / non-granulomatous KP','Fine KP '+E);
+  else if(x.kp==='mutton-fat / granulomatous')add('Mutton-fat / granulomatous KP','Mutton-fat KP '+E);
+  else if(x.kp==='stellate')add('Diffuse stellate KP (whole endothelium)','Stellate KP '+E);
+  if(x.syn==='posterior'||x.syn==='posterior + peripheral anterior')add('Posterior synechiae present','Posterior synechiae '+E);
+  if(x.srd==='present'){o.srd++;add('Serous retinal detachment(s)','Serous RD '+E);}
+  if(x.ret==='present')o.ret.push('Retinitis '+E);
+  const vc=['0','0.5+','1+','2+','3+','4+'].indexOf(x.vcells);if(vc>0)o.vit.push('Vitreous cells '+x.vcells+' '+E);
+  ['haze','flare'].forEach(k=>{const i=VGR(k).indexOf(x[k]);if(i>=0&&(!o[k]||i>o[k].i))o[k]={i,g:x[k],e:E};});});
+ o.n=Object.values(o.signs).reduce((a,b)=>a+b.length,0)+o.vit.length+o.ret.length+o.hyp.length;
+ return o;}
+
+/* ---- change since last visit: per eye, against the most recent earlier visit that has that eye recorded ---- */
+const VGUIDE={
+ iop:'IOP raised or risen: recheck IOP and angle, review steroid potency and frequency, and record the plan and review interval.',
+ taper:'Activity worse on a taper: pause or step back and seek senior advice, rather than continuing the taper automatically.',
+ quiet:'VA worse with a quiet anterior segment: check macula, disc, retina/vessels and IOP before assuming uveitis activity alone.',
+ gap:'One eye much worse than the other: check RAPD, disc, macula and posterior segment carefully.'};
+function visPrevFor(e,S,from){for(let i=from;i<S.length;i++)if(vHas(S[i][e]))return S[i];return null;}
+function visCmpEye(e,cur,prev,prev2){const a=prev[e]||{},b=cur[e]||{},L=[],F=[],NR=[],G={};
+ // acuity (the calculator's arithmetic: 0.1 logMAR = 1 line = 5 letters; CF/HM/PL/NPL stay categories)
+ const v0=visVA(a),v1=visVA(b);
+ if(!v0||!v1||v0.bad||v1.bad)NR.push('VA'+((v0&&v0.bad)||(v1&&v1.bad)?' (entry not understood)':''));
+ else if(v0.lm!==undefined&&v1.lm!==undefined){const dl=v1.lm-v0.lm,ln=Math.abs(dl)/0.1,lt=Math.abs(dl)*50;
+  L.push('VA '+v0.txt+' → '+v1.txt+' ('+(Math.abs(dl)<1e-9?'no change':(dl<0?'better':'worse')+' by '+CF.r(ln,1)+' lines, ≈'+Math.round(lt)+' letters')+')');
+  if(dl>=0.1-1e-9){G.vaWorse=true;F.push('VA worse: '+v0.txt+' → '+v1.txt+' ('+CF.r(ln,1)+' lines'+(dl>=0.3-1e-9?'; 3 lines or more: look for the cause and tell a senior':'')+')');}}
+ else{const d=v1.rank-v0.rank,same=d===0&&v0.txt===v1.txt;
+  L.push('VA '+v0.txt+' → '+v1.txt+' ('+(same?'no change':d<0?'worse':d>0?'better':'changed')+'; CF/HM/PL/NPL are categories, not converted to logMAR)');
+  if(d<0){G.vaWorse=true;F.push('VA worse: '+v0.txt+' → '+v1.txt);}}
+ // IOP
+ const i0=vNum(a,'iop'),i1=vNum(b,'iop');
+ if(i0===null||i1===null||isNaN(i0)||isNaN(i1))NR.push('IOP');
+ else{const d=i1-i0;L.push('IOP '+CF.t(i0,1)+' → '+CF.t(i1,1)+' mmHg ('+(d===0?'no change':(d>0?'up ':'down ')+CF.t(Math.abs(d),1))+')');
+  if(d>=5||(i1>21&&d>0)){G.iopRise=true;F.push('IOP rise: '+CF.t(i0,1)+' → '+CF.t(i1,1)+' mmHg');}
+  if(a.iopm&&b.iopm&&a.iopm!==b.iopm)L.push('IOP measured differently ('+a.iopm+', then '+b.iopm+'): compare with care');}
+ // grades: AC cells and vitreous haze use the SUN activity rules (CF.sun); flare and vitreous cells are reported as steps
+ const grade=(k,l,lad,sun)=>{const g0=vRec(a,k),g1=vRec(b,k);if(!g0||!g1){NR.push(l);return;}
+  const s0=vG(g0),s1=vG(g1),st=lad.indexOf(s1)-lad.indexOf(s0),R=sun?CF.sun(s0,s1):null;
+  L.push(l+' '+s0+' → '+s1+' ('+(sun?'SUN: '+R.cls:st===0?'no change':(st>0?'up ':'down ')+Math.abs(st)+' grade'+(Math.abs(st)>1?'s':''))+')');
+  if(st>0){G.gradeUp=true;F.push(l+' increased: '+s0+' → '+s1+(R&&/^Worsening/.test(R.cls)?' (SUN: worsening)':''));}};
+ grade('cells','AC cells',CF.LAD,true);grade('flare','AC flare',VGR('flare').map(vG));grade('vcells','Vitreous cells',CF.LAD);grade('haze','Vitreous haze',CF.LAD,true);
+ // CMT
+ const c0=vNum(a,'cmt'),c1=vNum(b,'cmt');
+ if(c0===null||c1===null||isNaN(c0)||isNaN(c1))NR.push('CMT');
+ else{const d=c1-c0;L.push('CMT '+CF.t(c0,0)+' → '+CF.t(c1,0)+' µm ('+(d===0?'no change':(d>0?'up ':'down ')+CF.t(Math.abs(d),0))+')');}
+ // present / absent findings: "new" is flagged even when it was not recorded last time
+ const pres=(k,l,isPos,flag,core)=>{const g0=vRec(a,k),g1=vRec(b,k);
+  if(g0&&g1){if(g0!==g1||core)L.push(l+': '+g0+' → '+g1+(g0===g1?' (no change)':''));}else if(core||g0||g1)NR.push(l);
+  if(g1&&isPos(g1)&&!(g0&&isPos(g0))){F.push(flag+(g0?'':' (not recorded last visit)'));G['new_'+k]=true;}};
+ const P=v=>/^present/.test(v);
+ pres('cmo','CMO',P,'New CMO',1);pres('rapd','RAPD',P,'New RAPD',1);
+ pres('hyp','Hypopyon',P,'New hypopyon');pres('fib','Fibrin',P,'New fibrin');
+ pres('ret','Retinitis',P,'New retinitis');pres('vasc','Retinal vasculitis',P,'New retinal vasculitis');pres('chor','Choroiditis',P,'New choroiditis');
+ pres('srd','Serous RD',P,'New serous RD');pres('nv','Neovascularisation',P,'New neovascularisation');
+ pres('disc','Optic disc',v=>v==='swollen'||v==='pale',(b.disc==='pale'?'Disc now pale':'Disc now swollen'));
+ pres('lens','Lens',()=>false,'');pres('kp','KPs',()=>false,'');pres('syn','Synechiae',()=>false,'');
+ pres('act','Activity impression',()=>false,'',1);
+ // treatment for this eye
+ const d0=VDROPS.indexOf(vRec(a,'drops')),d1=VDROPS.indexOf(vRec(b,'drops'));
+ if(d0<0||d1<0)NR.push('Steroid drops');
+ else{L.push('Steroid drops '+VDROPS[d0]+' → '+VDROPS[d1]+' ('+(d1>d0?'increased':d1<d0?'reduced':'no change')+')');
+  if(d1>d0){G.escal=true;F.push('Treatment escalated: steroid drops '+VDROPS[d0]+' → '+VDROPS[d1]);}if(d1<d0)G.taperNow=true;}
+ const l0=vRec(a,'local'),l1=vRec(b,'local');
+ if(l1&&l1!=='none'){G.escal=true;F.push(l0&&l0!=='none'?'Local treatment today: '+l1+' (also at the last visit)':'Treatment escalated: '+l1+' today');}
+ else if(l0||l1)L.push('Local steroid / injection: '+(l0||'not recorded')+' → '+(l1||'not recorded'));
+ // guide-prompt facts
+ const p2=prev2?prev2[e]||{}:null, dP2=p2?VDROPS.indexOf(vRec(p2,'drops')):-1;
+ const taper=G.taperNow||(d0>=0&&dP2>=0&&d0<dP2)||/taper|reduc|wean|step(ped)? ?down|decreas|lower/i.test(a.plan||'');
+ const worse=G.gradeUp||b.act==='worsening'||(b.act==='active'&&(a.act==='inactive'||a.act==='improving'));
+ G.worseOnTaper=taper&&worse;
+ G.vaQuiet=G.vaWorse&&['0','0.5+'].includes(vG(vRec(b,'cells')));
+ return {L,F,NR,G};}
+/* one eye much worse (latest visit only): 3 lines or more apart, or a category in one eye only, or different categories */
+function visGap(v){const r=visVA(v.R),l=visVA(v.L);if(!r||!l||r.bad||l.bad)return null;
+ if(r.lm!==undefined&&l.lm!==undefined)return Math.abs(r.lm-l.lm)>=0.3-1e-9?(r.lm>l.lm?'R':'L'):null;
+ return r.rank===l.rank&&r.txt===l.txt?null:(r.rank<l.rank?'R':'L');}
+function visChange(){const S=visSorted();if(!S.length)return null;const cur=S[0],out={cur,eyes:{},prompts:[]};
+ const pr={};const pp=(k,e)=>{(pr[k]=pr[k]||[]).push(e);};
+ ['R','L'].forEach(e=>{const prev=visPrevFor(e,S,1),i=prev?S.indexOf(prev):-1,prev2=prev?visPrevFor(e,S,i+1):null;
+  const today=vHas(cur[e]);let c=null;if(prev&&today)c=visCmpEye(e,cur,prev,prev2);
+  out.eyes[e]={prev,today,c};
+  const iop=vNum(cur[e],'iop');if(iop>21||(c&&c.G.iopRise))pp('iop',e);
+  if(c&&c.G.worseOnTaper)pp('taper',e);if(c&&c.G.vaQuiet)pp('quiet',e);});
+ const g=visGap(cur);if(g)pp('gap',g);
+ out.prompts=Object.keys(VGUIDE).filter(k=>pr[k]).map(k=>({k,t:VGUIDE[k],eyes:pr[k]}));
+ return out;}
+/* plain-text lines of what was recorded for one eye at one visit */
+function visFindings(x){const T=[],nr=[];x=x||{};
+ const va=visVA(x);if(va&&!va.bad)T.push('VA '+va.txt);else nr.push('VA'+(va&&va.bad?' (entry not understood)':''));
+ const iop=vNum(x,'iop');if(iop!==null&&!isNaN(iop))T.push('IOP '+CF.t(iop,1)+' mmHg'+(x.iopm?' ('+x.iopm+')':''));else nr.push('IOP');
+ [['rapd','RAPD'],['cells','AC cells'],['flare','AC flare'],['vcells','Vitreous cells'],['haze','Vitreous haze'],['lens','Lens'],['cmo','CMO']].forEach(([k,l])=>{const v=vRec(x,k);if(v)T.push(l+' '+v+(k==='lens'&&x.lensn?' ('+x.lensn+')':''));else nr.push(l);});
+ const cmt=vNum(x,'cmt');if(cmt!==null&&!isNaN(cmt))T.push('CMT '+CF.t(cmt,0)+' µm');else nr.push('CMT');
+ const disc=vRec(x,'disc');if(disc)T.push('Disc '+disc+(x.discn?' ('+x.discn+')':''));else nr.push('Optic disc');
+ const act=vRec(x,'act');if(act)T.push('Activity '+act);else nr.push('Activity impression');
+ VFX.forEach(f=>{const v=vRec(x,f.k);if(v)T.push(f.l+': '+(Array.isArray(v)?v.join(', '):v));});
+ return {T,nr};}
+function visTx(x){x=x||{};const T=[];
+ T.push('Steroid drops: '+(vRec(x,'drops')||'not recorded')+(x.dropn?' ('+x.dropn+')':''));
+ if(vRec(x,'local'))T.push('Local steroid / injection today: '+x.local);
+ if(x.adv)T.push('Adverse effects / concerns: '+x.adv);
+ T.push('Plan: '+(x.plan||'not recorded'));T.push('Review in: '+(vRec(x,'rev')||'not recorded'));return T;}
+function visSummaryLines(){if(typeof VIS==='undefined'||!VIS)return [];const S=visSorted();const lab=String(VIS.label||'').trim();
+ if(!S.length&&!lab)return [];
+ const L=['','VISITS (anonymised case'+(lab?': '+lab:'')+'):'];
+ if(!S.length){L.push('  No visits recorded.');return L;}
+ const C=visChange(),v=C.cur;
+ L.push('  Latest visit: '+vDate(v.date)+(v.copied?' (copied from '+vDate(v.copied)+(v.edited?', then edited':', NOT yet edited')+')':'')+' · '+S.length+' visit'+(S.length>1?'s':'')+' recorded');
+ ['R','L'].forEach(e=>{const f=visFindings(v[e]);L.push('  '+vEye(e).toUpperCase()+': '+(f.T.length?f.T.join(' · '):'nothing recorded'));
+  if(f.T.length&&f.nr.length)L.push('    Not recorded: '+f.nr.join(', '));});
+ L.push('','  CHANGE SINCE LAST VISIT:');
+ ['R','L'].forEach(e=>{const E=C.eyes[e];
+  if(!E.today){L.push('  '+vEye(e)+': nothing recorded at the latest visit.');return;}
+  if(!E.prev){L.push('  '+vEye(e)+': no previous visit recorded.');return;}
+  L.push('  '+vEye(e)+' (vs '+vDate(E.prev.date)+'):');E.c.F.forEach(t=>L.push('    ! '+t));E.c.L.forEach(t=>L.push('    - '+t));
+  if(E.c.NR.length)L.push('    Not recorded (blank at one or both visits): '+E.c.NR.join(', '));});
+ L.push('','  CURRENT TREATMENT AND PLAN:');
+ ['R','L'].forEach(e=>{L.push('  '+vEye(e)+':');visTx(v[e]).forEach(t=>L.push('    • '+t));});
+ if(C.prompts.length){L.push('','  NEXT STEPS TO CONSIDER:');C.prompts.forEach(p=>L.push('    • '+p.t+' ('+p.eyes.map(x=>vEye(x).toLowerCase()).join(', ')+')'));}
+ return L;}
+
+/* ---- rendering ---- */
+function vFldHTML(e,f,x){const v=x[f.k],d=`data-e="${e}" data-f="${f.k}"`,wide=f.w?' vwide':'',aria=`aria-label="${vEye(e)} ${vEsc(f.l)}"`;
+ if(f.t==='va'){const fm=x.vaf||'Snellen',cat=fm in VCAT;
+  return `<div class="cfld vfld vwide"><span>Visual acuity</span><div class="vvarow"><select class="csel vin" data-e="${e}" data-f="vaf" aria-label="${vEye(e)} VA format">${VAF.map(o=>`<option value="${o}"${o===fm?' selected':''}>${o}</option>`).join('')}</select>`+
+   `<span class="cbox vvabox"${cat?' style="display:none"':''}><input class="vin" type="text" inputmode="decimal" autocomplete="off" ${d} ${aria} value="${vEsc(v)}" placeholder="${VAPH[fm]||''}"></span></div><span class="vwarn" data-w="${e}-va"></span></div>`;}
+ if(f.t==='num')return `<label class="cfld vfld"><span>${f.l}</span><span class="cbox"><input class="vin" type="text" inputmode="decimal" autocomplete="off" ${d} ${aria} value="${vEsc(v)}"><span class="cuin">${f.u}</span></span><span class="vwarn" data-w="${e}-${f.k}"></span></label>`;
+ if(f.t==='text')return `<label class="cfld vfld${wide}"><span>${f.l}</span><input class="vtxt vin" type="text" autocomplete="off" ${d} ${aria} value="${vEsc(v)}"></label>`;
+ if(f.t==='area')return `<label class="cfld vfld${wide}"><span>${f.l}</span><textarea class="vtxt vin" rows="2" ${d} ${aria}>${vEsc(v)}</textarea></label>`;
+ if(f.t==='multi')return `<div class="cfld vfld${wide}"><span>${f.l}</span><div class="vchecks">${f.o.map(o=>`<label class="vck"><input type="checkbox" class="vin" ${d} value="${o}"${(v||[]).includes(o)?' checked':''}> ${o}</label>`).join('')}</div></div>`;
+ return `<label class="cfld vfld${wide}"><span>${f.l}</span><select class="csel vin" ${d} ${aria}><option value="">—</option>${f.o.map(o=>`<option value="${vEsc(o)}"${o===v?' selected':''}>${vEsc(o)}</option>`).join('')}</select></label>`;}
+function vCardHTML(e,x){const more=VFX.some(f=>vRec(x,f.k)!==null);
+ return `<div class="vcard" data-eye="${e}"><div class="vcard-h">${vEye(e)}<small>${e==='R'?'RE':'LE'}</small></div><div class="cgrid">${VF.map(f=>vFldHTML(e,f,x)).join('')}</div>
+ <details class="vmore"${more?' open':''}><summary>More detail: KPs, synechiae, hypopyon / fibrin, posterior segment, imaging, note</summary><div class="cgrid">${VFX.map(f=>vFldHTML(e,f,x)).join('')}</div></details></div>`;}
+function visRenderEditor(){const box=document.getElementById('vedit');if(!box)return;const S=visSorted();
+ if(!S.length){box.innerHTML='<div class="empty">No visits yet. Tap <b>+ Add visit (today)</b> to start. Leave anything you did not examine blank: blank means not recorded.</div>';return;}
+ let v=visGet(VIS_CUR);if(!v){v=S[0];VIS_CUR=v.id;}
+ const isLatest=S[0].id===v.id,same=S.filter(x=>x.date===v.date).length>1;
+ box.innerHTML=`<div class="vhead"><label class="cfld"><span>Visit date</span><span class="cbox"><input type="date" class="vin" data-f="date" value="${vEsc(v.date)}" aria-label="Visit date"></span></label>
+  <span class="vtag">${isLatest?'Latest visit: feeds the differential and safety alerts':'Earlier visit: does not drive alerts. The change summary compares the most recent visits.'}</span>
+  ${v.copied?`<div class="vcopied"><b>Copied</b> from the visit of ${vDate(v.copied)} as a starting point, and editable. Check every field: clear anything not re-examined today.</div>`:''}
+  ${same?'<div class="vcopied">Another visit has the same date: the one added later counts as the latest.</div>':''}
+  ${v.date>todayISO()?'<div class="vcopied">This date is in the future: check it.</div>':''}</div>
+  <div class="veyes">${['R','L'].map(e=>vCardHTML(e,v[e]||{})).join('')}</div>
+  <div class="vbar"><button type="button" class="vbtn del" data-act="vdel" data-id="${v.id}">Delete this visit</button>${isLatest?'':'<button type="button" class="vbtn" data-act="vlatest">Back to the latest visit</button>'}</div>`;
+ ['R','L'].forEach(e=>['va','iop','cmt'].forEach(k=>visWarn(e,k,v[e]||{})));}
+function visWarn(e,k,x){const w=document.querySelector(`#vedit .vwarn[data-w="${e}-${k}"]`);if(!w)return;
+ if(k==='va'){const r=visVA(x);w.textContent=r&&r.bad?'Not understood: '+r.bad+'. Counts as not recorded.':'';return;}
+ const n=vNum(x,k),f=VDEF[k];w.textContent=n!==null&&isNaN(n)?'Outside '+f.min+'–'+f.max+' '+f.u+': check the entry. Counts as not recorded.':'';}
+function visChangeHTML(){const C=visChange();if(!C)return '';const v=C.cur;
+ const eye=e=>{const E=C.eyes[e],h=`<b>${vEye(e)}</b>`;
+  if(!E.today)return `<div class="vchg-eye" data-eye="${e}">${h}: nothing recorded at this visit.</div>`;
+  if(!E.prev)return `<div class="vchg-eye" data-eye="${e}">${h}: no previous visit recorded.<div class="vnr">Today: ${vEsc(visFindings(v[e]).T.slice(0,6).join(' · '))}</div></div>`;
+  const c=E.c;return `<div class="vchg-eye" data-eye="${e}">${h} <span class="vtag">vs ${vDate(E.prev.date)}</span>
+   ${c.F.length?`<ul>${c.F.map(t=>`<li class="vflag">⚠ ${vEsc(t)}</li>`).join('')}</ul>`:''}
+   ${c.L.length?`<ul>${c.L.map(t=>`<li>${vEsc(t)}</li>`).join('')}</ul>`:''}
+   ${c.NR.length?`<div class="vnr">Not recorded (blank at one or both visits): ${vEsc(c.NR.join(', '))}</div>`:''}</div>`;};
+ return `<div class="vchg"><div class="vchg-h">Change since last visit<small>latest ${vDate(v.date)}</small></div>
+  ${v.copied&&!v.edited?`<div class="vwarnbox">The latest visit was copied from ${vDate(v.copied)} and has not been edited yet, so it can only show “no change”. Update it with today's findings.</div>`:''}
+  ${eye('R')}${eye('L')}
+  ${C.prompts.length?`<div class="vguide"><b>Next steps to consider</b><ul>${C.prompts.map(p=>`<li data-g="${p.k}">${vEsc(p.t)} <i>(${p.eyes.map(x=>vEye(x).toLowerCase()).join(', ')})</i></li>`).join('')}</ul></div>`:''}
+  <div class="vfoot">Only the latest visit feeds the differential and the safety alerts; earlier visits do not.</div></div>`;}
+function vBrief(x){const T=[],va=visVA(x);if(va&&!va.bad)T.push('VA '+va.txt);const i=vNum(x,'iop');if(i!==null&&!isNaN(i))T.push('IOP '+CF.t(i,1));
+ const c=vRec(x,'cells');if(c)T.push('AC '+vG(c));const m=vNum(x,'cmt');if(m!==null&&!isNaN(m))T.push('CMT '+CF.t(m,0));return T.length?T.join(' · '):(vHas(x)?'recorded':'not recorded');}
+function visRenderList(){const box=document.getElementById('vlist');if(!box)return;const S=visSorted().slice(1);
+ box.innerHTML=S.length?`<h2 class="sys">Previous visits (newest first)</h2>`+S.map(v=>`<div class="vrow2${v.id===VIS_CUR?' on':''}" data-id="${v.id}"><div class="vrow-d"><b>${vDate(v.date)}</b>${v.copied?' · copied':''}</div>
+  <div class="vrow-s">RE: ${vEsc(vBrief(v.R))}<br>LE: ${vEsc(vBrief(v.L))}</div><div class="vrow-b"><button type="button" class="vbtn" data-act="vopen" data-id="${v.id}">${v.id===VIS_CUR?'Open now':'Open / edit'}</button><button type="button" class="vbtn del" data-act="vdel" data-id="${v.id}">Delete</button></div></div>`).join(''):'';
+ const cp=document.querySelector('[data-act="vcopy"]');if(cp)cp.disabled=!visLatest();}
+const VID_RE=/\b\d{3}[ -]?\d{3}[ -]?\d{4}\b|\b\d{7,}\b|\b\d{1,2}[\/.-]\d{1,2}[\/.-](19|20)?\d{2}\b|\b(dob|d\.o\.b|date of birth|born|nhs|mrn|hospital (no|number)|hosp no)\b/i;
+function visIdCheck(){const texts=[VIS.label||''];(VIS.visits||[]).forEach(v=>['R','L'].forEach(e=>['lensn','discn','dropn','adv','plan','iris','note'].forEach(k=>{if(v[e]&&v[e][k])texts.push(v[e][k]);})));
+ const el=document.getElementById('vanon');if(el)el.classList.toggle('warn',texts.some(t=>VID_RE.test(t)));}
+function visRefresh(){const c=document.getElementById('vchg');if(c)c.innerHTML=visChangeHTML();visRenderList();visIdCheck();recompute();buildSummary();}
+function visRender(){const l=document.getElementById('vlabel');if(l&&l!==document.activeElement)l.value=VIS.label||'';visRenderEditor();visRefresh();}
+
+/* ---- state ---- */
+function visPlain(){return JSON.parse(JSON.stringify({label:VIS.label||'',seq:VIS.seq||0,visits:VIS.visits||[]}));}
+function visLoad(vis){VIS=vis;VIS_CUR=(visLatest()||{}).id||null;visRender();}
+function visReset(){VIS={label:'',seq:0,visits:[]};VIS_CUR=null;const m=document.getElementById('vimp');if(m)m.innerHTML='';visRender();}
+function visNew(date){VIS.seq=(VIS.seq||0)+1;return {id:'v'+VIS.seq,n:VIS.seq,date,R:{},L:{}};}
+/* strict check of an imported case file (and of the autosaved copy): every field must be one this app writes */
+function visValidate(obj){const bad=m=>({err:m});
+ if(!obj||typeof obj!=='object'||obj.app!=='uveitis-workup'||obj.kind!=='case')return bad('This is not a case file exported from this app.');
+ if(obj.version!==1)return bad('This case file is from a different version of the app.');
+ const V=obj.visits;if(!V||typeof V!=='object'||!Array.isArray(V.visits))return bad('The file has no list of visits.');
+ if(V.visits.length>1000)return bad('Too many visits in the file.');
+ if(V.label!==undefined&&(typeof V.label!=='string'||V.label.length>60))return bad('The case label is not valid.');
+ const out={label:V.label||'',seq:0,visits:[]},ids=new Set();
+ for(let i=0;i<V.visits.length;i++){const v=V.visits[i],w0='Visit '+(i+1)+': ';
+  if(!v||typeof v!=='object'||Array.isArray(v))return bad(w0+'not a visit record.');
+  const known=['id','n','date','R','L','copied','edited'],unk=Object.keys(v).find(k=>!known.includes(k));if(unk)return bad(w0+'unknown entry "'+unk+'".');
+  if(typeof v.id!=='string'||!/^v\d{1,6}$/.test(v.id)||ids.has(v.id))return bad(w0+'missing or repeated visit id.');
+  if(!Number.isInteger(v.n)||v.n<1)return bad(w0+'missing visit number.');
+  if(typeof v.date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(v.date)||isNaN(Date.parse(v.date+'T00:00:00Z')))return bad(w0+'missing or invalid date.');
+  const w={id:v.id,n:v.n,date:v.date,R:{},L:{}};
+  if(v.copied!==undefined){if(typeof v.copied!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(v.copied))return bad(w0+'invalid "copied from" date.');w.copied=v.copied;}
+  if(v.edited!==undefined){if(typeof v.edited!=='boolean')return bad(w0+'invalid "edited" mark.');w.edited=v.edited;}
+  for(const e of ['R','L']){const x=v[e];if(x===undefined)continue;if(!x||typeof x!=='object'||Array.isArray(x))return bad(w0+vEye(e)+' is not a record.');
+   for(const [k,val] of Object.entries(x)){const f=VDEF[k],W=w0+vEye(e)+' '+(f?f.l:'"'+k+'"')+': ';
+    if(!f)return bad(W+'unknown field.');
+    if(f.t==='multi'){if(!Array.isArray(val)||val.some(o=>!f.o.includes(o))||new Set(val).size!==val.length)return bad(W+'not a valid list.');}
+    else if(typeof val!=='string')return bad(W+'not text.');
+    else if(f.o&&!f.o.includes(val))return bad(W+'"'+val.slice(0,40)+'" is not one of the options.');
+    else if(val.length>(f.t==='text'||f.t==='area'?2000:40))return bad(W+'too long.');
+    w[e][k]=Array.isArray(val)?val.slice():val;}}
+  ids.add(v.id);out.visits.push(w);out.seq=Math.max(out.seq,v.n);}
+ if(V.seq!==undefined){if(!Number.isInteger(V.seq)||V.seq<0)return bad('The visit counter is not valid.');out.seq=Math.max(out.seq,V.seq);}
+ const wk=obj.workup;if(wk!==undefined&&(!wk||typeof wk!=='object'||Array.isArray(wk)))return bad('The rest of the workup in the file is not valid.');
+ return {vis:out,workup:wk||null};}
+function visExport(){const snap=snapshot();delete snap.vis;delete snap.tab;
+ const data={app:'uveitis-workup',kind:'case',version:1,exported:new Date().toISOString(),note:'Anonymised case only. Keep this file on your own device.',visits:visPlain(),workup:snap};
+ const slug=String(VIS.label||'').trim().replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,30);
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,1)],{type:'application/json'}));
+ a.download='uveitis-case'+(slug?'-'+slug:'')+'-'+todayISO()+'.json';document.body.appendChild(a);a.click();
+ setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},2000);}
+let _visImport=null;
+function visImportFile(file){const m=document.getElementById('vimp');_visImport=null;if(!file)return;
+ const show=(cls,html)=>{m.innerHTML=`<div class="vimpbox ${cls}">${html}</div>`;};
+ if(file.size>5e6){show('err','Not imported: the file is too large to be a case file.');return;}
+ file.text().then(t=>{let o;try{o=JSON.parse(t);}catch(e){show('err','Not imported: the file is not a readable case file (not JSON).');return;}
+  const r=visValidate(o);if(r.err){show('err','Not imported: '+vEsc(r.err)+' Nothing was changed.');return;}
+  _visImport=r;const S=r.vis.visits.slice().sort((a,b)=>b.date.localeCompare(a.date));
+  show('ask',`File checked: ${S.length} visit${S.length===1?'':'s'}${S.length?', latest '+vDate(S[0].date):''}${r.vis.label?', label “'+vEsc(r.vis.label)+'”':''}${r.workup?', plus the rest of the workup':''}.
+   <b>Replace the current case on this device with it?</b> The current case is cleared first.
+   <div class="vbar"><button type="button" class="vbtn go" data-act="vimpok">Replace current case</button><button type="button" class="vbtn" data-act="vimpno">Cancel</button></div>`);})
+  .catch(()=>show('err','Not imported: the file could not be read.'));}
+function visImportApply(){const r=_visImport;_visImport=null;if(!r)return;
+ // visits first, so alerts they raise exist when the saved acknowledgements are restored
+ resetAll();VIS=r.vis;if(r.workup){const w=Object.assign({},r.workup);delete w.tab;delete w.vis;applySaved(w);}
+ visLoad(r.vis);goTab('visits');saveNow();
+ document.getElementById('vimp').innerHTML='<div class="vimpbox ok">Imported. This is now the current case.</div>';}
+function vTwoTap(b,label,fn){if(b.dataset.sure){clearTimeout(b._t);fn();return;}
+ b.dataset.l=b.textContent;b.dataset.sure='1';b.classList.add('sure');b.textContent=label;
+ b._t=setTimeout(()=>{if(b.isConnected&&b.dataset.sure){delete b.dataset.sure;b.classList.remove('sure');b.textContent=b.dataset.l;}},4000);}
+(function(){const root=document.getElementById('v-visits');
+ const onIn=ev=>{const t=ev.target;
+  if(t.id==='vlabel'){VIS.label=t.value.slice(0,60);visIdCheck();buildSummary();return;}
+  if(!t.classList.contains('vin'))return;const v=visGet(VIS_CUR);if(!v)return;const f=t.dataset.f;
+  if(f==='date'){if(ev.type!=='change')return;if(!/^\d{4}-\d{2}-\d{2}$/.test(t.value)){t.value=v.date;return;}
+   v.date=t.value;if(v.copied)v.edited=true;visRenderEditor();visRefresh();return;}
+  const e=t.dataset.e,x=v[e]||(v[e]={});
+  if(t.type==='checkbox'){const set=new Set(x[f]||[]);t.checked?set.add(t.value):set.delete(t.value);const arr=VDEF[f].o.filter(o=>set.has(o));if(arr.length)x[f]=arr;else delete x[f];}
+  else if(t.value==='')delete x[f];else x[f]=t.value;
+  if(f==='vaf'){const box=t.closest('.vvarow').querySelector('.vvabox'),inp=box.querySelector('input');box.style.display=t.value in VCAT?'none':'';inp.placeholder=VAPH[t.value]||'';}
+  if(v.copied)v.edited=true;
+  visWarn(e,f==='vaf'?'va':f,x);visRefresh();};
+ root.addEventListener('input',onIn);root.addEventListener('change',ev=>{if(ev.target.id==='vfile'){visImportFile(ev.target.files[0]);ev.target.value='';return;}onIn(ev);});
+ root.addEventListener('click',ev=>{const b=ev.target.closest('button[data-act]');if(!b)return;const a=b.dataset.act;
+  if(a==='vadd'){const v=visNew(todayISO());VIS.visits.push(v);VIS_CUR=v.id;visRender();}
+  else if(a==='vcopy'){const L=visLatest();if(!L)return;const v=visNew(todayISO()),c=JSON.parse(JSON.stringify({R:L.R||{},L:L.L||{}}));
+   delete c.R.img;delete c.L.img;v.R=c.R;v.L=c.L;v.copied=L.date;v.edited=false;VIS.visits.push(v);VIS_CUR=v.id;visRender();}
+  else if(a==='vopen'){VIS_CUR=b.dataset.id;visRenderEditor();visRenderList();const ed=document.getElementById('vedit');if(ed.scrollIntoView)ed.scrollIntoView({block:'start'});}
+  else if(a==='vlatest'){VIS_CUR=(visLatest()||{}).id;visRenderEditor();visRenderList();}
+  else if(a==='vdel'){const id=b.dataset.id,v=visGet(id);if(!v)return;
+   vTwoTap(b,'Tap again to delete the '+vDate(v.date)+' visit',()=>{VIS.visits=VIS.visits.filter(x=>x.id!==id);if(VIS_CUR===id)VIS_CUR=(visLatest()||{}).id||null;visRender();saveNow();});}
+  else if(a==='vexport')visExport();
+  else if(a==='vimport')document.getElementById('vfile').click();
+  else if(a==='vimpok')visImportApply();
+  else if(a==='vimpno'){_visImport=null;document.getElementById('vimp').innerHTML='<div class="vimpbox">Import cancelled. Nothing was changed.</div>';}
+  else if(a==='vcopytxt'){const t=visSummaryLines().join('\n').trim()||'No visits recorded.';const o=b.textContent;
+   (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{b.textContent='Copied ✓';setTimeout(()=>b.textContent=o,1500);}).catch(()=>{b.textContent='Copy failed: use the Summary tab';setTimeout(()=>b.textContent=o,2500);});}
+  else if(a==='vclear')askReset(b);});
+})();
+visRenderEditor();visRenderList();   // the differential, alerts and Summary are computed once below
+
 document.getElementById('footer').innerHTML='Sources: Foster CS &amp; Vitale AT, <i>Diagnosis &amp; Treatment of Uveitis</i> 2e (Tessler survey, test tables, pp.117–130); Samalia P, ch.2 in <i>Uveitis Management: A Clinical Handbook</i> (World Scientific, 2023); <i>Wills Eye Manual</i> 7e §12.1 (pp.603–606); <i>Oxford Handbook of Ophthalmology</i> 4e (pp.452–454). All in D:/ebooks. Abbreviations: AAU acute anterior uveitis · GPA granulomatosis with polyangiitis · IBD inflammatory bowel disease · TINU tubulointerstitial nephritis &amp; uveitis · VKH Vogt–Koyanagi–Harada · FHU/FUS Fuchs uveitis syndrome · PUK peripheral ulcerative keratitis. <b>Decision-support only — not a substitute for clinical assessment.</b>';
 
 renderStrategy();renderInvestGrid();renderPB();renderPBOut();
@@ -3735,9 +4138,9 @@ function snapshot(){const g=s=>[...document.querySelectorAll(s)];
   crit:[...critSel],
   txp:{d:Object.keys(TXP.d).filter(k=>TXP.d[k]),start:TXP.start,bloods:TXP.bloods},ack:[...alertAck],
   clr:Object.fromEntries(Object.keys(CLR0).filter(k=>JSON.stringify(CLR[k])!==JSON.stringify(CLR0[k])).map(k=>[k,CLR[k]])),
-  calc:JSON.parse(JSON.stringify(CALC)),
+  calc:JSON.parse(JSON.stringify(CALC)),vis:visPlain(),
   pbf:Object.keys(PB.flags).filter(k=>PB.flags[k]),q:document.getElementById('qtext').value};}
-function snapEmpty(s){return !(s.yes.length||s.no.length||s.chips.length||s.pbf.length||s.q.trim()||Object.keys(s.num).length||Object.keys(s.sel).length||Object.keys(s.pb).length||Object.keys(s.sun||{}).length||(s.crit||[]).length||(s.txp&&(s.txp.d.length||s.txp.start||s.txp.bloods))||Object.keys(s.clr||{}).length||(s.calc&&(Object.keys(s.calc.v||{}).length||Object.keys(s.calc.first||{}).length||(s.calc.rows||[]).length)));}
+function snapEmpty(s){return !(s.yes.length||s.no.length||s.chips.length||s.pbf.length||s.q.trim()||Object.keys(s.num).length||Object.keys(s.sel).length||Object.keys(s.pb).length||Object.keys(s.sun||{}).length||(s.crit||[]).length||(s.txp&&(s.txp.d.length||s.txp.start||s.txp.bloods))||Object.keys(s.clr||{}).length||(s.calc&&(Object.keys(s.calc.v||{}).length||Object.keys(s.calc.first||{}).length||(s.calc.rows||[]).length))||(s.vis&&((s.vis.visits||[]).length||String(s.vis.label||'').trim())));}
 function saveNow(){if(_restoring)return;clearTimeout(_saveT);
  try{const s=snapshot();if(snapEmpty(s))localStorage.removeItem(SAVE_KEY);else localStorage.setItem(SAVE_KEY,JSON.stringify(s));}catch(e){}}
 function queueSave(){if(_restoring)return;clearTimeout(_saveT);_saveT=setTimeout(saveNow,300);}
@@ -3763,6 +4166,7 @@ function applySaved(s){_restoring=true;
   Object.assign(CLR,CLR0);Object.entries(s.clr||{}).forEach(([k,v])=>{if(k in CLR0)CLR[k]=v;});syncClr();
   if(s.q){document.getElementById('qtext').value=s.q;quickAnalyse();}
   calcRestore(s.calc||{});
+  if(s.vis){const r=visValidate({app:'uveitis-workup',kind:'case',version:1,visits:s.vis});if(r.vis)visLoad(r.vis);}
   alertAck.clear();(s.ack||[]).forEach(k=>alertAck.add(k));
   if(s.tab)goTab(s.tab);
  }catch(e){}
