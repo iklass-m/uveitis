@@ -1343,7 +1343,7 @@ const INVEST=[
   {t:"PVRL molecular panel — cytology, flow, IL-10:IL-6, IgH rearrangement, MYD88", tag:"targeted",
    what:"The lymphoma work-up on a vitreous sample: cytopathology (large atypical lymphocytes with irregular nuclei, prominent nucleoli, scant basophilic cytoplasm), immunohistochemistry/flow cytometry for B-cell clonality, PCR for immunoglobulin heavy chain (IgH) or T-cell receptor rearrangement, cytokine ratio, and the <b>MYD88 L265P</b> mutation.",
    when:"Any older patient with steroid-resistant vitritis, subretinal/sub-RPE infiltrates, or bilateral disease with CNS symptoms.",
-   perf:"Cytology is the most specific but the least sensitive because so few cells are recovered. <b>Vitreous IL-10:IL-6 ratio ≥1</b> discriminates PVRL from inflammatory uveitis with sensitivity ~93% and specificity ~100%. MYD88 L265P is present in the great majority of PVRL and can be detected in minute volumes.",
+   perf:"Cytology is the most specific but the least sensitive because so few cells are recovered. <b>Vitreous IL-10:IL-6 ratio ≥1</b> (common cut-off — check your lab's) discriminates PVRL from inflammatory uveitis with sensitivity ~93% and specificity ~100%. MYD88 L265P is present in the great majority of PVRL and can be detected in minute volumes.",
    pitfall:"Do not send a lymphoma sample without warning the laboratory. Do not start steroid first if you can avoid it. And do the <b>MRI brain with gadolinium</b> in parallel — CNS involvement changes treatment entirely.",
    cite:"Cassoux N et al 2017 (PMID 29135797); Chan CC et al, Oncologist 2011;16:1589–99; Joye &amp; Gonzales 2020 pp.157–158", dx:["lymphoma"]}
  ]},
@@ -1606,7 +1606,7 @@ function buildPanel(){
  }
  if(PB.age==="older"&&(PB.loc==="intermediate"||PB.loc==="posterior"||PB.loc==="pan")){
    add(should,"MRI brain with gadolinium","Older patient with vitritis: exclude CNS involvement of primary vitreoretinal lymphoma before immunosuppressing.");
-   add(consider,"Diagnostic vitrectomy — cytology, flow, IL-10:IL-6, MYD88 L265P","IL-10:IL-6 ratio ≥1 discriminates PVRL with Se ~93%/Sp ~100%. Warn the lab; avoid steroid beforehand if you safely can.");
+   add(consider,"Diagnostic vitrectomy — cytology, flow, IL-10:IL-6, MYD88 L265P","IL-10:IL-6 ratio ≥1 (common cut-off — check your lab's) discriminates PVRL with Se ~93%/Sp ~100%. Warn the lab; avoid steroid beforehand if you safely can.");
  }
  if(F.steroidfail){
    add(must,"Reconsider infection and masquerade before escalating","Steroid resistance or steroid dependence is a diagnostic finding: think lymphoma, TB, syphilis, toxoplasma, P. acnes, and retained lens material.");
@@ -1910,12 +1910,12 @@ function interpret(){
  if(il10!==null && il6!==null && il6>0){
    const r=il10/il6;
    if(r>=1){
-     push("lymphoma","support",`IL-10:IL-6 ratio ${r.toFixed(2)} (≥1) — favours vitreoretinal lymphoma.`,
+     push("lymphoma","support",`IL-10:IL-6 ratio ${r.toFixed(2)} (≥1, common cut-off — check your lab's) — favours vitreoretinal lymphoma.`,
        "A vitreous IL-10:IL-6 ratio ≥1 discriminates primary vitreoretinal lymphoma from inflammatory uveitis with Se ~93% and Sp ~100%"+(il10>65?`, and IL-10 ${il10} pg/mL is above the ~65 pg/mL vitreous threshold`:"")+". Confirm with cytology/flow and MRI brain — the ratio screens, it does not replace tissue.",
        "Cassoux/Fisson 2017 (PMID 29135797); Costopoulos ISOLD 2016");
    } else {
-     push("lymphoma","unlikely",`IL-10:IL-6 ratio ${r.toFixed(2)} (&lt;1) — favours inflammation over lymphoma.`,
-       "An IL-6-dominant profile points to inflammatory uveitis rather than lymphoma, though a single sample can miss it — repeat if suspicion stays high.","Cassoux 2017 (PMID 29135797)");
+     push("lymphoma","unlikely",`IL-10:IL-6 ratio ${r.toFixed(2)} (&lt;1, common cut-off — check your lab's) — favours inflammation over lymphoma, but does not exclude it.`,
+       "An IL-6-dominant profile points to inflammatory uveitis rather than lymphoma, though a single sample can miss it — a result below the cut-off does not exclude lymphoma: cytology, flow and MYD88 still matter, and repeat if suspicion stays high.","Cassoux 2017 (PMID 29135797)");
    }
  } else if(il10!==null && il10>65){
    push("lymphoma","live",`Vitreous IL-10 ${il10} pg/mL raised — enter IL-6 for the ratio.`,
@@ -2010,12 +2010,12 @@ function interpret(){
  const gwc=n("gwc");
  if(gwc!==null){
    if(gwc>4){
-     push("toxoplasma","support",`Goldmann\u2013Witmer coefficient ${gwc} (&gt;4) \u2014 local intraocular antibody production.`,
+     push("toxoplasma","support",`Goldmann\u2013Witmer coefficient ${gwc} (&gt;4, common cut-off \u2014 check your lab's) \u2014 local intraocular antibody production.`,
        "A GWC above 4 indicates that the specific antibody is being produced inside the eye rather than merely leaking from serum, which implicates the pathogen you asked the lab to test for (most often toxoplasma, sometimes toxocara or a herpesvirus). It complements PCR: PCR detects organism and peaks early, GWC detects the local immune response and peaks later, so a negative PCR with a positive GWC is a coherent and useful result.",
        "de Groot-Mijnes JD et al, Am J Ophthalmol 2006;141:313\u20138; Joye &amp; Gonzales 2020 p.148");
    } else {
-     push("toxoplasma","unlikely",`Goldmann\u2013Witmer coefficient ${gwc} (\u22644) \u2014 no evidence of local antibody production.`,
-       "Argues against local production of antibody to the pathogen tested. Interpret against the timing of sampling \u2014 very early in the disease, local antibody may not yet be detectable.",
+     push("toxoplasma","unlikely",`Goldmann\u2013Witmer coefficient ${gwc} (\u22644, common cut-off \u2014 check your lab's) \u2014 no evidence of local antibody production; does not exclude infection.`,
+       "Argues against local production of antibody to the pathogen tested, but a result below the cut-off does not exclude infection. Interpret against the timing of sampling \u2014 very early in the disease, local antibody may not yet be detectable.",
        "de Groot-Mijnes JD et al 2006");
    }
  }
