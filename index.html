@@ -449,6 +449,17 @@ textarea.vtxt{resize:vertical}
 .crow-n{flex:1 1 180px;min-width:0}.crow-n b{font-size:14.5px}.crow-m{display:block;color:var(--ink2);font-size:12.5px}
 .crow-b{display:flex;flex-wrap:wrap;gap:6px;margin-left:auto}
 .cbadge{display:inline-block;margin-left:6px;font-size:11px;padding:1px 8px;border-radius:10px;background:var(--rust);color:#fff;vertical-align:middle}
+/* Phase 5 clinic outputs (docs/phase5-outputs.md) */
+.ocase{font-size:13px;color:var(--ink2);margin:6px 0}
+.opick{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.opick .vbtn.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}.opick small{font-size:10.5px;opacity:.8;margin-left:3px}
+.ostat{font-size:12.5px;color:var(--ink2);margin:6px 0;font-style:italic}.ostat.ed{color:var(--rust);font-style:normal;font-weight:bold}
+.otext{display:block;width:100%;box-sizing:border-box;min-height:60vh;background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px 14px;font-family:"SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;font-size:13px;line-height:1.5;color:var(--ink);resize:vertical}
+.otext.big{font-family:Arial,Helvetica,sans-serif;font-size:17px;line-height:1.55}
+.oconf{background:#fff8ec;border:1px solid var(--gold);border-left:4px solid var(--rust);border-radius:6px;padding:9px 12px;margin:8px 0;font-size:13.5px}.oconf ul{margin:4px 0 6px;padding-left:20px}
+.onote{font-size:12.5px;color:var(--ink2);margin:4px 0}.owarn{color:#8a1f0e;font-weight:bold;margin:4px 0}
+.ogaps:not(:empty){font-size:13px;background:var(--paper2);border:1px dashed var(--line);border-radius:6px;padding:8px 12px;margin:8px 0}.ogaps ul{margin:4px 0;padding-left:20px}
+#oprint{display:none}
+@media print{body.oprinting>*:not(#oprint){display:none!important}body.oprinting{background:#fff}body.oprinting #oprint{display:block!important;white-space:pre-wrap;overflow-wrap:anywhere;font-family:Georgia,"Times New Roman",serif;font-size:11pt;line-height:1.45;color:#000}body.oprinting #oprint.big{font-family:Arial,Helvetica,sans-serif;font-size:16pt;line-height:1.5}}
 </style>
 </head>
 <body>
@@ -475,6 +486,7 @@ textarea.vtxt{resize:vertical}
   <button class="tab" data-v="tx">7 · Treatment</button>
   <button class="tab" data-v="crit">✓ SUN criteria</button>
   <button class="tab" data-v="summary">✎ Summary</button>
+  <button class="tab" data-v="outputs" style="display:none">✉ Outputs</button>
 </div>
 
 <div class="layout">
@@ -579,8 +591,19 @@ textarea.vtxt{resize:vertical}
       <div id="critgrid"></div>
     </div>
     <div id="v-summary" class="view">
-      <div class="hint"><b>Clinical summary.</b> A write-up of everything you've entered — positive history, ROS, eye signs, results with interpretation, the ranked differential and suggested next tests. <button class="sumbtn" onclick="copySummary()">Copy to clipboard</button> <button class="sumbtn" onclick="window.print()">Print / PDF</button></div>
+      <div class="hint"><b>Clinical summary.</b> A write-up of everything you've entered — positive history, ROS, eye signs, results with interpretation, the ranked differential and suggested next tests. <button class="sumbtn" onclick="copySummary()">Copy to clipboard</button> <button class="sumbtn" onclick="window.print()">Print / PDF</button> <button class="sumbtn" type="button" onclick="outOpen()">✉ Clinic outputs: letters and patient sheets</button></div>
       <pre id="summaryout" class="summaryout"></pre>
+    </div>
+    <div id="v-outputs" class="view">
+      <div class="hint"><b>Clinic outputs: editable drafts.</b> Made in one tap from the open case: clinic letter, GP / shared-care request, patient taper sheet, flare action plan and follow-up actions. Fill the [placeholders] (name, DOB, hospital number, GP…) outside this app. Nothing is sent or printed unless you choose to. Check every line before use. <button class="sumbtn" type="button" data-oact="back">← Summary</button></div>
+      <div class="ocase" id="ocase"></div>
+      <div class="opick" id="opick"></div>
+      <div class="ostat" id="ostat"></div>
+      <textarea id="otext" class="otext" spellcheck="true" aria-label="Draft (editable)"></textarea>
+      <div class="vbar obtns"><button type="button" class="vbtn go" data-oact="copy">Copy</button><button type="button" class="vbtn" data-oact="print">Print / PDF</button><button type="button" class="vbtn" data-oact="reset">Reset to generated draft</button><button type="button" class="vbtn" data-oact="save">Save draft</button></div>
+      <div id="oconf"></div>
+      <div id="ogaps" class="ogaps"></div>
+      <div class="sysnote">Drafts follow the case data until you edit them. Save draft keeps a draft with this case (and in its export); unsaved edits stay only while this case is open. Patient sheets use plain words and large print, with no differential.</div>
     </div>
 
     <div class="footer" id="footer"></div>
@@ -3165,8 +3188,9 @@ document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));t.classList.add('on');
  document.querySelectorAll('.view').forEach(v=>v.classList.remove('on'));
  document.getElementById('v-'+t.dataset.v).classList.add('on');
- document.body.classList.toggle('onquick',t.dataset.v==='quick'||t.dataset.v==='tx'||t.dataset.v==='visits'||t.dataset.v==='cases');
+ document.body.classList.toggle('onquick',t.dataset.v==='quick'||t.dataset.v==='tx'||t.dataset.v==='visits'||t.dataset.v==='cases'||t.dataset.v==='outputs');
  if(t.dataset.v==='summary')buildSummary();
+ if(t.dataset.v==='outputs')outRender();
  window.scrollTo(0,0);
  if(t.scrollIntoView)t.scrollIntoView({inline:'center',block:'nearest'});
 }));
@@ -3622,6 +3646,7 @@ function resetAll(){flagged.clear();
  alertAck.clear();alertOpen.clear();Object.assign(CLR,CLR0);syncClr();
  if(typeof calcReset==='function')calcReset();
  if(typeof visReset==='function')visReset();
+ if(typeof outReset==='function')outReset();
  document.querySelectorAll('.q').forEach(c=>c.classList.remove('yesq'));
  renderInterp();recompute();buildSummary();
 }
@@ -3963,6 +3988,7 @@ function calcSync(){document.querySelectorAll('#calcbody .cin,#calcbody .csel').
  const b=document.querySelector('[data-act="tpbuild"]');if(b){const tpl=cv('tp.tpl');b.style.display=tpl==='custom'?'none':'';b.textContent=CALC.rows&&CALC.rows.length?'Rebuild from the template (replaces the steps below)':'Build the steps';}
  const st=document.querySelector('.cin[data-k="tp.start"]');if(st)st.closest('.cfld').style.display=cv('tp.tpl')==='custom'?'none':'';}
 /* compute + show every calculator; record the ORIGINAL result once it is committed (not while typing) */
+function tpTabs(tb){return tb.n5+' × 5 mg + '+CF.t(tb.n1,2)+' × 1 mg a day';}   // also the patient taper sheet (Phase 5)
 function calcRender(typing){if(!document.getElementById('calcbody'))return;calcPrefill();calcSync();
  CORDER.forEach(id=>{const r=CCALC[id]();const o=document.querySelector(`.cout[data-c="${id}"]`);if(o)o.innerHTML=cResHTML(id,r);
   const card=o&&o.closest('details');
@@ -3970,7 +3996,7 @@ function calcRender(typing){if(!document.getElementById('calcbody'))return;calcP
   if(id==='taper'){const T=r.T;document.querySelectorAll('.tprow').forEach(row=>{const i=+row.dataset.i,x=T&&T.rows[i],out=row.querySelector('.tpo');
    const rr=CALC.rows[i],tb=CF.tabs(Number(rr.d));row.classList.toggle('part',String(rr.d).trim()!==''&&isFinite(Number(rr.d))&&Number(rr.d)>0&&!tb.whole);
    if(!x){out.innerHTML='';return;}
-   const tabl=x.tb.n5+' × 5 mg + '+CF.t(x.tb.n1,2)+' × 1 mg a day';
+   const tabl=tpTabs(x.tb);
    out.innerHTML=fmtDate(x.from)+' → '+fmtDate(x.to)+' · <span class="cv" data-o="tp.tabs.'+i+'">'+tabl+'</span>'+
     (!x.tb.whole&&!x.o?'<div class="cflag">⚠ Part-tablet dose ('+tabl+'): choose how it will be given (e.g. alternate-day or liquid) and edit the step. Not rounded.</div>':'')+
     x.cross.map(t=>'<div class="cflag">⚠ At or below '+t+' mg/day (physiological range): slow down, adrenal-insufficiency counselling, steroid card / sick-day rules, senior check.</div>').join('');});}
@@ -4970,6 +4996,7 @@ function visValidate(obj){const bad=m=>({err:m});
   ids.add(v.id);out.visits.push(w);out.seq=Math.max(out.seq,v.n);}
  if(V.seq!==undefined){if(!Number.isInteger(V.seq)||V.seq<0)return bad('The visit counter is not valid.');out.seq=Math.max(out.seq,V.seq);}
  const wk=obj.workup;if(wk!==undefined&&(!wk||typeof wk!=='object'||Array.isArray(wk)))return bad('The rest of the workup in the file is not valid.');
+ if(wk&&wk.out!==undefined){const oe=outValidate(wk.out);if(oe)return bad(oe);}   // Phase 5 saved drafts (files without them still import)
  return {vis:out,workup:wk||null};}
 /* export one case: its saved snapshot split into visits + the rest of the workup (file format unchanged, version 1) */
 function visExport(snapIn){const snap=JSON.parse(JSON.stringify(snapIn||snapshot())),vis=snap.vis||{label:'',seq:0,visits:[]};delete snap.vis;delete snap.tab;
@@ -5039,6 +5066,330 @@ renderStrategy();renderInvestGrid();renderPB();renderPBOut();
 renderInterp();recompute();buildSummary();
 
 (function(){const a=document.getElementById('about'),mq=window.matchMedia('(min-width:700px)');const f=()=>{if(mq.matches)a.open=true;};f();mq.addEventListener&&mq.addEventListener('change',f);})();
+/* ============ PHASE 5 — CLINIC OUTPUTS (Summary → “Clinic outputs”) ============
+   Spec: docs/phase5-outputs.md (clinician brief, 17 Dec 2026). Five editable DRAFTS made from the OPEN case only:
+   clinic letter, GP / shared-care request, patient taper sheet, flare action plan, follow-up and pending-result actions.
+   Placeholders only ([Patient name], [DOB]…): identifiers are added outside the app, and the made-up case name is never
+   written into a draft. Nothing is sent, emailed or printed automatically. Blank = "not recorded" (never normal), and each
+   clinician draft ends with a visible Gaps list. Diagnosis wording: working diagnosis / differential includes / investigations
+   pending. Patient drafts: plain words, large print, no differential. The taper sheet reads the taper planner itself
+   (CCALC.taper → CF.taper and the same tablet text, tpTabs), never a copy of its arithmetic.
+   Saved drafts (only when "Save draft" is pressed) belong to the case: snapshot().out, exported with it, checked on import. */
+const OKEYS=[['letter','Clinic letter',0],['gp','GP / shared-care request',0],['taper','Patient taper sheet',1],['flare','Flare action plan',1],['follow','Follow-up & pending results',0]];
+const OPAT=Object.fromEntries(OKEYS.map(([k,,p])=>[k,!!p])),OLAB=Object.fromEntries(OKEYS.map(([k,l])=>[k,l]));
+let OUT={},OWORK={},OBASE={},OGEN={},OGAPS={},OCUR='letter',_oPend=null;
+/* ---- saved drafts: strict, like the rest of an imported file ---- */
+const OISO=/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,3})?Z$/;
+function outValidate(o){const bad='The saved output drafts in the file are not valid.';
+ if(!o||typeof o!=='object'||Array.isArray(o))return bad;
+ for(const [k,v] of Object.entries(o)){if(!OLAB[k]||!v||typeof v!=='object'||Array.isArray(v))return bad;
+  if(Object.keys(v).some(x=>x!=='t'&&x!=='at'))return bad;
+  if(typeof v.t!=='string'||v.t.length>100000||typeof v.at!=='string'||!OISO.test(v.at))return bad;}
+ return null;}
+function outSanitize(o){return o&&!outValidate(o)?JSON.parse(JSON.stringify(o)):{};}
+function outPlain(){return JSON.parse(JSON.stringify(OUT));}
+function outReset(){OUT={};OWORK={};OBASE={};OGEN={};OGAPS={};_oPend=null;const c=document.getElementById('oconf');if(c)c.innerHTML='';}
+/* ---- shared pieces ---- */
+const oNR='not recorded';
+const oD=iso=>pD(iso)?pDate(iso):'';
+const oEyes=['R','L'];
+const oPH={pt:'[Patient name]',dob:'[DOB]',hosp:'[Hospital number]',nhs:'[NHS number]',gp:'[GP name]',gpa:'[GP practice address]',cd:'[Clinic date]',cl:'[Clinician name and grade]',
+ clinic:'[Clinic / department name]',ph:'[Clinic phone]',adv:'[Specialist nurse / advice line]',ooh:'[Urgent eye service / eye casualty phone]'};
+function oAlerts(){if(!_alertsReady)return {live:[],ack:[]};const al=computeAlerts(),ack=a=>alertAck.has(a.key)&&!a.noAck;return {live:al.filter(a=>!ack(a)),ack:al.filter(ack)};}
+function oSafety(L){const A=oAlerts(),B=planBaseline();
+ L.push('','SAFETY ALERTS AND BASELINE GAPS (shown until resolved, or acknowledged with a documented senior / specialist plan)');
+ if(A.live.length)A.live.forEach(a=>{L.push('  ! ['+a.level.toUpperCase()+'] '+a.def.title+' — not acknowledged');L.push('      Trigger: '+a.trigger);});
+ else L.push('  No active safety alert left unacknowledged.');
+ if(A.ack.length)L.push('  Acknowledged in clinic (plan documented): '+A.ack.map(a=>a.def.title).join('; '));
+ if(B.items.length){if(B.gaps.length){L.push('  Baseline gaps before / on systemic treatment ('+B.gaps.length+'):');B.gaps.forEach(g=>L.push('    ☐ '+g.l));}
+  else L.push('  Baseline checklist: complete.');}}
+function oGaps(L,G){L.push('','GAPS (not recorded in the app: complete or remove before use)');
+ if(G.length)[...new Set(G)].forEach(g=>L.push('  ☐ '+g));else L.push('  None found by the app. Still check every line.');}
+function oHead(L,title,to){L.push(title+' — DRAFT (edit before use; check every line)');
+ if(to)L.push('To: '+to);L.push('From: '+oPH.cl+', '+oPH.clinic+', '+oPH.ph);
+ L.push('Re: '+oPH.pt+' · '+oPH.dob+' · '+oPH.hosp+' · '+oPH.nhs);L.push('Clinic: '+oPH.cd);}
+const oDxName=d=>(DXMETA[d]||{}).name||d;
+function oDx(L,G,ind){const rows=computeScores(),crit=(typeof SUNC!=='undefined')?SUNC.filter(e=>cStatus(e).met).map(e=>e.n):[],pend=PLAN.pend.filter(x=>!x.done);
+ if(rows.length){L.push(ind+'Working diagnosis: [clinician to state] — leading consideration on the findings recorded so far: '+oDxName(rows[0][0])+' (not confirmed).');
+  if(rows.length>1)L.push(ind+'Differential includes: '+rows.slice(1,6).map(r=>oDxName(r[0])).join('; ')+'.');}
+ else{L.push(ind+'Working diagnosis: '+oNR+' [clinician to state].');G.push('Working diagnosis / differential: no findings entered that rank a differential');}
+ if(crit.length)L.push(ind+'Meets SUN 2021 classification criteria (classification, not a diagnosis): '+crit.join('; ')+'.');
+ L.push(ind+'Investigations pending: '+(pend.length?pend.map(x=>x.test||'test not named').join('; '):'none recorded as pending')+'.');}
+/* examination of one eye at one visit: the core fields always listed, blank = not recorded */
+function oEyeExam(x,e,P,G,E){x=x||{};const nr=[];
+ const f=(l,v)=>{if(v===null||v===undefined||v===''){nr.push(l);return l+' '+oNR;}return l+' '+v;};
+ const va=visVA(x),iop=vNum(x,'iop'),cmt=vNum(x,'cmt');
+ const mac=[vRec(x,'cmo')?'CMO '+vRec(x,'cmo'):'',cmt!==null&&!isNaN(cmt)?'CMT '+CF.t(cmt,0)+' µm':''].filter(Boolean).join(', ');
+ const disc=vRec(x,'disc');const lens=vRec(x,'lens');
+ const Gd=p3Guide(P),rv=Gd.rv&&Gd.rv.eyes.find(([q])=>q===e),sc=Gd.sc&&Gd.sc.eyes.find(o=>o.e===e);
+ const pat=[rv?'retinal vascular: '+rv[1]:(vRec(x,'vasc')?'retinal vasculitis '+vRec(x,'vasc'):''),sc?'red eye: '+sc.label:''].filter(Boolean).join('; ');
+ const L=[f('VA',va&&!va.bad?va.txt:null),f('IOP',iop!==null&&!isNaN(iop)?CF.t(iop,1)+' mmHg'+(x.iopm?' ('+x.iopm+')':''):null),
+  f('AC cells',vRec(x,'cells')),f('AC flare',vRec(x,'flare')),f('Vitreous cells',vRec(x,'vcells')),f('Vitreous haze',vRec(x,'haze')),
+  f('Lens',lens?lens+(x.lensn?' ('+x.lensn+')':''):null),f('Macula',mac||null),f('Optic disc',disc?disc+(x.discn?' ('+x.discn+')':''):null),
+  'Vasculitis / scleritis pattern: '+(pat||oNR),f('Activity',vRec(x,'act'))];
+ const more=VFX.filter(q=>!['img','note'].includes(q.k)).map(q=>{const v=vRec(x,q.k);return v?q.l+' '+(Array.isArray(v)?v.join(', '):v):null;}).filter(Boolean);
+ if(more.length)L.push('Also recorded: '+more.join('; '));if(x.note)L.push('Note: '+x.note);
+ if(nr.length)G.push(E+': '+nr.join(', '));return L;}
+function oLabs(){const out=[];LABS.forEach(Gr=>Gr.fields.forEach(f=>{
+  if(f.type==='select'){if(lab[f.id]&&lab[f.id]!=='not done')out.push(f.label+': '+lab[f.id]);}
+  else if(typeof num[f.id]==='number'&&!isNaN(num[f.id])){const u=(f.units||[[f.unit,1]]),s=u[unitSel[f.id]||0];out.push(f.label+': '+(+(num[f.id]/s[1]).toFixed(3))+' '+s[0]);}}));
+ return out;}
+function oTxLines(L,G,ind){const A=planActive();
+ if(!A.length){L.push(ind+'No current or planned treatment recorded on the Treatment tab.');G.push('Treatment: none recorded on the treatment planner');}
+ A.forEach(t=>{const D=PDK[t.drug],dose=[t.dose,t.mgd?t.mgd+' mg/day':''].filter(Boolean).join(', ');
+  if(!dose&&D.c!=='eye')G.push(planName(t)+': dose / frequency');if(!t.st)G.push(planName(t)+': current or planned?');
+  L.push(ind+'• '+planName(t)+' — '+[t.st||'status '+oNR,t.route,dose?'dose '+dose:'dose '+oNR,t.start?'started '+oD(t.start):'start date '+oNR,
+   t.chgT==='none'?'no dose change since start':t.chgT?'dose '+t.chgT+(t.chg?' on '+oD(t.chg):''):''].filter(Boolean).join(' · '));
+  if(t.adv)L.push(ind+'    Adverse effects: '+t.adv);if(t.ser)L.push(ind+'    Serious infection / adverse effect recorded');
+  const s=planSched(t);if(s)L.push(ind+'    Monitoring ('+s.what+'): '+s.msg);});
+ const tp=oTaperRows();if(tp)L.push(ind+'Prednisolone taper (taper planner): '+tp.r.sum);}
+/* the taper planner's own result (CCALC.taper → CF.taper); null when it has no complete result */
+function oTaperRows(){if(typeof CCALC==='undefined')return null;const r=CCALC.taper();if(!r||!r.T)return null;
+ return {r,T:r.T,rows:r.T.rows.map((x,i)=>Object.assign({d:Number(CALC.rows[i].d),n:Number(CALC.rows[i].n)},x))};}
+function oPendLine(x){const s=planPendState(x);
+ return (x.test||'test not named')+' — ordered '+(oD(x.ord)||oNR)+' — owner '+(x.own||oNR)+' — expected by '+(oD(x.rev)||oNR)+' — '+(s.st==='late'?'OVERDUE: ':'')+s.msg;}
+const oTerat=()=>planActive().filter(t=>['mtx','mmf','cyc','lef'].includes(PDK[t.drug].a));
+const oImm=()=>planActive().filter(t=>['csd','cni','bio','jak','spec','hcq'].includes(PDK[t.drug].c));
+const oSys=()=>planActive().filter(t=>PSYS.includes(PDK[t.drug].c)&&PDK[t.drug].c!=='hcq');   // lowers immunity (hydroxychloroquine does not count)
+/* ---- 1 clinic letter ---- */
+function outLetter(){const L=[],G=[],S=visSorted(),v=S[0],P=p3Analyse();
+ oHead(L,'CLINIC LETTER',oPH.gp+', '+oPH.gpa);L.push('','Dear '+oPH.gp+',');
+ L.push('','REASON FOR REVIEW / PRESENTING PROBLEM','  [Reason for review — clinician to complete]');G.push('Reason for review / presenting problem');
+ const qk=window._quick;if(qk&&qk.raw)L.push('  Findings entered (free text): '+qk.raw.trim());
+ const ph=[PB.loc,PB.lat,PB.gran,PB.course,PB.age].filter(Boolean);if(ph.length)L.push('  Phenotype entered: '+ph.join(', '));
+ const pad=t=>{const d=document.createElement('div');d.innerHTML=String(t);return d.textContent;};
+ const hx=[...flagged].filter(id=>id[0]==='h').map(id=>pad(qText[id])),ros=[...flagged].filter(id=>id[0]==='r').map(id=>pad(qText[id]));
+ const bs=v?VB.map(f=>{const x=vRec(v.B,f.k);return x?f.l+': '+(Array.isArray(x)?x.join(', '):x):null;}).filter(Boolean):[];
+ L.push('','RELEVANT HISTORY AND SYSTEMIC FEATURES');
+ if(hx.length+ros.length+bs.length===0)L.push('  None recorded as positive (not the same as absent).');
+ hx.forEach(t=>L.push('  • '+t));ros.forEach(t=>L.push('  • '+t));bs.forEach(t=>L.push('  • '+t));
+ L.push('','EXAMINATION'+(v?' ('+vDate(v.date)+')':''));
+ if(!v){L.push('  No visit recorded in the app: right and left eye findings '+oNR+'.');G.push('Examination: no visit recorded (right and left eye)');}
+ else oEyes.forEach(e=>{L.push('  '+vEye(e).toUpperCase()+':');oEyeExam(v[e],e,P,G,vEye(e)).forEach(t=>L.push('    '+t));});
+ const eyeS=[...examSel].filter(id=>examMeta[id].src==='eye').map(id=>examMeta[id].t),sunL=SUN.filter(f=>sunVal[f.k]).map(f=>f.l.replace(' (1×1 mm beam)','')+' '+sunVal[f.k]);
+ if(eyeS.length||sunL.length)L.push('  Also tapped on the Eye signs tab (eye not specified): '+eyeS.concat(sunL).join('; '));
+ L.push('','CHANGE SINCE LAST VISIT');
+ if(!v)L.push('  '+oNR+' (no visits).');
+ else{const C=visChange();oEyes.forEach(e=>{const E=C.eyes[e];
+  if(!E.today){L.push('  '+vEye(e)+': nothing recorded at the latest visit.');return;}
+  if(!E.prev){L.push('  '+vEye(e)+': no previous visit recorded.');G.push('Change since last visit, '+vEye(e).toLowerCase()+': no previous visit recorded');return;}
+  L.push('  '+vEye(e)+' (vs '+vDate(E.prev.date)+'):');E.c.F.forEach(t=>L.push('    ! '+t));E.c.L.forEach(t=>L.push('    - '+t));
+  if(E.c.NR.length)L.push('    Not recorded at one or both visits: '+E.c.NR.join(', '));});}
+ L.push('','IMAGING AND INVESTIGATIONS');const im=[];
+ S.slice().reverse().forEach(x=>oEyes.forEach(e=>{const i=vRec(x[e],'img');if(i)im.push(i.join(', ')+' ('+vEye(e).toLowerCase()+', '+vDate(x.date)+')');}));
+ [...examSel].filter(id=>examMeta[id].src==='img').forEach(id=>im.push(examMeta[id].t+' (date '+oNR+')'));
+ const labs=oLabs(),mon=PLAN.mon.filter(r=>pD(r.date)&&PMON.some(([k])=>pNum(r[k])!==null));
+ if(im.length)L.push('  Imaging: '+im.join('; '));
+ if(labs.length)L.push('  Results entered (dates '+oNR+' in the app): '+labs.join('; '));
+ mon.forEach(r=>L.push('  Monitoring bloods '+oD(r.date)+': '+PMON.filter(([k])=>pNum(r[k])!==null).map(([k,l,u])=>l+' '+r[k]+' '+u).join(', ')));
+ PLAN.pend.forEach(x=>L.push('  '+(x.done?'Resulted: ':'Pending: ')+oPendLine(x)));
+ if(!im.length&&!labs.length&&!mon.length&&!PLAN.pend.length){L.push('  None recorded.');G.push('Imaging and investigations (none recorded)');}
+ L.push('','DIAGNOSIS (with uncertainty)');oDx(L,G,'  ');
+ L.push('','TREATMENT (current / planned), TAPER, MONITORING, ADVERSE EFFECTS');oTxLines(L,G,'  ');
+ if(v)oEyes.forEach(e=>{const x=v[e]||{};const d=vRec(x,'drops');if(d||x.dropn||vRec(x,'local'))L.push('  '+vEye(e)+' at the latest visit: steroid drops '+(d||oNR)+(x.dropn?' ('+x.dropn+')':'')+(vRec(x,'local')?'; '+x.local:''));
+  if(x.adv)L.push('  '+vEye(e)+' adverse effects / concerns: '+x.adv);});
+ const ST=planState();L.push('','PLAN');
+ L.push('  Next eye review: '+ST.nextEye);if(!planEyeReview())G.push('Next eye review date');
+ L.push('  Monitoring: next '+ST.nextMon);ST.due.forEach(d=>L.push('  ! '+(d.od?'OVERDUE — ':'')+d.t));
+ PLAN.pend.filter(x=>!x.done).forEach(x=>L.push('  Pending result action — '+(x.test||'test not named')+': '+(x.act||'[action if positive / abnormal — clinician to complete]')));
+ if(v)oEyes.forEach(e=>{const p=(v[e]||{}).plan;if(p)L.push('  '+vEye(e)+' plan recorded: '+p);});
+ if(ST.esc.length){L.push('  Escalation / referral:');ST.esc.forEach(x=>L.push('    ! ['+x.lv.toUpperCase()+'] '+x.t));}
+ L.push('  Advice given to the patient: [clinician to record]');
+ oSafety(L);
+ L.push('','Yours sincerely,','',oPH.cl,'','cc: '+oPH.pt+' (patient); [Other recipients]');
+ oGaps(L,G);return {text:L.join('\n'),gaps:[...new Set(G)]};}
+/* ---- 2 GP / shared-care request ---- */
+const OABN_CSD=['WBC below 3.5 ×10⁹/L, neutrophils below 1.6 ×10⁹/L, lymphocytes below 0.5 ×10⁹/L or platelets below 150 ×10⁹/L',
+ 'ALT / AST over twice the upper limit of normal, or albumin below 35 g/L (unexplained)','Creatinine up more than 30% from the first value',
+ 'New fever, sore throat, mouth ulcers, unexplained bruising or bleeding, rash, jaundice, or new breathlessness / dry cough'];
+function outGP(){const L=[],G=[],A=planActive(),imm=oImm(),v=visLatest();
+ oHead(L,'GP / SHARED-CARE REQUEST',oPH.gp+', '+oPH.gpa);L.push('','Dear '+oPH.gp+',');
+ L.push('','DIAGNOSIS');oDx(L,G,'  ');
+ L.push('  Why treatment and monitoring are needed: [clinician to complete]');G.push('Why treatment / monitoring is needed');
+ if(v){const a=oEyes.map(e=>vEye(e)+' '+(vRec(v[e],'act')||oNR));L.push('  Eye activity at the latest visit ('+vDate(v.date)+'): '+a.join('; ')+'.');}
+ L.push('','TREATMENT AND MONITORING (as entered by the clinician; check the local shared-care protocol)');
+ if(!A.length){L.push('  No current or planned treatment recorded on the Treatment tab.');G.push('Treatment: none recorded on the treatment planner');}
+ A.forEach(t=>{const D=PDK[t.drug],dose=[t.dose,t.mgd?t.mgd+' mg/day':''].filter(Boolean).join(', '),s=planSched(t);
+  L.push('  • '+planName(t)+' — '+(t.st||'status '+oNR)+(t.route?' · '+t.route:''));
+  L.push('      Dose / frequency: '+(dose||oNR));if(!dose)G.push(planName(t)+': dose / frequency');
+  L.push('      Started: '+(oD(t.start)||oNR)+' · Last dose change: '+(t.chgT==='none'?'none since start':t.chgT?t.chgT+(t.chg?' on '+oD(t.chg):' (date '+oNR+')'):oNR));
+  if(!t.start)G.push(planName(t)+': start date');
+  if(s){L.push('      Monitoring tests: '+(s.tests||oNR));L.push('      Interval: '+(s.pat||oNR));L.push('      Last done: '+(oD(s.last)||oNR)+' · Next due: '+(s.state==='overdue'?'OVERDUE — ':'')+s.msg);
+   L.push('      Owner of monitoring: '+(t.own||oNR+' [who does the bloods and acts on them]'));if(!t.own)G.push(planName(t)+': owner of monitoring');
+   if(s.miss.length)G.push(planName(t)+' monitoring: '+s.miss.join(', '));}
+  else if(D.c==='ster')L.push('      Steroid checks: BP, weight, glucose / HbA1c, bone protection; never stop suddenly after more than 3 weeks.');});
+ const B=planBaseline();
+ if(B.items.length){L.push('','BASELINE TESTS');
+  const done=B.items.filter(i=>i.eff==='done').map(i=>i.l+(i.set?'':' ('+i.auto+')')),na=B.items.filter(i=>i.eff==='na').map(i=>i.l);
+  L.push('  Done: '+(done.length?done.join('; '):'none recorded'));if(na.length)L.push('  Not applicable: '+na.join('; '));
+  if(B.gaps.length){L.push('  Gaps:');B.gaps.forEach(g=>L.push('    ☐ '+g.l));}}
+ L.push('','ABNORMAL RESULTS: PLEASE SEEK SPECIALIST / SHARED-CARE ADVICE (prompts, not stop rules: follow the shared-care protocol)');
+ const blood=imm.filter(t=>PDK[t.drug].c!=='hcq');
+ if(blood.length){OABN_CSD.forEach(x=>L.push('  • '+x));
+  if(blood.some(t=>PDK[t.drug].c==='cni'))L.push('  • Ciclosporin / tacrolimus: a rise in blood pressure, raised glucose or low magnesium');
+  planAbn().forEach(a=>L.push('  ! Now: '+a.t));}
+ else L.push('  No systemic immunosuppressant recorded: no blood-monitoring thresholds from this clinic.');
+ if(A.some(t=>t.drug==='hcq'))L.push('  • Hydroxychloroquine: any new problem with reading or central vision — retinal screening is arranged by the eye service.');
+ L.push('','PROMPTS');const sys=oSys().length>0;
+ if(sys){L.push('  Vaccination: avoid live vaccines during immunosuppression unless the specialist team advises; inactivated vaccines (for example annual influenza, pneumococcal, COVID-19) as the Green Book advises.');
+  L.push('  Infection: fever or a serious infection on this treatment needs prompt review and same-day specialist advice; please do not wait for the next clinic.');}
+ const ter=oTerat();if(ter.length)L.push('  Pregnancy / contraception: '+ter.map(planName).join(', ')+' — known teratogen; reliable contraception and pregnancy plans to be discussed with the specialist team before any change. Contraception discussed: [yes / no — clinician to record]');
+ if(A.some(t=>t.drug==='mtx'))L.push('  Methotrexate: once weekly only, on the agreed day, with folic acid on a different day; trimethoprim and co-trimoxazole interact with methotrexate.');
+ if(A.some(t=>PDK[t.drug].c==='ster'))L.push('  Steroid: do not stop suddenly after more than 3 weeks; steroid card and sick-day rules; BP, glucose and bone protection.');
+ if(A.length)L.push('  Interactions: please check the BNF before starting any new medicine.');
+ L.push('','REQUESTS (edit, tick or delete; owner in brackets)');
+ imm.concat(A.filter(t=>t.drug==='syssteroid')).forEach(t=>{const dose=[t.dose,t.mgd?t.mgd+' mg/day':''].filter(Boolean).join(', ')||'dose '+oNR;
+  L.push('  ☐ Prescribe: '+planName(t)+', '+dose+', under shared care if agreed locally (owner: GP)');});
+ A.forEach(t=>{const s=planSched(t);if(s)L.push('  ☐ Monitor: '+planName(t)+' '+s.what+' ('+(s.tests||oNR)+'), '+(s.pat||'interval '+oNR)+'; '+(s.state==='overdue'?'OVERDUE — ':'')+s.msg+' (owner: '+(t.own||oNR)+')');});
+ PLAN.pend.filter(x=>!x.done).forEach(x=>L.push('  ☐ Chase result: '+(x.test||'test not named')+', expected by '+(oD(x.rev)||oNR)+' (owner: '+(x.own||oNR)+')'));
+ L.push('  ☐ Refer urgently (same day) to the eye service if: a sudden drop in vision, a new or worse painful red eye, new floaters, or a white level in the front of the eye (owner: GP)');
+ if(sys)L.push('  ☐ Same-day specialist advice if: a serious infection or a serious adverse effect (owner: GP)');
+ L.push('','CONTACT AND ESCALATION','  Uveitis clinic: '+oPH.ph+' · Specialist nurse / advice line: '+oPH.adv+' · Out of hours: '+oPH.ooh);
+ oSafety(L);L.push('','Yours sincerely,','',oPH.cl);
+ oGaps(L,G);return {text:L.join('\n'),gaps:[...new Set(G)]};}
+/* ---- 3 patient taper sheet ---- */
+const OWORD=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen','twenty'];
+const oN=n=>Number.isInteger(n)&&n>=0&&n<=20?n+' ('+OWORD[n]+')':String(n);
+function outTaperSheet(){const L=[],G=[],tp=oTaperRows();
+ L.push('YOUR STEROID TABLET PLAN (prednisolone)','','Name: '+oPH.pt,'Date: '+oPH.cd,'');
+ if(!tp){L.push('No reducing plan (taper) has been set up yet. Your clinician will write your doses here.','',
+   'Step 1 — [from date] to [to date]','   Dose: [dose] mg once a day','   Tablets: [number] × 5 mg tablets and [number] × 1 mg tablets','');
+  G.push('No taper set in the taper planner (Treatment tab → Calculators → Prednisolone taper planner)');}
+ else{const R=tp.rows;
+  L.push('Medicine: prednisolone (a steroid) tablets, 5 mg and 1 mg. Check the strength on your box; if it is different, ask your pharmacist before you start.');
+  L.push('Starting dose: '+CF.t(R[0].d,2)+' mg a day, from '+fmtDate(R[0].from)+'.');
+  L.push('Take the whole day’s dose at once, in the morning with food, unless your clinician has written something different.','','YOUR DOSES, STEP BY STEP');
+  R.forEach((x,i)=>{L.push('','Step '+(i+1)+' — '+fmtDate(x.from)+' to '+fmtDate(x.to)+' ('+x.n+' day'+(x.n===1?'':'s')+')');
+   L.push('   Dose: '+CF.t(x.d,2)+' mg once a day');
+   if(x.o){L.push('   Given another way (for example a liquid): [how to take this dose — clinician to write]');G.push('Step '+(i+1)+': how the dose is given');}
+   else if(!x.tb.whole){L.push('   This dose needs part of a tablet: [how to take this dose — clinician to write]');G.push('Step '+(i+1)+': part-tablet dose — write how it is given');}
+   else{const p=[x.tb.n5?oN(x.tb.n5)+' × 5 mg tablet'+(x.tb.n5===1?'':'s'):'',x.tb.n1?oN(x.tb.n1)+' × 1 mg tablet'+(x.tb.n1===1?'':'s'):''].filter(Boolean);
+    L.push('   Tablets for each dose: '+p.join(' and '));L.push('   Tablets each day: '+oN(x.tb.n5+x.tb.n1)+' tablet'+(x.tb.n5+x.tb.n1===1?'':'s')+' ('+tpTabs(x.tb)+')');}});
+  L.push('','After '+fmtDate(tp.T.end)+': [what happens next — clinician to write]');G.push('What happens after the last step');}
+ L.push('','IF YOU MISS A DOSE (your clinician may change this)','Take it as soon as you remember that day. If you do not remember until the next day, skip the missed dose and take your next dose as normal. Never take 2 doses at once to make up for a missed one.');
+ L.push('','DO NOT STOP SUDDENLY','Do not stop taking prednisolone suddenly, unless your clinician tells you to. After more than 3 weeks of steroid tablets your body may not make enough of its own steroid for a while.',
+  'Carry your steroid card and show it to any doctor, nurse, dentist or pharmacist who treats you. Ask your clinician or pharmacist for one if you do not have it.',
+  'Sick-day rules: if you are unwell with vomiting, diarrhoea, a high temperature or an injury, or cannot take your tablets, get medical advice the same day (your GP or NHS 111). Do not just stop your tablets.',
+  'Your sick-day rules: [clinician to write]');
+ L.push('','SIDE EFFECTS TO WATCH FOR','Common: indigestion or heartburn, feeling hungrier and putting on weight, trouble sleeping, mood changes, higher blood sugar.',
+  'Your eye pressure and the lens of your eye are checked at your eye appointments.',
+  'Get urgent medical help (NHS 111, or 999 in an emergency) if you have: a high temperature, chills or feel very unwell (possible infection); black or bloody poo, or vomit with blood in it; severe stomach pain; feeling very low, confused or having frightening thoughts; being very thirsty and passing a lot of urine; or your eyesight getting worse.',
+  'If you have never had chickenpox or shingles, tell your doctor straight away if you are near someone who has it.');
+ const er=planEyeReview(),ST=planState(),mon=ST.M.filter(m=>['overdue','soon','ok'].includes(m.s.state)).sort((a,b)=>a.s.due.localeCompare(b.s.due))[0];
+ L.push('','YOUR NEXT APPOINTMENTS','Next eye appointment: '+(er?pDate(er.date):'[date]'),'Next blood test (if you need one): '+(mon?pDate(mon.s.due):'[date]'),
+  'Eye clinic phone: '+oPH.ph,'Urgent eye problems, out of hours: '+oPH.ooh);
+ if(!er)G.push('Next eye appointment date');
+ return {text:L.join('\n'),gaps:[...new Set(G)]};}
+/* ---- 4 flare action plan ---- */
+const OPLAIN={topsteroid:'Steroid eye drops',locster:'Steroid injection around or into the eye',cyclo:'Dilating eye drops',iopdrop:'Eye pressure drops',syssteroid:'Prednisolone (steroid tablets)',ivmp:'Steroid given through a drip (methylprednisolone)'};
+const ODROP={'1×/day':'once a day','2×/day':'2 times a day','3×/day':'3 times a day','4×/day':'4 times a day','6×/day':'6 times a day','2-hourly':'every 2 hours','hourly':'every hour'};
+function outFlare(){const L=[],G=[],A=planActive(),v=visLatest();
+ L.push('YOUR EYE INFLAMMATION (UVEITIS): WHAT TO DO IF IT FLARES','','Name: '+oPH.pt,'Date: '+oPH.cd,'',
+  'Uveitis means inflammation inside the eye. A “flare” is when it comes back or gets worse.');
+ L.push('','SIGNS IT MAY BE FLARING','• More pain or ache in the eye','• More redness','• Light hurting your eyes more than usual','• More floaters (spots or cobwebs in your vision)','• Blurred or reduced vision','• Straight lines looking bent or wavy (new distortion)',
+  'What to do: phone the eye clinic as soon as you can, the same day if possible: '+oPH.ph+'. Out of hours: '+oPH.ooh+'.');
+ L.push('','GET HELP THE SAME DAY: phone '+oPH.ooh+' or go to eye casualty / A&E if you have:','• Severe eye pain','• A big drop in your vision','• A white level (like a layer of pus) at the bottom of the coloured part of the eye',
+  '• A severe headache, or feeling or being sick, together with eye pain','• Any injury to the eye','• A chemical in the eye: rinse it with plenty of clean tap water straight away, then get help',
+  '• A high temperature, chills or feeling very unwell while you take medicine that lowers your immunity');
+ L.push('','IMPORTANT','Do not start any leftover steroid or antibiotic eye drops (or any old eye drops) unless your clinician has written that step below.');
+ L.push('','YOUR CURRENT EYE DROPS AND TREATMENT');const cur=[];
+ A.forEach(t=>{const n=OPLAIN[t.drug]?OPLAIN[t.drug]+(PDK[t.drug].loc&&t.eye?' — '+({R:'right eye',L:'left eye',B:'both eyes'}[t.eye]):''):planName(t);
+  const dose=[t.dose,t.mgd?t.mgd+' mg a day':''].filter(Boolean).join(', ');cur.push('• '+n+(t.st==='planned'?' (planned)':'')+(dose?': '+dose:''));});
+ if(v)oEyes.forEach(e=>{const x=v[e]||{},d=vRec(x,'drops');if(d&&d!=='none')cur.push('• Steroid drops, '+(e==='R'?'right':'left')+' eye: '+(ODROP[d]||d)+(x.dropn?' ('+x.dropn+')':'')+' (from your '+vDate(v.date)+' visit)');});
+ if(cur.length)cur.forEach(x=>L.push(x));else{L.push('• [Your current drops and treatment — clinician to write]');G.push('Current drops / treatment (none recorded)');}
+ L.push('','YOUR CLINICIAN’S PERSONAL STEPS','Your clinician’s personal steps: ________________________________________');
+ const er=planEyeReview();L.push('','YOUR NEXT EYE APPOINTMENT: '+(er?pDate(er.date):'[date]'));if(!er)G.push('Next eye appointment date');
+ {const sysA=oSys();
+  if(sysA.length){L.push('','INFECTIONS AND VACCINES','Your medicine ('+sysA.map(t=>OPLAIN[t.drug]||planName(t)).join(', ')+') lowers your immunity, so infections can become serious more quickly. If you have a high temperature, chills or feel very unwell, get medical advice the same day and say which medicines you take.',
+   'Do not have any “live” vaccine (for example yellow fever, or MMR for measles, mumps and rubella) without checking with your specialist team first. Flu, pneumonia and COVID-19 injections are usually recommended.');}}
+ L.push('','Eye clinic phone: '+oPH.ph,'Urgent eye problems, out of hours: '+oPH.ooh);
+ return {text:L.join('\n'),gaps:[...new Set(G)]};}
+/* ---- 5 follow-up and pending-result actions ---- */
+function oReferrals(){const v=visLatest(),rows=computeScores().slice(0,3).map(r=>r[0]),A=planActive(),bs=v?(vRec(v.B,'bSys')||[]):[],R=[];
+ const has=(...k)=>k.filter(x=>rows.includes(x)).map(oDxName),sys=t=>bs.includes(t);
+ const add=(s,why)=>{why=why.filter(Boolean);if(why.length)R.push([s,why.join('; ')]);};
+ add('Rheumatology',[A.some(t=>['csd','bio','jak','spec'].includes(PDK[t.drug].c))?'steroid-sparing / biologic treatment':'',has('HLA-B27','JIA','sarcoid','Behçet','SLE','GPA','IBD','reactive','polychondritis','sysvasc').join(', '),sys('joint pain / arthritis')?'joint pain / arthritis':'']);
+ add('Neurology',[has('MS','Susac').join(', '),sys('encephalopathy / confusion / new headache')?'encephalopathy / confusion / new headache':'',sys('neurological symptoms (MS-like)')?'neurological symptoms':'']);
+ add('Audiology',[sys('hearing loss / tinnitus')?'hearing loss / tinnitus':'',has('VKH','Susac','Cogan').join(', ')]);
+ add('Infectious diseases',[lab.trep==='reactive'?'treponemal test reactive':'',lab.igra==='positive'?'IGRA positive':'',lab.hiv&&/pos|react/.test(lab.hiv)?'HIV '+lab.hiv:'',has('syphilis','TB','ARN','CMV','HIV','candida','endophthalmitis').join(', ')]);
+ const hiIop=v&&oEyes.filter(e=>{const i=vNum(v[e],'iop');return i>21;});
+ add('Glaucoma',[hiIop&&hiIop.length?'IOP over 21 mmHg ('+hiIop.map(e=>vEye(e).toLowerCase()).join(', ')+')':'',A.some(t=>t.drug==='iopdrop')?'on IOP-lowering drops':'']);
+ const vr=v?oEyes.filter(e=>vRec(v[e],'srd')==='present'||vRec(v[e],'nv')==='present'||(vRec(v[e],'rvCon')||[]).includes('vitreous haemorrhage')):[];
+ add('Vitreoretinal',[vr.length?'serous RD / new vessels / vitreous haemorrhage ('+vr.map(e=>vEye(e).toLowerCase()).join(', ')+')':'',has('endophthalmitis','ARN','lymphoma').join(', ')]);
+ add('Paediatrics',[PB.age==='child'?'child':'',has('JIA').join(', ')]);
+ return R;}
+function outFollow(){const L=[],G=[],ST=planState();
+ L.push('FOLLOW-UP AND PENDING-RESULT ACTIONS — DRAFT (clinic checklist; edit, tick or delete)','Re: '+oPH.pt+' · '+oPH.hosp,'Clinic: '+oPH.cd,'Owner of this list: '+oPH.cl);
+ L.push('','NEXT EYE REVIEW','  ☐ '+ST.nextEye);if(!planEyeReview())G.push('Next eye review date / interval');
+ L.push('','MONITORING');
+ if(!ST.M.length)L.push('  No dated monitoring for the treatment recorded (steroid and eye-drop checks happen at every visit).');
+ ST.M.forEach(({t,s})=>{L.push('  ☐ '+planName(t)+' '+s.what+(s.tests?' ('+s.tests+')':'')+': '+(s.state==='overdue'?'OVERDUE — ':'')+s.msg+' — owner: '+(t.own||oNR));
+  if(!t.own)G.push(planName(t)+': owner of monitoring');if(s.state==='confirm'||s.state==='spec')G.push(planName(t)+': monitoring schedule to confirm');});
+ L.push('','PENDING INVESTIGATIONS');
+ const open=PLAN.pend.filter(x=>!x.done);if(!open.length)L.push('  None recorded as pending.');
+ open.forEach(x=>{L.push('  ☐ '+oPendLine(x));
+  L.push('      If positive / abnormal: '+(x.act||'[action — clinician to complete]'));L.push('      If overdue: chase the result and act on it');
+  if(!x.own)G.push((x.test||'Pending test')+': owner');if(!pD(x.rev))G.push((x.test||'Pending test')+': expected date');if(!x.act)G.push((x.test||'Pending test')+': action if positive / abnormal');});
+ const done=PLAN.pend.filter(x=>x.done);if(done.length)L.push('  Resulted: '+done.map(x=>(x.test||'test not named')+(x.res?' ('+x.res+')':'')).join('; '));
+ const ab=planAbn();if(ab.length){L.push('','ABNORMAL RESULTS (seek senior / specialist / shared-care advice)');ab.forEach(a=>L.push('  ☐ '+a.t));}
+ if(ST.esc.length){L.push('','ESCALATION (from the treatment plan and the latest visit)');ST.esc.forEach(x=>L.push('  ☐ ['+x.lv.toUpperCase()+'] '+x.t));}
+ L.push('','REFERRAL / ESCALATION (tick if needed)');const R=oReferrals(),all=['Rheumatology','Neurology','Audiology','Infectious diseases','Glaucoma','Vitreoretinal','Paediatrics'];
+ if(R.length)R.forEach(([s,w])=>L.push('  ☐ '+s+' — prompted by: '+w));else L.push('  No referral prompted by the case data.');
+ const rest=all.filter(s=>!R.some(r=>r[0]===s));if(rest.length)L.push('  Not prompted by the case data (add if needed): '+rest.join(', '));
+ oSafety(L);oGaps(L,G);return {text:L.join('\n'),gaps:[...new Set(G)]};}
+const OGENF={letter:outLetter,gp:outGP,taper:outTaperSheet,flare:outFlare,follow:outFollow};
+/* ---- the Outputs view ---- */
+function outOpen(){goTab('outputs');}
+function outEdited(k){return OWORK[k]!==undefined&&OWORK[k]!==OBASE[k];}
+function outGenAll(){OKEYS.forEach(([k])=>{const g=OGENF[k]();OGEN[k]=g.text;OGAPS[k]=g.gaps;
+ if(OWORK[k]===undefined){OWORK[k]=OBASE[k]=OUT[k]?OUT[k].t:g.text;}
+ else if(!OUT[k]&&!outEdited(k))OWORK[k]=OBASE[k]=g.text;});}   // an untouched generated draft follows the case data
+function outRender(){const box=document.getElementById('v-outputs');if(!box)return;outGenAll();
+ document.getElementById('ocase').innerHTML='Drafts for the open case “<b>'+vEsc(caseName())+'</b>” (made-up name: it is not written into the drafts).';
+ document.getElementById('opick').innerHTML=OKEYS.map(([k,l,p])=>`<button type="button" class="vbtn opk${k===OCUR?' on':''}" data-ok="${k}">${l}${p?' <small>patient</small>':''}${OUT[k]?' <small>saved</small>':''}</button>`).join('');
+ const ta=document.getElementById('otext');ta.value=OWORK[OCUR];ta.classList.toggle('big',OPAT[OCUR]);ta.setAttribute('aria-label',OLAB[OCUR]+' (editable draft)');
+ document.getElementById('oconf').innerHTML='';_oPend=null;outStat();}
+function outStat(){const k=OCUR,s=document.getElementById('ostat');if(!s)return;const ed=outEdited(k),sv=OUT[k];
+ const when=sv?new Date(sv.at).toLocaleString('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}):'';
+ s.className='ostat'+(ed?' ed':'');
+ s.textContent=(OPAT[k]?'Patient sheet (large print). ':'Clinician draft. ')+(sv?(ed?'Saved draft ('+when+'), edited since: not saved.':'Saved draft ('+when+').'):(ed?'Edited: not saved (Save draft keeps it with this case).':'Generated from the case data, not edited.'));
+ const g=document.getElementById('ogaps'),G=OGAPS[k]||[];
+ g.innerHTML=OPAT[k]&&G.length?'<b>For the clinician (not in the sheet):</b><ul>'+G.map(x=>'<li>'+vEsc(x)+'</li>').join('')+'</ul>':'';}
+function outConfirm(html,btns){const c=document.getElementById('oconf');
+ c.innerHTML='<div class="oconf">'+html+'<div class="vbar">'+btns.map(([a,l,cls])=>`<button type="button" class="vbtn ${cls||''}" data-oact="${a}">${l}</button>`).join('')+'</div></div>';
+ if(c.scrollIntoView)c.scrollIntoView({block:'nearest'});}
+const OID_CHECK='<b>Before you copy or print, check:</b><ul><li><b>Identifiers:</b> fill the [placeholders] outside this app; nothing identifying should be typed here.</li><li><b>Diagnosis certainty:</b> working diagnosis and differential, not a confirmed diagnosis.</li><li><b>Doses:</b> every dose and frequency against the prescription.</li><li><b>Dates:</b> every date and interval.</li><li><b>Recipient:</b> the right person, and the right draft for them (clinician or patient).</li></ul>';
+function outWarn(act){const t=OWORK[OCUR]||'',stripped=t.replace(/\[[^\]\n]{1,80}\]/g,' '),m=stripped.match(VID_RE),ph=t.match(/\[[^\]\n]{1,80}\]/g)||[];
+ _oPend=act;
+ outConfirm(OID_CHECK+(ph.length?'<div class="onote">Placeholders still in the text: '+ph.length+' (e.g. '+vEsc(ph[0])+'). Fill them in outside this app.</div>':'')+
+  (m?'<div class="owarn">⚠ Something here looks like an identifier (“'+vEsc(m[0])+'”). Remove it: identifiers are added outside this app.</div>':''),
+  [[act==='copy'?'docopy':'doprint',act==='copy'?'Checked — copy':'Checked — print / PDF','go'],['cancel','Cancel']]);}
+function outCopy(b){const t=OWORK[OCUR]||'',ta=document.getElementById('otext');
+ const done=ok=>{document.getElementById('oconf').innerHTML='<div class="vimpbox '+(ok?'ok':'err')+'">'+(ok?'Copied. Paste it into the letter or record, then fill the placeholders.':'Copy did not work here: select the text and copy it by hand.')+'</div>';};
+ (navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(t):Promise.reject()).then(()=>done(true)).catch(()=>{try{ta.focus();ta.select();done(document.execCommand('copy'));}catch(e){done(false);}});}
+function outPrint(){let p=document.getElementById('oprint');if(!p){p=document.createElement('div');p.id='oprint';document.body.appendChild(p);}
+ p.textContent=OWORK[OCUR]||'';p.className=OPAT[OCUR]?'big':'';document.body.classList.add('oprinting');
+ const off=()=>document.body.classList.remove('oprinting');window.addEventListener('afterprint',off,{once:true});
+ try{window.print();}finally{setTimeout(off,1000);}
+ document.getElementById('oconf').innerHTML='';}
+(function(){const root=document.getElementById('v-outputs');if(!root)return;
+ root.addEventListener('input',e=>{if(e.target.id!=='otext')return;OWORK[OCUR]=e.target.value;outStat();});
+ root.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.ok){OCUR=b.dataset.ok;outRender();return;}
+  const a=b.dataset.oact;if(!a)return;
+  if(a==='back')goTab('summary');
+  else if(a==='copy'||a==='print')outWarn(a);
+  else if(a==='docopy'&&_oPend==='copy'){_oPend=null;outCopy(b);}
+  else if(a==='doprint'&&_oPend==='print'){_oPend=null;outPrint();}
+  else if(a==='cancel'){_oPend=null;document.getElementById('oconf').innerHTML='';}
+  else if(a==='save'){OUT[OCUR]={t:OWORK[OCUR],at:new Date().toISOString()};OBASE[OCUR]=OWORK[OCUR];saveNow();outRender();
+   document.getElementById('oconf').innerHTML='<div class="vimpbox ok">Draft saved with this case (and in its export).</div>';}
+  else if(a==='reset'){const k=OCUR,g=OGENF[k]();OGEN[k]=g.text;OGAPS[k]=g.gaps;
+   if(outEdited(k)||OUT[k]){_oPend='reset';outConfirm('<b>Replace this text with a fresh draft from the case data?</b> Your edits will be lost'+(OUT[k]?', and the saved draft will be deleted':'')+'.',[['doreset','Replace with a fresh draft','del'],['cancel','Keep my text']]);}
+   else{OWORK[k]=OBASE[k]=g.text;outRender();}}
+  else if(a==='doreset'&&_oPend==='reset'){const k=OCUR;_oPend=null;delete OUT[k];OWORK[k]=OBASE[k]=OGEN[k];saveNow();outRender();
+   document.getElementById('oconf').innerHTML='<div class="vimpbox">Fresh draft made from the case data.</div>';}});
+})();
 /* ---- autosave: an unfinished workup survives a reload, a closed tab or the tablet going to sleep.
    Saved on this device only (no names or numbers that identify anyone are ever entered). ---- */
 const SAVE_KEY='uveitis-workup:v1';
@@ -5057,9 +5408,9 @@ function snapshot(){const g=s=>[...document.querySelectorAll(s)];
   crit:[...critSel],
   txp:{d:Object.keys(TXP.d),start:TXP.start,bloods:TXP.bloods},plan:planPlain(),ack:[...alertAck],
   clr:Object.fromEntries(Object.keys(CLR0).filter(k=>JSON.stringify(CLR[k])!==JSON.stringify(CLR0[k])).map(k=>[k,CLR[k]])),
-  calc:JSON.parse(JSON.stringify(CALC)),vis:visPlain(),
+  calc:JSON.parse(JSON.stringify(CALC)),vis:visPlain(),out:outPlain(),
   pbf:Object.keys(PB.flags).filter(k=>PB.flags[k]),q:document.getElementById('qtext').value};}
-function snapEmpty(s){return !(s.yes.length||s.no.length||s.chips.length||s.pbf.length||s.q.trim()||Object.keys(s.num).length||Object.keys(s.sel).length||Object.keys(s.pb).length||Object.keys(s.sun||{}).length||(s.crit||[]).length||(s.txp&&((s.txp.d||[]).length||s.txp.start||s.txp.bloods))||(s.plan&&!planEmpty(s.plan))||Object.keys(s.clr||{}).length||(s.calc&&(Object.keys(s.calc.v||{}).length||Object.keys(s.calc.first||{}).length||(s.calc.rows||[]).length))||(s.vis&&((s.vis.visits||[]).length||String(s.vis.label||'').trim())));}
+function snapEmpty(s){return !(s.yes.length||s.no.length||s.chips.length||s.pbf.length||s.q.trim()||Object.keys(s.num).length||Object.keys(s.sel).length||Object.keys(s.pb).length||Object.keys(s.sun||{}).length||(s.crit||[]).length||(s.txp&&((s.txp.d||[]).length||s.txp.start||s.txp.bloods))||(s.plan&&!planEmpty(s.plan))||Object.keys(s.clr||{}).length||(s.calc&&(Object.keys(s.calc.v||{}).length||Object.keys(s.calc.first||{}).length||(s.calc.rows||[]).length))||(s.vis&&((s.vis.visits||[]).length||String(s.vis.label||'').trim()))||Object.keys(s.out||{}).length);}
 function applySaved(s){_restoring=true;
  try{
   const fire=(el,ev)=>el.dispatchEvent(new Event(ev,{bubbles:true}));
@@ -5082,6 +5433,7 @@ function applySaved(s){_restoring=true;
   calcRestore(s.calc||{});
   if(s.vis){const r=visValidate({app:'uveitis-workup',kind:'case',version:1,visits:s.vis});if(r.vis)visLoad(r.vis);}
   alertAck.clear();(s.ack||[]).forEach(k=>alertAck.add(k));
+  OUT=outSanitize(s.out);OWORK={};OBASE={};   // Phase 5: saved output drafts belong to this case
   if(s.tab)goTab(s.tab);
  }catch(e){}
  _restoring=false;renderAlerts();buildSummary();}
