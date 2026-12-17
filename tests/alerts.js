@@ -200,14 +200,17 @@ ok('9 vaccination type unknown + immunosuppression -> "Confirm vaccine type", no
  v0.includes('live-vaccine:confirm')&&!v0.includes('live-vaccine:main')&&v1.includes('live-vaccine:main')&&!v2&&!(await ids(p)).includes('live-vaccine'));
 await ctx.close();
 
-// 10 monitoring (SAF-10): dates alone, never "overdue"
+// 10 monitoring (SAF-10): dates alone (start + last bloods, no dose-change date) never say "overdue" (Phase 4: "monitoring not recorded / confirm schedule");
+//    once the dose-change date is recorded and the next check is not yet due, baseline + team clears it
 [ctx,p]=await page();
 await tx(p,'mtx');const d=n=>new Date(Date.now()-n*864e5).toISOString().slice(0,10);
-await p.fill('.txdate[data-k="start"]',d(60));await p.fill('.txdate[data-k="bloods"]',d(200));
+await p.fill('#pllist .pin[data-f="start"]',d(60));await p.fill('#pllist .pin[data-f="last"]',d(200));
 await open(p,'monitoring-not-recorded');
 const txt10=await p.evaluate(()=>document.body.innerText);const tr10=await p.$eval('#alertpanel .al[data-id="monitoring-not-recorded"] .al-body',e=>e.textContent);
-await clr(p,'#txptmon','baselineDone',true);await p.fill('#txptmon .clr[data-c="team"]','uveitis clinic');
-ok('10 monitoring dates alone: SAF-10 shows elapsed weeks, no "overdue" anywhere; baseline + team clears it',/weeks since last monitoring bloods/.test(tr10)&&!/overdue/i.test(txt10)&&!(await ids(p)).includes('monitoring-not-recorded'));
+await clr(p,'#txptmon','baselineDone',true);await p.fill('#txptmon .clr[data-c="team"]','uveitis clinic');const still10=(await ids(p)).includes('monitoring-not-recorded');
+await p.selectOption('#pllist .pin[data-f="chgT"]','none');await p.fill('#pllist .pin[data-f="last"]',d(3));
+ok('10 monitoring dates alone: SAF-10 says "monitoring not recorded / confirm schedule", no "overdue" anywhere; baseline + team + dose-change recorded (next check not yet due) clears it',
+ /monitoring not recorded \/ confirm schedule/.test(tr10)&&!/overdue/i.test(txt10)&&still10&&!(await ids(p)).includes('monitoring-not-recorded'),tr10.slice(0,200));
 await ctx.close();
 
 // 11 serous RD, immunosuppressed, order
@@ -260,7 +263,7 @@ for(const [w,h,m] of [[375,740,true],[800,1100,true],[1280,800,false]]){[ctx,p]=
  for(const k of await keys(p))await p.click(`#alertpanel .al[data-k="${k}"] .al-top`);
  const sw=await p.evaluate(()=>document.documentElement.scrollWidth);
  const cover=await p.evaluate(()=>{const a=document.getElementById('alertpanel').getBoundingClientRect(),q=document.getElementById('v-quick').getBoundingClientRect();return q.top>=a.bottom-1;});
- await tx(p,'mtx');await p.fill('.txdate[data-k="start"]','2020-01-01');await tab(p,'quick');
+ await tx(p,'mtx');await p.fill('#pllist .pin[data-f="start"]','2020-01-01');await tab(p,'quick');
  for(const k of await keys(p))if(!await p.$(`#alertpanel .al[data-k="${k}"].open`))await p.click(`#alertpanel .al[data-k="${k}"] .al-top`);
  const noOver=!/overdue/i.test(await p.evaluate(()=>document.body.innerText+document.getElementById('summaryout').textContent));
  ok(w+' px: no horizontal scroll, panel above content (not covering), "overdue" never appears (B6)',sw===w&&cover&&noOver,'scrollWidth '+sw+', alerts '+(await ids(p)).length);

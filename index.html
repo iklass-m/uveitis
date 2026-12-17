@@ -411,6 +411,33 @@ textarea.vtxt{resize:vertical}
 .vimpbox{margin:6px 0;padding:7px 10px;border-radius:6px;font-size:13px}.vimpbox.err{background:#f6dcd2;color:var(--red)}.vimpbox.ask{background:#fbf3e4;border:1px solid var(--rust)}.vimpbox.ok{background:#e3efe6}
 @media(pointer:coarse){.vbtn{min-height:44px;font-size:15px}.vtxt{min-height:44px;font-size:16px}.vck{min-height:44px;font-size:15px}.vck input{width:22px;height:22px}}
 @media print{.vbar,.vcase,.vrow-b,#v-visits .vanon{display:none!important}}
+/* Phase 4: treatment and monitoring planner (docs/phase4-planner.md) */
+.plan{background:#fff;padding:10px 12px;min-width:0;overflow-wrap:anywhere}
+.pl-addh{font-size:12.5px;color:var(--ink2);margin:8px 0 0}
+.pl-more{width:auto;max-width:100%;flex:0 1 220px}
+#pltop>div{margin:7px 0;padding:6px 10px;border-radius:0 7px 7px 0;font-size:13.5px}
+#pltop ul{margin:3px 0;padding-left:19px}#pltop li{margin:2px 0}
+.pl-due{background:#f6e3dc;border-left:4px solid var(--red)}.pl-due b{color:var(--red)}.pl-od{font-weight:bold}
+.pl-conf{background:#f8edd6;border-left:4px solid var(--amber)}
+.pl-next{background:var(--paper2);border-left:4px solid var(--ink)}
+.pl-esc{background:#fbf3e4;border-left:4px solid var(--rust)}.pl-esc b{color:var(--rust)}
+.pl-vis{background:var(--paper2);border-left:4px solid var(--line)}
+.pl-bgap{background:#f8edd6;border-left:4px solid var(--amber)}
+.pl-lv{font-weight:bold;font-variant:small-caps;letter-spacing:.04em}.pl-urgent .pl-lv,.pl-urgent>.pl-lv{color:var(--red)}.pl-senior .pl-lv{color:var(--rust)}
+.pl-tx{border:1px solid var(--line);border-left:4px solid var(--ink);border-radius:0 8px 8px 0;padding:7px 10px;margin:8px 0;background:#fbf8f1;min-width:0}
+.pl-hd{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}.pl-hd b{font-size:14.5px}
+.pl-badge{font-size:11.5px;padding:1px 8px;border-radius:10px;border:1px solid var(--ink2)}.st-current{background:var(--ink);color:#fff}.st-planned{background:#e7ddc4}.st-stopped{opacity:.6}.st-unk{border-color:var(--amber);color:var(--rust)}
+.pl-meta{font-size:12.5px;color:var(--ink2)}
+.pl-stat{font-size:13px}.pl-s,.pl-p{margin:4px 0}.pl-s-overdue{color:var(--red)}.pl-s-confirm,.pl-s-spec{color:var(--rust)}.pl-pat{font-size:12px;color:var(--ink2);font-style:italic}
+.pl-p.pl-urgent,.pl-p.pl-senior{padding:3px 8px;border-radius:5px;background:#f6e3dc}
+.pl-ed>summary,.pl-sec>summary{cursor:pointer;font-size:13px;color:var(--ink2);font-style:italic;padding:4px 0}
+.pl-sec{margin:8px 0;border-top:1px dotted var(--line);padding-top:2px}.pl-sec>summary{font-style:normal;color:var(--ink);font-weight:bold}
+.pl-b{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;justify-content:space-between;padding:4px 0;border-bottom:1px dotted var(--line);font-size:13px}
+.pl-bl{flex:1 1 220px;min-width:0}.pl-b .csel{flex:0 1 170px;width:auto}.pl-ba{color:var(--ok);font-size:12px}.pl-ba.gap{color:var(--rust)}
+.pl-row{border:1px solid var(--line);border-radius:7px;padding:6px 8px;margin:6px 0;background:#fbf8f1;min-width:0}
+.pl-ps{font-size:12.5px;margin:4px 0}.pl-ps-late{color:var(--red);font-weight:bold}.pl-ps-confirm{color:var(--rust)}
+.pl-dates{max-width:300px}.pl-foot{font-size:11.5px;color:#7a6c4e;font-style:italic;margin-top:8px}
+@media print{.plan .vbar,.plan .txpt-chips,.pl-ed{display:none!important}}
 /* multiple anonymised cases (amendment 17 Dec 2026) */
 .tab.casechip{position:sticky;left:0;z-index:2;background:#fbf3e4;color:var(--rust);border-color:var(--rust);font-variant:normal;letter-spacing:0;font-weight:bold;max-width:44vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tab.casechip.on{background:var(--rust);color:#fff;border-color:var(--rust)}
@@ -530,11 +557,17 @@ textarea.vtxt{resize:vertical}
       <div class="interp" id="interp"></div>
     </div>
     <div id="v-tx" class="view">
-      <div class="txpt" id="txpt">
-        <div class="txpt-h">This patient's treatment (current or planned)</div>
+      <div class="txpt plan" id="txpt">
+        <div class="txpt-h">This patient's treatment and monitoring</div>
+        <div id="pltop"></div>
+        <div class="pl-addh">Add current or planned treatment (you choose the drug and dose; the app never prescribes):</div>
         <div class="txpt-chips" id="txptchips"></div>
-        <div class="txpt-dates"><label>Treatment started <input type="date" class="txdate" data-k="start"></label><label>Last monitoring bloods <input type="date" class="txdate" data-k="bloods"></label></div>
+        <div id="pllist"></div>
+        <details class="pl-sec" id="plbase"><summary></summary><div class="pl-secb"></div></details>
+        <details class="pl-sec" id="plpend"><summary></summary><div class="pl-secb"></div></details>
+        <details class="pl-sec" id="plmon"><summary></summary><div class="pl-secb"></div></details>
         <div class="txpt-dates" id="txptmon"></div>
+        <div class="pl-foot">Guide only. Monitoring schedules and review intervals are editable defaults: check the local / shared-care protocol; disease severity and the senior plan override them. A missing date or schedule is shown as “confirm”, never guessed.</div>
       </div>
       <details class="calcwrap" id="calcwrap"><summary>Calculators<small>steroid equivalence · kidney function · taper planner · BMI/BSA · acuity · SUN activity · ratios</small></summary><div class="cbody" id="calcbody"></div></details>
       <div class="hint"><b>Treatment &amp; monitoring.</b> A memory aid for the steroid ladder, steroid-sparing agents, the first treatment of the main infections, macular oedema, surgery, JIA uveitis and vaccination, drawn from your notes, BCSC and UK guidance. <b>Check every dose against the BNF and your local protocol before prescribing</b> — each card names its source. Doses were checked against those sources in November 2026.</div>
@@ -2311,15 +2344,21 @@ const ALERTS=[
  {id:"monitoring-not-recorded", level:"reminder",
   title:"SAF-10 Baseline and monitoring not recorded",
   triggerText:"{findings}",
-  next:["Confirm baseline tests.","Confirm the drug-specific monitoring interval and the next due date.","Confirm who is responsible for acting on results."],
+  next:["Confirm baseline tests (the baseline checklist on the Treatment tab).","Confirm the drug-specific monitoring schedule and record the start date, last dose change and last monitoring date on the Treatment tab.","Confirm who is responsible for acting on results."],
   why:"Steroid-sparing drugs and biologics can cause marrow, liver, kidney, infection and other toxicity that monitoring is intended to detect early.",
-  changes:"Recording baseline/monitoring results and the responsible team clears the reminder.",   // sentence "The app must not call tests overdue…" read as a build instruction, so not displayed
+  changes:"Recording the baseline tests, the responsible team and the monitoring dates and schedule clears the reminder.",
   escalate:"Ask a senior or the prescribing team before starting if baseline tests, monitoring responsibility or the schedule are unclear.",
-  source:"BSR csDMARD guideline 2025"},
+  source:"BSR csDMARD guideline 2025",
+  variants:{
+   overdue:{level:"warning", title:"SAF-10 Monitoring overdue",
+    next:["Arrange the overdue monitoring now.","Tell the person responsible for acting on results (shared-care owner).","If a result is abnormal, seek senior / specialist / shared-care advice. The app does not stop or change treatment."],
+    why:"Monitoring catches marrow, liver, kidney and infection problems early; a missed check removes that safety net.",
+    changes:"Entering the new monitoring date (Treatment tab) clears it. The schedule is an editable default: check the local / shared-care protocol.",
+    escalate:"Ask the prescribing or shared-care team if you are unsure which tests are due or who acts on them."}}},
  {id:"treatment-mentioned", level:"warning",
   title:"SAF-11 Possible treatment mentioned — confirm current/planned treatment",
   triggerText:"{findings}",
-  next:["Confirm whether this drug is current or planned.","If it is, tick it under \"This patient's treatment\" on the Treatment tab so the treatment safety checks run."],
+  next:["Confirm whether this drug is current or planned.","If it is, add it to \"This patient's treatment and monitoring\" on the Treatment tab so the treatment safety checks run."],
   why:"Typed text cannot tell current, planned and past treatment apart, so it does not trigger the treatment safety alerts.",
   changes:"Ticking the drug on the Treatment tab clears this prompt and runs the full checks.",
   escalate:"Ask a senior if current treatment cannot be confirmed before an immunosuppressive decision.",
@@ -2370,9 +2409,46 @@ const ALERTS=[
 /* ==================== SAFETY ALERT WORDING — END ==================== */
 
 /* ---- Safety alert engine: one deduplicated list, from every tab ---- */
-const TXP_DRUGS=[["topsteroid","Topical steroid"],["syssteroid","Systemic steroid"],["mtx","Methotrexate"],["mmf","Mycophenolate"],
- ["aza","Azathioprine"],["cni","Ciclosporin / tacrolimus"],["cyc","Cyclophosphamide"],["bio","Adalimumab / infliximab / other biologic"]];
-const TXP={d:{},start:"",bloods:""};      // this patient's treatment, current or planned (Treatment tab)
+/* alert classes of treatment (the keys the safety alerts use; Phase 1 "This patient's treatment" chips) */
+const TXP_DRUGS=[["topsteroid","Topical steroid"],["locster","Periocular / intravitreal steroid"],["syssteroid","Systemic steroid"],["mtx","Methotrexate"],["mmf","Mycophenolate"],
+ ["aza","Azathioprine"],["cni","Ciclosporin / tacrolimus"],["cyc","Cyclophosphamide"],["bio","Biologic"],["lef","Leflunomide"],["ssz","Sulfasalazine"],["hcq","Hydroxychloroquine"],["jak","JAK inhibitor"]];
+/* ---- Phase 4 treatment and monitoring planner (docs/phase4-planner.md): the drugs it records.
+   k saved key (the Phase 1 chip keys are kept, so old saved cases and files migrate) · l label · c monitoring class · a alert class
+   r route offered first · chip on the quick-add row · nm needs a name · mgd has a mg/day field · loc local treatment (per eye) */
+const PDRUGS=[
+ {k:'topsteroid',l:'Topical steroid',c:'eye',a:'topsteroid',r:'topical drops',chip:1,loc:1},
+ {k:'cyclo',l:'Cycloplegic',c:'eye',a:null,r:'topical drops',chip:1,loc:1},
+ {k:'iopdrop',l:'IOP-lowering drops',c:'eye',a:null,r:'topical drops',chip:1,loc:1},
+ {k:'locster',l:'Periocular / intravitreal steroid',c:'eye',a:'locster',r:'',chip:1,loc:1},
+ {k:'syssteroid',l:'Oral prednisolone',c:'ster',a:'syssteroid',r:'oral',chip:1,mgd:1},
+ {k:'ivmp',l:'IV methylprednisolone',c:'ster',a:'syssteroid',r:'IV',chip:1,mgd:1},
+ {k:'mtx',l:'Methotrexate',c:'csd',a:'mtx',r:'',chip:1},
+ {k:'mmf',l:'Mycophenolate',c:'csd',a:'mmf',r:'oral',chip:1},
+ {k:'aza',l:'Azathioprine',c:'csd',a:'aza',r:'oral',chip:1},
+ {k:'lef',l:'Leflunomide',c:'csd',a:'lef',r:'oral'},
+ {k:'ssz',l:'Sulfasalazine',c:'csd',a:'ssz',r:'oral'},
+ {k:'cni',l:'Ciclosporin',c:'cni',a:'cni',r:'oral',chip:1},
+ {k:'tac',l:'Tacrolimus',c:'cni',a:'cni',r:'oral'},
+ {k:'hcq',l:'Hydroxychloroquine',c:'hcq',a:'hcq',r:'oral',mgd:1},
+ {k:'cyc',l:'Cyclophosphamide',c:'spec',a:'cyc',r:'',chip:1},
+ {k:'ada',l:'Adalimumab',c:'bio',a:'bio',r:'subcutaneous',chip:1,tnf:1},
+ {k:'ifx',l:'Infliximab',c:'bio',a:'bio',r:'IV',tnf:1},
+ {k:'gol',l:'Golimumab',c:'bio',a:'bio',r:'subcutaneous',tnf:1},
+ {k:'cer',l:'Certolizumab',c:'bio',a:'bio',r:'subcutaneous',tnf:1},
+ {k:'toc',l:'Tocilizumab',c:'bio',a:'bio',r:''},
+ {k:'rtx',l:'Rituximab',c:'bio',a:'bio',r:'IV'},
+ {k:'bio',l:'Other biologic',c:'bio',a:'bio',r:'',nm:1,tnf:1},
+ {k:'jak',l:'JAK inhibitor',c:'jak',a:'jak',r:'oral',nm:1},
+ {k:'amx',l:'Antimicrobial / antiviral',c:'amx',a:null,r:'',nm:1},
+ {k:'other',l:'Other treatment',c:'other',a:null,r:'',nm:1}];
+const PDK=Object.fromEntries(PDRUGS.map(d=>[d.k,d]));
+const PLAN0=()=>({seq:0,pseq:0,tx:[],base:{},pend:[],mon:[],uln:'',eyeRev:'',legacy:null});
+let PLAN=PLAN0();
+/* the Phase 1 treatment ticks, now read from the planner: every current, planned or not-yet-confirmed entry counts (stopped does not) */
+const planActive=()=>PLAN.tx.filter(t=>t.st!=='stopped'&&PDK[t.drug]);
+const TXP={get d(){const o={};planActive().forEach(t=>{const a=PDK[t.drug].a;if(a)o[a]=true;});return o;},
+ get start(){const s=planActive().map(t=>t.start).filter(Boolean).sort();return s[0]||'';},
+ get bloods(){const s=planActive().map(t=>t.last).filter(Boolean).sort();return s.pop()||'';}};
 /* clinician-recorded clarifiers and clearing ticks (saved with the case) */
 const CLR0={tstNeg:false,abxStarted:false,sampling:false,vacSpecChecked:false,baselineDone:false,
  team:"",vacType:"",pregNow:"",procTiming:"",
@@ -2422,26 +2498,30 @@ function computeAlerts(){
  const sg=(...ids)=>sum(ids.filter(id=>examSel.has(id)).map(id=>I(examMeta[id].t,examMeta[id].src==='img'?'img':'exam')),
    ...ids.filter(id=>VD.signs[id]).map(id=>VD.signs[id].map(l=>I(l,'visits'))));
  const pf=(...ks)=>ks.filter(k=>PB.flags[k]).map(k=>I((PB_FLAGS.find(f=>f.k===k)||{}).l||k,'invest'));
- const tx=(...ks)=>ks.filter(k=>TXP.d[k]).map(k=>I(TXP_DRUGS.find(d=>d[0]===k)[1],'tx'));
+ // treatment from the Phase 4 planner (Treatment tab): each current / planned entry by its own name
+ const tx=(...ks)=>planActive().filter(t=>ks.includes(PDK[t.drug].a)).map(t=>I(planName(t)+(t.st==='planned'?' (planned)':''),'tx'));
  const topical=r=>/topical|drops?\s*$/.test(txt.slice(Math.max(0,r.index-22),r.index))||/^[a-z]*\s*(eye ?)?drops?\b/.test(txt.slice(r.index+r[0].length,r.index+r[0].length+16));
  const blank=v=>!v||v==='unknown';
  // --- shared findings ---
  // Critical SAF-01/08/09 need Treatment-tab ticks (or History h3_2 "already on immunosuppression"); typed drug names only prompt (SAF-11)
- const SYS=['syssteroid','mtx','mmf','aza','cni','cyc','bio'];
+ const SYS=['syssteroid','mtx','mmf','aza','cni','cyc','bio','lef','ssz','hcq','jak'];
  // sensitive: the Investigations flag "Anti-TNF therapy being considered" counts as planned treatment
  const sysTx=sum(tx(...SYS),yes('h3_2'),pf('antitnf'));
+ // live vaccines: hydroxychloroquine and sulfasalazine are not counted as immunosuppressive (Green Book ch.6); everything else is
+ const sysTxV=sum(tx(...SYS.filter(k=>k!=='hcq'&&k!=='ssz')),yes('h3_2'),pf('antitnf'));
  const siKeys=SYS.filter(k=>TXP.d[k]).concat(flagged.has('h3_2')?['h3_2']:[],PB.flags.antitnf?['antitnf']:[]);
  const hist=r=>topical(r)||/\b(stopped|stop|previous(ly)?|prior|past|former(ly)?|was on|were on|used to|history of|hx of|off|completed|finished|weaned)\b[^,;.]*$/.test(txt.slice(Math.max(0,r.index-30),r.index))
    ||/^[^,;.]{0,24}\b(stopped|discontinued|ceased|in the past|previously|years? ago|months? ago|finished|completed)\b/.test(txt.slice(r.index+r[0].length));
  const DRUGRE=[['syssteroid',/\bsteroid|prednisol|methylpred/],['mtx',/methotrexate|\bmtx\b/],['mmf',/mycophenol|\bmmf\b|cellcept/],['aza',/azathioprin/],
-   ['cni',/ciclosporin|cyclosporin|tacrolimus/],['cyc',/cyclophosph/],['bio',/adalimumab|humira|infliximab|biologic|rituximab|anti-?tnf/],['any',/\bchemo/]];
+   ['cni',/ciclosporin|cyclosporin|tacrolimus/],['cyc',/cyclophosph/],['bio',/adalimumab|humira|infliximab|golimumab|certolizumab|tocilizumab|biologic|rituximab|anti-?tnf/],
+   ['lef',/leflunomide/],['ssz',/sulfasalazine|sulphasalazine/],['hcq',/hydroxychloroquine|plaquenil/],['jak',/tofacitinib|baricitinib|upadacitinib|filgotinib|\bjak inhibitor/],['any',/\bchemo/]];
  const mentioned=sum(...DRUGRE.filter(([k])=>k==='any'?!siKeys.length:!TXP.d[k]).map(([,re])=>qRe(re,hist)));
  // typed: the state only (drug names typed in Quick DDx give the SAF-11 prompt instead)
  const immuno=sum(qRe(/immunosupp|immunocomp|transplant/,hist),qL('HIV'),yes('h3_2','r12_0'),pf('immuno'),lab.hiv==='positive'?[I('HIV serology positive','labs')]:[],
    (P3.B.bSys||[]).includes('immunocompromised / HIV risk')?[I('Immunocompromised / HIV risk','visits')]:[]);
  _sigNow={};
  const planOk=k=>CLR[k]&&(_sigNow[k]||[]).every(x=>(CLR[k+'Sig']||[]).includes(x));
- const steroidAny=sum(tx('topsteroid','syssteroid'),qRe(/\bsteroid|prednisol|dexameth/));
+ const steroidAny=sum(tx('topsteroid','locster','syssteroid'),qRe(/\bsteroid|prednisol|dexameth/));
  const out=[];
  const fire=(id,parts,variant)=>{const def=ALERTS.find(a=>a.id===id);if(!def)return;
    const v=variant&&def.variants&&def.variants[variant]?variant:'main';
@@ -2465,7 +2545,9 @@ function computeAlerts(){
  const ret=sum(sg('8_0','8_1','8_2','i0_3'),pf('retinitis'),VD.ret.map(l=>I(l,'visits')),seen.filter(([s,n])=>n===0&&/retinitis|necrosis|satellite|haemorrhagic/.test(s)).map(([s])=>I(s,'quick')));
  // Phase 3: frosted-branch sheathing joins the retinitis infection pathway (variant when there is no retinitis)
  const fba=sum(p3Eyes(P3.rv.eyes,o=>o.frost).map(([e])=>I('Frosted-branch sheathing '+p3E(e),'visits')),qL('frosted-branch angiitis'));
- if(ret.length){if(!CLR.abxStarted)fire('retinitis',[['',ret],['Frosted branch',fba]]);else if(!CLR.sampling)fire('retinitis',[['',ret,'antimicrobial cover started; sampling not recorded'],['Frosted branch',fba]],'sampling');}
+ // an antimicrobial on the planner is shown, but only the clinician's "cover started" tick clears the critical level
+ const amxP=planActive().filter(t=>t.drug==='amx').map(t=>I(planName(t)+' recorded: confirm it covers this','tx'));
+ if(ret.length){if(!CLR.abxStarted)fire('retinitis',[['',ret],['Frosted branch',fba],['Planner',amxP]]);else if(!CLR.sampling)fire('retinitis',[['',ret,'antimicrobial cover started; sampling not recorded'],['Frosted branch',fba]],'sampling');}
  else if(fba.length&&!CLR.abxStarted&&!CLR.sampling)fire('retinitis',[['',fba]],'fba');
  // SAF-12 occlusive / vessel-wall disease with ischaemia, new vessels or vitreous haemorrhage (latest visit, Imaging tab, typed)
  const isch=sum(p3Eyes(P3.rv.eyes,o=>(o.occl||o.wall||o.k==='possible')&&(o.nonperf||o.nv||o.vh)).map(([e,o])=>I((o.occl?'Occlusion':'Vessel-wall signs / inflammation')+' with '+[o.nonperf?'non-perfusion / ischaemia':'',o.nv?'new vessels':'',o.vh?'vitreous haemorrhage':''].filter(Boolean).join(', ')+' '+p3E(e),'visits')),
@@ -2533,7 +2615,8 @@ function computeAlerts(){
  const explicitT=qRe(/\bpregnant\b/,r=>/\b(planning|plans?|trying|hoping|wants?|wanting|intends?|intending)\s+(to\s+)?(get|become|be|fall)?\s*$/.test(txt.slice(Math.max(0,r.index-30),r.index)));
  const ambig=sum(yes('r13_0'),pf('preg'),qRe(/pregnancy|breast-?feed|planning (a )?(baby|pregnancy|conception|family)|\b(planning|trying|hoping|want\w*) (to )?(get |become |be |fall )?pregnant|trying to conceive|post-?partum/));
  const pYes=CLR.pregNow==='yes', pNo=CLR.pregNow==='no';
- const terat=tx('mtx','mmf','cyc'), otherSys=sum(tx('syssteroid','aza','cni','bio'),yes('h3_2')), drugs=sum(terat,otherSys);
+ // leflunomide is a known teratogen too (needs a washout): counted with methotrexate, mycophenolate and cyclophosphamide
+ const terat=tx('mtx','mmf','cyc','lef'), otherSys=sum(tx('syssteroid','aza','cni','bio','ssz','hcq','jak'),yes('h3_2')), drugs=sum(terat,otherSys);
  _sigNow.pregPlan=siKeys.concat(['preg:'+(CLR.pregNow||'-')+(explicitT.length?':typed':'')]);
  const pSrc=sum(pYes?[I('Currently pregnant: yes','hx')]:[],pNo?[]:explicitT);
  const P='pregnancy-teratogen';
@@ -2551,23 +2634,25 @@ function computeAlerts(){
    qRe(/live vaccin|\bmmr\b|yellow fever|varicella vaccin|chickenpox vaccin|zostavax|oral typhoid|nasal flu|\blaiv\b/));
  const vacUnk=flagged.has('h4_2')&&blank(CLR.vacType);
  if(!CLR.vacSpecChecked){
-   if(liveYes.length&&(sysTx.length||immuno.length))fire('live-vaccine',[['Live vaccine',liveYes],['Immunosuppression',sum(sysTx,immuno)]]);   // sensitive: any recorded immunosuppression
-   else if(vacUnk&&(sysTx.length||immuno.length))fire('live-vaccine',[['Vaccine',[I(shortQ(qText.h4_2),'hx')],'type not confirmed'],['Immunosuppression',sum(sysTx,immuno)]],'confirm');}
+   if(liveYes.length&&(sysTxV.length||immuno.length))fire('live-vaccine',[['Live vaccine',liveYes],['Immunosuppression',sum(sysTxV,immuno)]]);   // sensitive: any recorded immunosuppression
+   else if(vacUnk&&(sysTxV.length||immuno.length))fire('live-vaccine',[['Vaccine',[I(shortQ(qText.h4_2),'hx')],'type not confirmed'],['Immunosuppression',sum(sysTxV,immuno)]],'confirm');}
  // SAF-11 typed drug names (not negated, stopped or historical) that are not ticked on the Treatment tab
- if(mentioned.length)fire('treatment-mentioned',[['Mentioned',mentioned,'not ticked on the Treatment tab']]);
- // SAF-10 baseline and monitoring not recorded (no overdue rule until a drug-specific schedule is encoded)
- const imm=tx('mtx','mmf','aza','cni','cyc','bio');
- if(imm.length&&!(CLR.baselineDone&&String(CLR.team).trim())){
-   const miss=[];if(!CLR.baselineDone)miss.push('baseline tests not recorded');if(!String(CLR.team).trim())miss.push('responsible team not recorded');
-   const wk=d=>Math.max(0,Math.floor((Date.now()-new Date(d+'T00:00:00'))/(7*864e5)));
-   if(TXP.bloods)miss.push(wk(TXP.bloods)+' weeks since last monitoring bloods, check the drug-specific schedule');
-   else if(TXP.start)miss.push(wk(TXP.start)+' weeks since treatment started, check the drug-specific schedule');
-   fire('monitoring-not-recorded',[['',imm,miss.join('; ')]]);}
+ if(mentioned.length)fire('treatment-mentioned',[['Mentioned',mentioned,'not on the Treatment tab plan']]);
+ // SAF-10 baseline and monitoring, read from the planner. "Overdue" only when drug, start date, dose-change date, last-done date and
+ // schedule are all known (planSched); anything missing says "monitoring not recorded / confirm schedule" instead (Phase 4 brief).
+ const imm=tx('mtx','mmf','aza','cni','cyc','bio','lef','ssz','hcq','jak');
+ if(imm.length){const B=planBaseline(),baseOK=CLR.baselineDone||!B.gaps.length,team=String(CLR.team).trim();
+   const M=planMonitored(),od=M.filter(m=>m.s.state==='overdue'),cf=M.filter(m=>m.s.state==='confirm'||m.s.state==='spec');
+   const miss=[];if(!baseOK)miss.push('baseline tests not recorded ('+B.gaps.length+' of the baseline checklist)');if(!team)miss.push('responsible team not recorded');
+   cf.forEach(m=>miss.push(planName(m.t)+': '+m.s.msg));
+   if(od.length)fire('monitoring-not-recorded',[['Overdue',[],od.map(m=>planName(m.t)+' '+m.s.what+' '+m.s.msg).join('; ')],['',[],miss.join('; ')]],'overdue');
+   else if(miss.length)fire('monitoring-not-recorded',[['',imm,miss.join('; ')]]);}
  return out.sort((a,b)=>ALEVEL[a.level]-ALEVEL[b.level]);
 }
 const aEsc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
 function renderAlerts(){
  if(!_alertsReady)return;
+ if(typeof planRefresh==='function')planRefresh();   // the planner reads Results, History, Visits and the calculators too
  let act=computeAlerts();
  // a plan/assessment tick whose findings have since changed (new drug, new infection concern, new sign, pregnancy status) is undone: the alert re-expands
  if(!_restoring){const stale=PLAN_KEYS.filter(k=>CLR[k]&&!(_sigNow[k]||[]).every(x=>(CLR[k+'Sig']||[]).includes(x)));
@@ -2694,11 +2779,8 @@ document.getElementById('txgrid').innerHTML=TX.map(G=>`<h2 class="sys">${G.group
  <div class="at-body">${c.rows.map(([m,t])=>`<div class="at-row"><span class="at-m" style="flex-basis:86px">${m}</span><span>${t}</span></div>`).join('')}
  <div class="at-links">Source: ${c.src}</div></div></details>`).join('')).join('');
 /* this patient's treatment, current or planned: feeds the safety alerts and the saved case */
-document.getElementById('txptchips').innerHTML=TXP_DRUGS.map(([k,l])=>`<button type="button" class="pbchip txchip" data-t="${k}">${l}</button>`).join('');
-function syncTxp(){document.querySelectorAll('.txchip').forEach(b=>b.classList.toggle('on',!!TXP.d[b.dataset.t]));
- document.querySelectorAll('.txdate').forEach(i=>{i.value=TXP[i.dataset.k]||'';});}
-document.querySelectorAll('.txchip').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.t;if(TXP.d[k])delete TXP.d[k];else TXP.d[k]=true;syncTxp();renderAlerts();buildSummary();}));
-document.querySelectorAll('.txdate').forEach(i=>['input','change'].forEach(ev=>i.addEventListener(ev,()=>{TXP[i.dataset.k]=i.value||'';renderAlerts();buildSummary();})));
+/* this patient's treatment: the Phase 4 planner (built below, after the calculators) feeds the safety alerts and the saved case */
+function syncTxp(){if(typeof planRender==='function')planRender();}
 document.getElementById('alertpanel').addEventListener('click',alertClick);
 document.getElementById('txptmon').innerHTML=clrField('baselineDone')+clrField('team');
 document.getElementById('labclr').innerHTML=clrField('tstNeg');
@@ -3164,10 +3246,7 @@ function buildSummary(){
  const visL=visSummaryLines();L.push(...visL);
  const p3L=(typeof p3SummaryLines==='function')?p3SummaryLines():[];L.push(...p3L);
  const calcL=(typeof calcSummaryLines==='function'&&typeof CALC!=='undefined')?calcSummaryLines():[];L.push(...calcL);
- const txL=TXP_DRUGS.filter(([k])=>TXP.d[k]).map(([,l])=>l);
- if(txL.length||TXP.start||TXP.bloods){L.push('','TREATMENT (current or planned):');if(txL.length)L.push('  • '+txL.join(', '));
-  if(TXP.start)L.push('  • Treatment started: '+TXP.start);if(TXP.bloods)L.push('  • Last monitoring bloods: '+TXP.bloods);
-  if(CLR.baselineDone)L.push('  • Baseline tests done');if(String(CLR.team).trim())L.push('  • Responsible team: '+CLR.team);}
+ const txL=(typeof planSummaryLines==='function')?planSummaryLines():[];L.push(...txL);
  // positive history + ROS
  const posHx=[...flagged].filter(id=>id[0]==='h').map(id=>qText[id]);
  const posRos=[...flagged].filter(id=>id[0]==='r').map(id=>qText[id]);
@@ -3539,7 +3618,7 @@ function resetAll(){flagged.clear();
  if(typeof clearCrit==='function')clearCrit();
  document.querySelectorAll('.echip').forEach(c=>c.classList.remove('on'));
  document.querySelectorAll('.eg-why').forEach(w=>w.innerHTML="");
- Object.keys(TXP.d).forEach(k=>delete TXP.d[k]);TXP.start=TXP.bloods="";syncTxp();
+ PLAN=PLAN0();if(typeof planOpen!=='undefined')planOpen.clear();syncTxp();
  alertAck.clear();alertOpen.clear();Object.assign(CLR,CLR0);syncClr();
  if(typeof calcReset==='function')calcReset();
  if(typeof visReset==='function')visReset();
@@ -3593,7 +3672,8 @@ const CF={
   return {rows:out,days:off,cum,t5,t1,part,end:new Date(base+(off-1)*864e5)};}
 };
 const fmtDate=d=>d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
-const todayISO=()=>{const t=new Date();return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');};
+const todayISO=()=>{if(typeof window!=='undefined'&&/^\d{4}-\d{2}-\d{2}$/.test(window.UV_TODAY||''))return window.UV_TODAY;   // injectable for deterministic tests
+ const t=new Date();return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');};
 const fmtMg=x=>Number(CF.r(x,1)).toLocaleString('en-GB',{maximumFractionDigits:1});
 
 /* every input: label, unit printed in the box, plausible range (outside it the calculation stops) */
@@ -3712,6 +3792,7 @@ const CALC_PREFILL={
  'pt.creat':['from Results',()=>typeof num.creat==='number'&&!isNaN(num.creat)?CF.t(num.creat,1):null],
  'il.10':['from Results',()=>typeof num.il10==='number'&&!isNaN(num.il10)?CF.t(num.il10,2):null],
  'il.6':['from Results',()=>typeof num.il6==='number'&&!isNaN(num.il6)?CF.t(num.il6,2):null],
+ 'tp.start':['from the treatment plan',()=>{if(typeof PLAN==='undefined')return null;const t=PLAN.tx.find(t=>t.drug==='syssteroid'&&t.st!=='stopped'&&String(t.mgd||'').trim());const v=t?Number(t.mgd):NaN;return isFinite(v)&&v>=7.5&&v<=60?String(v):null;}],
  'sun.now':['from Eye signs',()=>{const k=cv('sun.what')==='haze'?'haze':'cells';const v=sunVal[k];return v?v.split(' ')[0]:null;}]
 };
 function cv(k){if(CALC.v[k]!==undefined)return CALC.v[k];const d=CFD[k]&&CFD[k].def;return d===undefined?'':d;}
@@ -3929,6 +4010,377 @@ calcBuild();
 })();
 calcRender(true);
 
+/* ============ PHASE 4 — TREATMENT AND MONITORING PLANNER (Treatment tab) ============
+   Spec: docs/phase4-planner.md (clinician brief, 17 Dec 2026). Organises clinician-chosen treatment and monitoring for the OPEN case;
+   it never chooses a drug or a dose. Schedules are editable defaults ("check local / shared-care protocol").
+   "Overdue" only when drug, start date, dose-change date (or "no change since start"), last-done date and schedule are ALL known;
+   anything missing says "monitoring not recorded / confirm schedule". Today = todayISO() (window.UV_TODAY in tests). */
+let _planReady=false;const planOpen=new Set();
+const pEsc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const pD=iso=>/^\d{4}-\d{2}-\d{2}$/.test(iso||'')&&!isNaN(Date.parse(iso+'T00:00:00Z'));
+const pMs=iso=>Date.parse(iso+'T00:00:00Z');
+const pAdd=(iso,n)=>new Date(pMs(iso)+n*864e5).toISOString().slice(0,10);
+const pAddM=(iso,m)=>{const [y,mo,d]=iso.split('-').map(Number);const t=new Date(Date.UTC(y,mo-1+m,1));
+ const last=new Date(Date.UTC(t.getUTCFullYear(),t.getUTCMonth()+1,0)).getUTCDate();t.setUTCDate(Math.min(d,last));return t.toISOString().slice(0,10);};
+const pDiff=(a,b)=>Math.round((pMs(b)-pMs(a))/864e5);             // days from a to b
+const pMax=(...a)=>a.filter(pD).sort().pop()||'';
+const pDate=iso=>pD(iso)?new Date(pMs(iso)).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}):'no date';
+const pDays=n=>n+' day'+(n===1?'':'s');
+const PREV={'1 day':1,'2–3 days':2,'1 week':7,'2 weeks':14,'4 weeks':28,'6 weeks':42,'3 months':91,'6 months':182};
+const PSYS=['ster','csd','cni','hcq','spec','bio','jak'];
+const PROUTES=['topical drops','oral','subcutaneous','IV','periocular / sub-Tenon','intravitreal','other'];
+const PTXF=['nm','st','route','eye','dose','mgd','start','chgT','chg','last','ivl','spec','due','exp','ind','own','adv','ser','adh','flare','hrisk','note'];
+const PBOOL=['spec','ser','adh','flare','hrisk'];
+const PMON=[['wbc','WBC','×10⁹/L'],['neut','Neutrophils','×10⁹/L'],['lymph','Lymphocytes','×10⁹/L'],['plt','Platelets','×10⁹/L'],['alt','ALT/AST','U/L'],['alb','Albumin','g/L'],['creat','Creatinine','µmol/L']];
+function planName(t){const D=PDK[t.drug];if(!D)return 'Unknown treatment';let n=D.l;
+ if(D.nm){const x=String(t.nm||'').trim();n=x?(D.k==='other'?x:(D.k==='bio'?'Biologic':D.l)+': '+x):D.l+' (name not recorded)';}
+ if(D.loc&&t.eye)n+=' — '+({R:'right eye',L:'left eye',B:'both eyes'}[t.eye]||t.eye);
+ return n;}
+const planGet=id=>PLAN.tx.find(t=>t.id===id)||null;
+function planNew(k){PLAN.seq=(PLAN.seq||0)+1;const t={id:'t'+PLAN.seq,drug:k};PTXF.forEach(f=>t[f]=PBOOL.includes(f)?false:'');t.route=(PDK[k]||{}).r||'';return t;}
+const planBlank=t=>PTXF.every(f=>f==='route'?(t.route===((PDK[t.drug]||{}).r||'')):!t[f])&&!t.mig;
+function planAdd(k){if(!PDK[k])return null;const t=planNew(k);PLAN.tx.push(t);planOpen.add(t.id);return t;}
+/* chip: tap = add; tap again = take it off (an untouched entry is removed; one with anything recorded is kept as "stopped") */
+function planChip(k){const act=PLAN.tx.filter(t=>t.drug===k&&t.st!=='stopped');
+ if(act.length)act.forEach(t=>{if(planBlank(t))PLAN.tx=PLAN.tx.filter(x=>x!==t);else t.st='stopped';});else planAdd(k);}
+/* ---- saved form: strict, so an imported or migrated file can only hold what this app writes ---- */
+function planPlain(){return JSON.parse(JSON.stringify(PLAN));}
+function planEmpty(p){return !p||!((p.tx||[]).length||(p.pend||[]).length||(p.mon||[]).length||Object.keys(p.base||{}).length||p.uln||p.eyeRev||p.legacy);}
+function planSanitize(p){const o=PLAN0();if(!p||typeof p!=='object')return o;const str=(v,n)=>typeof v==='string'?v.slice(0,n):'';const dt=v=>pD(v)?v:'';
+ const DATES=['start','chg','last','due','exp'];
+ (Array.isArray(p.tx)?p.tx:[]).slice(0,200).forEach((x,i)=>{if(!x||!PDK[x.drug])return;const t={id:typeof x.id==='string'&&/^t\d{1,6}$/.test(x.id)?x.id:'t'+(i+1),drug:x.drug};
+  PTXF.forEach(f=>{if(PBOOL.includes(f))t[f]=!!x[f];else if(DATES.includes(f))t[f]=dt(x[f]);else t[f]=str(x[f],f==='note'||f==='adv'?2000:200);});
+  if(!['','current','planned','stopped'].includes(t.st))t.st='';if(!['','none','increase','decrease'].includes(t.chgT))t.chgT='';if(!['','R','L','B'].includes(t.eye))t.eye='';
+  if(x.mig)t.mig=true;o.tx.push(t);});
+ const ids=new Set();o.tx=o.tx.filter(t=>!ids.has(t.id)&&ids.add(t.id));
+ o.seq=Math.max(Number.isInteger(p.seq)?p.seq:0,...o.tx.map(t=>+t.id.slice(1)),0);
+ Object.entries(p.base&&typeof p.base==='object'?p.base:{}).forEach(([k,v])=>{if(PBASE.some(b=>b.k===k)&&['done','not done','na'].includes(v))o.base[k]=v;});
+ (Array.isArray(p.pend)?p.pend:[]).slice(0,200).forEach((x,i)=>{if(!x||typeof x!=='object')return;
+  o.pend.push({id:typeof x.id==='string'&&/^p\d{1,6}$/.test(x.id)?x.id:'p'+(i+1),test:str(x.test,200),ord:dt(x.ord),rev:dt(x.rev),own:str(x.own,200),act:str(x.act,500),done:!!x.done,res:str(x.res,500)});});
+ (Array.isArray(p.mon)?p.mon:[]).slice(0,500).forEach((x,i)=>{if(!x||typeof x!=='object')return;const r={id:typeof x.id==='string'&&/^m\d{1,6}$/.test(x.id)?x.id:'m'+(i+1),date:dt(x.date)};
+  PMON.forEach(([k])=>{r[k]=str(x[k],20);});o.mon.push(r);});
+ o.uln=str(p.uln,20);o.eyeRev=dt(p.eyeRev);
+ if(p.legacy&&typeof p.legacy==='object')o.legacy={start:dt(p.legacy.start),bloods:dt(p.legacy.bloods)};
+ o.pseq=Math.max(Number.isInteger(p.pseq)?p.pseq:0,...o.pend.map(x=>+x.id.slice(1)),...o.mon.map(x=>+x.id.slice(1)),0);
+ return o;}
+/* Phase 1 ticks (txp) -> planner entries. Status left "to confirm" (the tick meant current OR planned), dates carried over, a note on each */
+function planMigrate(txp){const o=PLAN0(),keys=(txp&&Array.isArray(txp.d)?txp.d:[]).filter(k=>PDK[k]);
+ const note={syssteroid:'the earlier tick was "Systemic steroid": confirm the drug',cni:'the earlier tick was "Ciclosporin / tacrolimus": confirm which',bio:'the earlier tick was "Adalimumab / infliximab / other biologic": record which'};
+ const save=PLAN;PLAN=o;
+ try{keys.forEach(k=>{const t=planAdd(k);planOpen.delete(t.id);t.mig=true;t.start=pD(txp.start)?txp.start:'';
+  if(['csd','cni','bio','jak','spec'].includes(PDK[k].c))t.last=pD(txp.bloods)?txp.bloods:'';
+  t.note='From the earlier treatment tick (current or planned): confirm the status, dose and dates'+(note[k]?'; '+note[k]:'')+'.';});}
+ finally{PLAN=save;}
+ if(!keys.length&&(pD(txp&&txp.start)||pD(txp&&txp.bloods)))o.legacy={start:pD(txp.start)?txp.start:'',bloods:pD(txp.bloods)?txp.bloods:''};
+ return o;}
+/* ---- what to check, and when ---- */
+function planTests(t){const D=PDK[t.drug],C=D.c;
+ if(C==='csd')return 'FBC, U&E/creatinine, LFT/albumin'+(t.drug==='lef'?'; BP and weight':'');
+ if(C==='cni')return 'FBC, U&E/creatinine/eGFR, LFT, magnesium, glucose, BP; lipids/urate and drug levels where the local protocol requires';
+ if(C==='bio'||C==='jak')return 'FBC, LFT, creatinine, CRP; infection review; vaccination status; disease-activity review'+(C==='jak'||t.drug==='toc'?'; lipids':'');
+ if(C==='spec')return 'FBC, U&E/creatinine, LFT, urine for blood (specialist schedule)';
+ if(C==='hcq')return 'retinal screening (OCT and widefield FAF; visual fields if the local protocol says)';
+ return '';}
+const pNum=v=>{const s=String(v==null?'':v).trim();if(s==='')return null;const x=Number(s);return isFinite(x)?x:null;};
+function planLogLast(){return pMax(...PLAN.mon.filter(r=>PMON.some(([k])=>pNum(r[k])!==null)).map(r=>r.date));}
+function planSched(t,today){const D=PDK[t.drug];if(!D||t.st==='stopped')return null;const C=D.c;
+ if(!['csd','cni','bio','jak','spec','hcq'].includes(C))return null;today=today||todayISO();
+ const blood=C!=='hcq',what=blood?'monitoring bloods':'retinal screening',tests=planTests(t),miss=[];
+ const start=pD(t.start)?t.start:'';if(!start)miss.push('start date');
+ let anchor=start;const ct=t.chgT||'';
+ if(!ct)miss.push('last dose-change date (or “no change since start”)');
+ else if(ct!=='none'){if(!pD(t.chg))miss.push('dose-change date');else if(start&&(ct==='increase'||C==='cni'))anchor=pMax(start,t.chg);}
+ const last=pMax(t.last,blood?planLogLast():'');if(!last)miss.push(blood?'last monitoring bloods date':'last retinal screening / baseline eye assessment date');
+ const base={what,tests,miss,last,note:'',pat:''};
+ if(t.st==='planned'&&(!start||start>today))return Object.assign(base,{state:'planned',due:'',msg:'planned: baseline checklist first; monitoring starts when the drug starts'+(start?' ('+pDate(start)+')':'')});
+ const n=pNum(t.ivl),hasIvl=n!==null&&n>=1&&n<=730;let ivl=hasIvl?Math.round(n):null,due='';
+ if(hasIvl){base.pat='every '+ivl+' days (entered'+(t.spec?', specialist / local protocol':'')+')';
+  if(C==='cni'&&ivl>31&&!t.spec){ivl=31;base.pat='monthly (capped)';base.note='Ciclosporin / tacrolimus stays at least monthly: tick “Interval from the specialist / local protocol” to use a longer interval.';}}
+ if(pD(t.due)){due=t.due;base.pat='next due date entered by the clinician';}
+ else if(ivl){if(last)due=pAdd(last,ivl);}
+ else if(C==='bio'||C==='jak'||C==='spec')return Object.assign(base,{state:'spec',due:'',msg:'confirm specialist monitoring schedule (no interval entered)'});
+ else if(C==='csd'){base.pat='default: week 2, then monthly to 6 months, then 3-monthly (from the start or the last dose increase)';
+  if(anchor)due=!last||last<pAdd(anchor,14)?pAdd(anchor,14):last<pAddM(anchor,6)?pAddM(last,1):pAddM(last,3);}
+ else if(C==='cni'){base.pat='default: every 2 weeks until on a stable dose for 6 weeks, then monthly';
+  if(anchor)due=!last||last<anchor?pAdd(anchor,14):last<pAdd(anchor,42)?pAdd(last,14):pAddM(last,1);}
+ else if(C==='hcq'){base.pat='default: annual retinal screening from '+(t.hrisk?'1 year (risk factor recorded)':'5 years');
+  if(start){const first=pAddM(start,t.hrisk?12:60);due=last&&pAddM(last,12)>first?pAddM(last,12):first;}}
+ base.due=due;
+ if(miss.length||!due)return Object.assign(base,{state:'confirm',msg:'monitoring not recorded / confirm schedule (missing: '+(miss.length?miss.join(', '):'schedule')+')'+(due?'; by the default the next check would fall around '+pDate(due):'')});
+ const d=pDiff(due,today);
+ if(d>0)return Object.assign(base,{state:'overdue',days:d,msg:'overdue by '+pDays(d)+' (due '+pDate(due)+')'});
+ if(d>=-14)return Object.assign(base,{state:'soon',msg:d===0?'due today ('+pDate(due)+')':'due in '+pDays(-d)+' ('+pDate(due)+')'});
+ return Object.assign(base,{state:'ok',msg:'next due '+pDate(due)});}
+function planMonitored(){return planActive().map(t=>({t,s:planSched(t)})).filter(m=>m.s);}
+/* ---- baseline checklist (done / not done / not applicable; never assumed: only a recorded result counts, with its source shown) ---- */
+function planCtx(){const A=planActive(),c=new Set(A.map(t=>PDK[t.drug].c)),d=new Set(A.map(t=>t.drug));
+ return {c,d,sys:A.some(t=>PSYS.includes(PDK[t.drug].c)),dmard:A.some(t=>PSYS.includes(PDK[t.drug].c)&&PDK[t.drug].c!=='ster'),tnf:A.some(t=>PDK[t.drug].tnf)};}
+function planAutoNum(res,logK){if(res.some(k=>typeof num[k]==='number'&&!isNaN(num[k])))return 'Results tab';
+ const rows=PLAN.mon.filter(r=>logK.some(k=>pNum(r[k])!==null)).map(r=>r.date).filter(pD).sort();return rows.length?'monitoring log '+pDate(rows[0]):null;}
+function planAutoEye(){if(!_planReady)return null;const v=visLatest();if(!v)return null;
+ const ok=['R','L'].every(e=>{const x=v[e]||{},va=visVA(x),i=vNum(x,'iop');return va&&!va.bad&&i!==null&&!isNaN(i)&&vRec(x,'lens')&&(vRec(x,'cmo')||vNum(x,'cmt')!==null);});
+ return ok?'Visits: '+pDate(v.date):null;}
+const PBASE=[
+ {k:'plan',l:'Diagnosis / indication and senior / specialist plan',w:X=>X.sys},
+ {k:'syph',l:'Syphilis treponemal test',w:X=>X.sys,auto:()=>['reactive','non-reactive'].includes(lab.trep)?'Results: treponemal '+lab.trep:null},
+ {k:'tb',l:'TB: IGRA or TST result and interpretation',w:X=>X.sys,auto:()=>lab.igra==='negative'||lab.igra==='positive'?'Results: IGRA '+lab.igra:CLR.tstNeg?'TST interpreted as negative by clinician':null},
+ {k:'fbc',l:'FBC',w:X=>X.sys,auto:()=>planAutoNum(['wbc','neut','lymph','plt','hb'],['wbc','neut','lymph','plt'])},
+ {k:'ue',l:'U&E / creatinine / eGFR',w:X=>X.sys,auto:()=>planAutoNum(['creat'],['creat'])},
+ {k:'lft',l:'LFT / albumin',w:X=>X.sys,auto:()=>planAutoNum([],['alt','alb'])},
+ {k:'crp',l:'CRP / ESR (where relevant)',w:X=>X.sys,auto:()=>planAutoNum(['crp','esr'],[])},
+ {k:'hep',l:'Hepatitis B and C screening (unless the specialist protocol says otherwise)',w:X=>X.dmard},
+ {k:'hiv',l:'HIV screening',w:X=>X.dmard,auto:()=>lab.hiv&&lab.hiv!=='not done'?'Results: HIV '+lab.hiv:null},
+ {k:'vzv',l:'Varicella immunity / vaccination history; vaccination review (no live vaccines during immunosuppression)',w:X=>X.sys},
+ {k:'preg',l:'Pregnancy status / contraception (where relevant)',w:X=>X.sys,auto:()=>CLR.pregNow==='yes'||CLR.pregNow==='no'?'History: currently pregnant '+CLR.pregNow:null},
+ {k:'bp',l:'Blood pressure',w:X=>X.c.has('ster')||X.c.has('cni')||X.c.has('jak')||X.d.has('lef')},
+ {k:'wt',l:'Weight / BMI',w:X=>X.c.has('ster')||X.c.has('cni')||X.c.has('jak')||X.c.has('hcq')||X.d.has('lef'),auto:()=>String(cv('pt.wt')||'').trim()?'Calculators: weight '+cv('pt.wt')+' kg':null},
+ {k:'glu',l:'Glucose / HbA1c',w:X=>X.c.has('ster')||X.c.has('cni')||X.c.has('jak')},
+ {k:'lip',l:'Lipids',w:X=>X.c.has('cni')||X.c.has('jak')||X.d.has('toc')},
+ {k:'tpmt',l:'TPMT activity (before azathioprine)',w:X=>X.d.has('aza')},
+ {k:'fol',l:'Folic acid prescribed and the once-weekly methotrexate day agreed',w:X=>X.d.has('mtx')},
+ {k:'mg',l:'Magnesium and a drug-level plan (ciclosporin / tacrolimus)',w:X=>X.c.has('cni')},
+ {k:'mal',l:'Malignancy and serious-infection history',w:X=>X.dmard},
+ {k:'tnf',l:'Demyelination and heart-failure screen (anti-TNF)',w:X=>X.tnf},
+ {k:'eye',l:'Eye baseline: VA, IOP, lens and macula (hydroxychloroquine: baseline retinal assessment)',w:X=>X.sys,auto:planAutoEye},
+ {k:'cns',l:'Counselling: infection symptoms, when to seek urgent help, monitoring burden, shared-care owner',w:X=>X.sys}];
+function planBaseline(){const X=planCtx(),items=PBASE.filter(b=>b.w(X)).map(b=>{const set=PLAN.base[b.k]||'',a=b.auto?b.auto():null;
+  return {k:b.k,l:b.l,set,auto:a,eff:set||(a?'done':'')};});
+ return {items,gaps:items.filter(i=>i.eff!=='done'&&i.eff!=='na')};}
+/* ---- results: abnormal values with their trend (BSR 2025 action thresholds, as on the drug cards) ---- */
+function planAbn(){const out=[];if(!planCtx().sys)return out;
+ const rows=PLAN.mon.filter(r=>pD(r.date)).slice().sort((a,b)=>a.date.localeCompare(b.date));
+ const uln=pNum(PLAN.uln),U=uln&&uln>0?uln:40;
+ const TH={wbc:[v=>v<3.5,'below 3.5'],neut:[v=>v<1.6,'below 1.6'],lymph:[v=>v<0.5,'below 0.5'],plt:[v=>v<150,'below 150'],alb:[v=>v<35,'below 35'],
+  alt:[v=>v>2*U,'over twice the upper limit ('+U+' U/L'+(uln?'':', assumed: enter your laboratory’s')+')']};
+ PMON.forEach(([k,l,u])=>{const pts=rows.filter(r=>pNum(r[k])!==null).map(r=>[pNum(r[k]),r.date]);
+  const res=['wbc','neut','lymph','plt','creat'].includes(k)&&typeof num[k]==='number'&&!isNaN(num[k])?num[k]:null;
+  let bad=null;
+  if(k==='creat'){const base=pts.length?pts[0][0]:null,vals=pts.slice(1).map(p=>p[0]).concat(res!==null&&base!==null?[res]:[]);
+   if(base&&vals.some(v=>v>base*1.3))bad='up more than 30% from the first value ('+base+')';}
+  else{const [f,txt]=TH[k];const latest=pts.length?pts[pts.length-1][0]:null;if((latest!==null&&f(latest))||(res!==null&&f(res)))bad=txt;}
+  if(!bad)return;
+  const tr=pts.map(([v,d])=>v+' ('+pDate(d)+')').join(' → ')+(res!==null?(pts.length?'; ':'')+'Results tab '+CF.t(res,2):'');
+  out.push({k,t:l+' '+bad+' '+u+'. Trend: '+(tr||'one value')+'.'});});
+ if(PLAN.tx.some(t=>t.drug==='mtx'&&t.st!=='stopped')&&typeof num.eos==='number'&&num.eos>0.5)out.push({k:'eos',t:'Eosinophils '+CF.t(num.eos,2)+' ×10⁹/L on methotrexate: look for pneumonitis.'});
+ return out;}
+/* ---- pending investigations ---- */
+function planPendState(x,today){today=today||todayISO();if(x.done)return {st:'done',msg:'resulted'+(x.res?': '+x.res:'')};
+ if(!pD(x.rev))return {st:'confirm',msg:'expected review date not recorded: confirm it'};
+ const d=pDiff(x.rev,today);return d>0?{st:'late',days:d,msg:'past its expected review date by '+pDays(d)+': chase the result and act on it'}:{st:'ok',msg:'review by '+pDate(x.rev)};}
+/* ---- next eye review: booked date on the planner, else the latest visit + its "review in" ---- */
+function planEyeReview(){if(pD(PLAN.eyeRev))return {date:PLAN.eyeRev,src:'booked on the planner'};if(!_planReady)return null;
+ const v=visLatest();if(!v)return null;let best=null;
+ ['R','L'].forEach(e=>{const r=vRec(v[e],'rev'),d=PREV[r];if(d){const x=pAdd(v.date,d);if(!best||x<best.date)best={date:x,src:'from the '+pDate(v.date)+' visit: review in '+r};}});
+ return best;}
+/* ---- prompts: the latest visit, steroid, escalation (plain senior guide) ---- */
+function planVisitPrompts(){const out=[];if(!_planReady)return out;const S=visSorted();const v=S[0];if(!v)return out;
+ const A=planActive(),onSter=A.some(t=>['topsteroid','locster','syssteroid','ivmp'].includes(t.drug)),onTx=A.length>0,V='latest visit '+pDate(v.date);
+ ['R','L'].forEach(e=>{const x=v[e]||{},E=e==='R'?'right eye':'left eye';if(!vHas(x))return;
+  const dr=vRec(x,'drops');if(dr&&dr!=='none'&&!A.some(t=>t.drug==='topsteroid'))out.push({lv:'info',t:'The '+V+' records steroid drops '+dr+' '+E+': add “Topical steroid” to the treatment list so its checks run.'});
+  const lc=vRec(x,'local');if(lc&&/steroid/.test(lc)&&!A.some(t=>t.drug==='locster'))out.push({lv:'info',t:'The '+V+' records '+lc+' '+E+': add “Periocular / intravitreal steroid” to the treatment list.'});
+  const iop=vNum(x,'iop');
+  if(onSter&&iop>21)out.push({lv:'senior',t:'IOP '+iop+' mmHg '+E+' on steroid ('+V+'): recheck, consider IOP-lowering treatment and review the steroid with a senior (SAF-07).'});
+  if(onSter&&(iop===null||isNaN(iop)))out.push({lv:'info',t:'IOP not recorded '+E+' at the '+V+': check IOP and lens at every visit on steroid.'});
+  const act=vRec(x,'act');
+  if(act==='worsening')out.push({lv:'urgent',t:'Activity worsening '+E+(onTx?' despite treatment':'')+' ('+V+'): urgent senior review.'});
+  else if(act==='active'&&onTx)out.push({lv:'senior',t:'Still active '+E+' on treatment ('+V+'): senior review; urgent if sight-threatening.'});
+  if(vRec(x,'nv')==='present')out.push({lv:'urgent',t:'Neovascularisation '+E+' ('+V+'): urgent senior review.'});
+  if(vRec(x,'srd')==='present')out.push({lv:'urgent',t:'Serous retinal detachment '+E+' ('+V+'): urgent senior review.'});
+  const prev=visPrevFor(e,S,1);let cmtUp=false;if(prev){const a=visVA(prev[e]),b=visVA(x);
+   if(a&&b&&!a.bad&&!b.bad&&a.lm!==undefined&&b.lm!==undefined&&b.lm-a.lm>=0.3-1e-9)out.push({lv:'urgent',t:'VA worse by 3 lines or more '+E+' ('+a.txt+' → '+b.txt+'): urgent senior review; look for the cause.'});
+   const c0=vNum(prev[e],'cmt'),c1=vNum(x,'cmt');if(c0&&c1&&!isNaN(c0)&&!isNaN(c1)&&c1>=c0*1.1){cmtUp=true;out.push({lv:'senior',t:'CMT rising '+E+' ('+CF.t(c0,0)+' → '+CF.t(c1,0)+' µm): macular oedema, discuss treatment / escalation with a senior.'});}}
+  if(vRec(x,'cmo')==='present'&&onTx&&!cmtUp)out.push({lv:'senior',t:'CMO '+E+' on treatment ('+V+'): discuss macular oedema treatment / escalation with a senior.'});});
+ const P=p3Analyse();
+ Object.entries(P.sc.eyes).forEach(([e,o])=>{if(o&&o.k==='nec')out.push({lv:'urgent',t:'Necrotising scleritis '+(e==='R'?'right eye':'left eye')+': urgent senior review (SAF-14).'});});
+ Object.entries(P.rv.eyes).forEach(([e,o])=>{if(o&&(o.nonperf||o.nv))out.push({lv:'urgent',t:'Ischaemia / new vessels with retinal vascular disease '+(e==='R'?'right eye':'left eye')+': urgent senior review (SAF-12).'});});
+ return out;}
+const PSTEROID='Steroid checks. Eye: IOP and lens / cataract at every visit; macula and activity response. Systemic: BP, weight, glucose / HbA1c, mood and sleep, infection, bone protection assessment, gastric protection where relevant, vaccination. After a prolonged course (more than 3 weeks) the adrenals may be suppressed: never stop suddenly; taper, steroid card and sick-day rules.';
+function planEntryPrompts(t,today){const D=PDK[t.drug],P=[];today=today||todayISO();
+ if(!t.st)P.push({lv:'info',t:'Status not recorded: current or planned? (counted as current for the safety checks)'});
+ if(D.nm&&!String(t.nm||'').trim())P.push({lv:'info',t:'Record the drug name.'});
+ if(D.c==='ster'&&t.st!=='stopped'){P.push({lv:'info',t:PSTEROID});
+  if(t.drug==='syssteroid'){const m=pNum(t.mgd),long=pD(t.start)&&pDiff(t.start,today)>91;
+   if(m!==null&&m>7.5&&long)P.push({lv:'senior',t:'Prednisolone '+CF.t(m,2)+' mg/day for more than 3 months (since '+pDate(t.start)+'): discuss steroid-sparing treatment with a senior.'});
+   else if(m===null&&long)P.push({lv:'info',t:'Record the daily dose (mg/day): control needing more than 7.5 mg/day beyond about 3 months means a steroid-sparing discussion.'});}
+  if(t.flare)P.push({lv:'senior',t:'Flare on taper: pause or step back per the senior plan; consider steroid-sparing escalation.'});
+  if(String(t.adv||'').trim())P.push({lv:'senior',t:'Adverse effects recorded: unacceptable adverse effects are a reason to discuss steroid-sparing treatment.'});}
+ if(['topsteroid','locster'].includes(t.drug)&&t.st!=='stopped')P.push({lv:'info',t:'Check IOP and lens at every visit on local steroid.'+(!t.eye?' Record which eye.':'')});
+ if(['cyclo','iopdrop'].includes(t.drug)&&!t.eye)P.push({lv:'info',t:'Record which eye.'});
+ if(t.drug==='mtx')P.push({lv:'info',t:'Once weekly on an agreed day, with folic acid (not on the methotrexate day).'});
+ if(t.drug==='aza')P.push({lv:'info',t:'TPMT before starting.'});
+ if(D.c==='cni')P.push({lv:'info',t:'Check BP and magnesium (with FBC, U&E, LFT and glucose); drug levels as the local protocol says.'});
+ if(D.c==='hcq'){const m=pNum(t.mgd),w=pNum(cv('pt.wt'));
+  if(m!==null&&w)P.push({lv:m/w>5?'senior':'info',t:'Dose by weight: '+CF.r(m/w,1)+' mg/kg/day actual body weight'+(m/w>5?' — above 5 mg/kg/day (retinopathy risk): clinician to confirm the dose.':' (5 mg/kg/day or less): clinician to confirm.')});
+  else P.push({lv:'info',t:'Dose by weight: enter the daily dose here and the weight in the BMI calculator (5 mg/kg/day actual body weight or less).'});}
+ if(t.adh)P.push({lv:'senior',t:'Adherence concern: check adherence and barriers before escalating treatment.'});
+ if(t.ser)P.push({lv:'urgent',t:'Serious infection or serious adverse effect recorded: urgent specialist advice.'});
+ if(pD(t.exp)&&t.st!=='stopped'&&pDiff(t.exp,today)>0){const v=_planReady?visLatest():null,better=v&&v.date>=t.exp&&['R','L'].some(e=>['inactive','improving'].includes(vRec(v[e],'act')));
+  if(!better)P.push({lv:'senior',t:'Expected response review date ('+pDate(t.exp)+') has passed: if there is no meaningful improvement, reassess the diagnosis, adherence, infection, drug level / dose and specialist switch options.'});}
+ return P;}
+const PLV={urgent:0,senior:1,info:2};
+function planState(){const today=todayISO(),M=planMonitored(),due=[],conf=[];
+ M.forEach(({t,s})=>{const n=planName(t)+' '+s.what+(s.tests?' ('+s.tests+')':'');
+  if(s.state==='overdue'||s.state==='soon')due.push({od:s.state==='overdue',d:s.due,t:n+': '+s.msg});
+  else if(s.state==='confirm'||s.state==='spec')conf.push(planName(t)+': '+s.msg);});
+ const pend=PLAN.pend.map(x=>({x,s:planPendState(x,today)}));
+ pend.filter(p=>p.s.st==='late').forEach(p=>due.push({od:true,d:p.x.rev,t:'Pending result — '+(p.x.test||'test not named')+': '+p.s.msg+(p.x.own?' (owner: '+p.x.own+')':'')}));
+ pend.filter(p=>p.s.st==='confirm').forEach(p=>conf.push('Pending result — '+(p.x.test||'test not named')+': '+p.s.msg));
+ due.sort((a,b)=>(b.od-a.od)||String(a.d).localeCompare(String(b.d)));
+ const dated=M.filter(m=>['overdue','soon','ok'].includes(m.s.state)).sort((a,b)=>a.s.due.localeCompare(b.s.due));
+ const nextMon=dated.length?(dated[0].s.state==='overdue'?'now — '+planName(dated[0].t)+' '+dated[0].s.what+' '+dated[0].s.msg:pDate(dated[0].s.due)+' — '+planName(dated[0].t)+' '+dated[0].s.what)
+  :M.length?'not set: confirm the schedule':'no dated monitoring for the treatment recorded (steroid and eye-drop checks happen at every visit)';
+ const er=planEyeReview();let nextEye='not recorded (set “Review in” at the visit, or book a date below)';
+ if(er){const d=pDiff(er.date,today);nextEye=pDate(er.date)+' ('+er.src+')'+(d>0?' — date passed '+pDays(d)+' ago: confirm the patient was seen':'');}
+ const esc=[];planActive().forEach(t=>planEntryPrompts(t,today).filter(p=>p.lv!=='info').forEach(p=>esc.push({lv:p.lv,t:planName(t)+': '+p.t})));
+ planAbn().forEach(a=>esc.push({lv:'urgent',t:a.t+' Seek senior / specialist / shared-care advice; the app does not stop treatment.'}));
+ if(_alertsReady){const al=computeAlerts();
+  if(al.some(a=>a.key==='pregnancy-teratogen:main'))esc.push({lv:'urgent',t:'Pregnancy on a known teratogen (SAF-08): urgent specialist advice.'});
+  if(al.some(a=>a.key==='live-vaccine:main'))esc.push({lv:'urgent',t:'Live vaccine with immunosuppression (SAF-09): urgent specialist advice.'});}
+ const vp=planVisitPrompts();vp.filter(p=>p.lv!=='info').forEach(p=>esc.push(p));
+ esc.sort((a,b)=>PLV[a.lv]-PLV[b.lv]);
+ return {M,due,conf,pend,nextMon,nextEye,esc,vinfo:vp.filter(p=>p.lv==='info')};}
+/* ---- render ---- */
+const pFld=(l,inner,wide)=>`<label class="cfld${wide?' vwide':''}"><span>${l}</span>${inner}</label>`;
+function pIn(t,f,type,ph){const v=t[f]||'';return `<input class="vtxt pin" data-id="${t.id}" data-f="${f}" type="${type||'text'}"${type==='date'?'':' autocomplete="off"'}${ph?` placeholder="${pEsc(ph)}"`:''} value="${pEsc(v)}">`;}
+function pSel(t,f,opts){return `<select class="csel pin" data-id="${t.id}" data-f="${f}">${opts.map(([v,l])=>`<option value="${pEsc(v)}"${(t[f]||'')===v?' selected':''}>${pEsc(l)}</option>`).join('')}</select>`;}
+const pCk=(t,f,l)=>`<label class="vck"><input type="checkbox" class="pin" data-id="${t.id}" data-f="${f}"${t[f]?' checked':''}> ${l}</label>`;
+const PCARD={topsteroid:'Topical, periocular and intravitreal',locster:'Topical, periocular and intravitreal',syssteroid:'Systemic steroid',ivmp:'Systemic steroid',mtx:'Methotrexate',mmf:'Mycophenolate mofetil',aza:'Azathioprine',cni:'Ciclosporin',tac:'Tacrolimus',ada:'Adalimumab',ifx:'Infliximab',toc:'Others (specialist use)',rtx:'Others (specialist use)',cyc:'Others (specialist use)',iopdrop:'Raised IOP and uveitic glaucoma'};
+function planEntryHTML(t){const D=PDK[t.drug],sch=['csd','cni','bio','jak','spec','hcq'].includes(D.c),ster=D.c==='ster';
+ const stO=[['','— current or planned? —'],['current',t.drug==='ivmp'?'given / current':'current'],['planned','planned'],['stopped','stopped']];
+ const f=[];
+ if(D.nm)f.push(pFld(D.k==='amx'?'Drug name (antimicrobial / antiviral)':D.k==='jak'?'JAK inhibitor name':'Name',pIn(t,'nm')));
+ f.push(pFld('Status',pSel(t,'st',stO)));
+ if(D.loc)f.push(pFld('Eye',pSel(t,'eye',[['','— which eye? —'],['R','right'],['L','left'],['B','both']])));
+ f.push(pFld('Route',pSel(t,'route',[['','— choose —'],...PROUTES.map(r=>[r,r])])));
+ f.push(pFld('Dose / frequency (as prescribed)',pIn(t,'dose','text',D.loc?'e.g. 4×/day':'')));
+ if(D.mgd)f.push(pFld('Daily dose for the checks (mg/day)',pIn(t,'mgd','text')));
+ f.push(pFld(t.drug==='ivmp'?'Date given / planned':'Start date',pIn(t,'start','date')));
+ if(sch||ster){f.push(pFld('Last dose change',pSel(t,'chgT',[['','— not recorded —'],['none','no change since start'],['increase','increase'],['decrease','decrease']])));
+  f.push(pFld('Dose-change date',pIn(t,'chg','date')));}
+ if(sch){f.push(pFld(D.c==='hcq'?'Last retinal screening / baseline eye assessment':'Last monitoring bloods',pIn(t,'last','date')));
+  f.push(pFld('Monitoring interval (days; blank = default)',pIn(t,'ivl','text',D.c==='bio'||D.c==='jak'||D.c==='spec'?'from the specialist':'default')));
+  f.push(pFld('Next due date (if set by the team)',pIn(t,'due','date')));
+  f.push(`<div class="cfld vwide">${pCk(t,'spec','Interval from the specialist / local protocol')}</div>`);}
+ f.push(pFld('Expected response review date',pIn(t,'exp','date')));
+ f.push(pFld('Indication',pIn(t,'ind')));
+ f.push(pFld('Prescriber / shared-care owner',pIn(t,'own')));
+ f.push(pFld('Adverse effects',pIn(t,'adv'),1));
+ f.push(`<div class="cfld vwide vchecks">${pCk(t,'adh','Adherence concern')}${pCk(t,'ser','Serious infection or serious adverse effect')}${ster?pCk(t,'flare','Flare on taper'):''}${D.c==='hcq'?pCk(t,'hrisk','Retinopathy risk factor (eGFR under 60, tamoxifen, macular disease)'):''}</div>`);
+ f.push(pFld('Notes',`<textarea class="vtxt pin" data-id="${t.id}" data-f="note" rows="2">${pEsc(t.note)}</textarea>`,1));
+ const links=[];
+ if(t.drug==='syssteroid')links.push(['taper','Taper planner']);
+ if(['mtx','cni','tac','amx','cyc','mmf'].includes(t.drug))links.push(['kid','Kidney function']);
+ if(['syssteroid','ivmp','hcq','aza','cni','tac','cyc','ifx','toc','rtx'].includes(t.drug))links.push(['bmi','BMI / BSA']);
+ return `<div class="pl-tx" data-id="${t.id}"><div class="pl-hd" data-h="${t.id}"></div><div class="pl-stat" data-s="${t.id}"></div>
+  <details class="pl-ed" data-id="${t.id}"${planOpen.has(t.id)?' open':''}><summary>Details and dates</summary><div class="cgrid">${f.join('')}</div>
+  <div class="vbar">${links.map(([c,l])=>`<button type="button" class="clink" data-pcalc="${c}">${l} calculator</button>`).join('')}${PCARD[t.drug]?`<button type="button" class="clink" data-ptx="${pEsc(PCARD[t.drug])}">Guide card: ${pEsc(PCARD[t.drug])}</button>`:''}
+  <button type="button" class="vbtn del" data-pact="tdel" data-id="${t.id}">Remove</button></div></details></div>`;}
+function planRender(){if(!_planReady)return;
+ document.getElementById('txptchips').innerHTML=PDRUGS.filter(d=>d.chip).map(d=>`<button type="button" class="pbchip txchip" data-t="${d.k}">${d.l}</button>`).join('')+
+  `<select id="pladd" class="csel pl-more" aria-label="Add another treatment"><option value="">More treatments…</option>${PDRUGS.filter(d=>!d.chip).map(d=>`<option value="${d.k}">${d.l}</option>`).join('')}</select>`;
+ const order={current:0,'':1,planned:2,stopped:3};
+ const L=PLAN.tx.filter(t=>PDK[t.drug]).slice().sort((a,b)=>order[a.st]-order[b.st]);
+ document.getElementById('pllist').innerHTML=(L.length?L.map(planEntryHTML).join(''):'<div class="empty">No treatment recorded for this case yet.</div>')+
+  `<div class="pl-dates">${pFld('Next eye review booked (optional)',`<input class="vtxt pplan" data-f="eyeRev" type="date" value="${pEsc(PLAN.eyeRev)}">`)}</div>`+
+  (PLAN.legacy?`<div class="vwarnbox">From the earlier version (no drug was ticked): treatment started ${pDate(PLAN.legacy.start)}, last monitoring bloods ${pDate(PLAN.legacy.bloods)}. Add the treatment to use these dates.</div>`:'');
+ document.querySelectorAll('#pllist details.pl-ed').forEach(d=>d.addEventListener('toggle',()=>{d.open?planOpen.add(d.dataset.id):planOpen.delete(d.dataset.id);}));
+ document.querySelector('#plpend .pl-secb').innerHTML=PLAN.pend.map(x=>`<div class="pl-row" data-p="${x.id}"><div class="cgrid">
+   ${pFld('Test',`<input class="vtxt ppd" data-id="${x.id}" data-f="test" list="pltests" autocomplete="off" value="${pEsc(x.test)}">`)}
+   ${pFld('Date ordered',`<input class="vtxt ppd" data-id="${x.id}" data-f="ord" type="date" value="${pEsc(x.ord)}">`)}
+   ${pFld('Expected review date',`<input class="vtxt ppd" data-id="${x.id}" data-f="rev" type="date" value="${pEsc(x.rev)}">`)}
+   ${pFld('Owner',`<input class="vtxt ppd" data-id="${x.id}" data-f="own" autocomplete="off" value="${pEsc(x.own)}">`)}
+   ${pFld('Action when resulted',`<input class="vtxt ppd" data-id="${x.id}" data-f="act" autocomplete="off" value="${pEsc(x.act)}">`,1)}
+   <div class="cfld vwide"><label class="vck"><input type="checkbox" class="ppd" data-id="${x.id}" data-f="done"${x.done?' checked':''}> Resulted</label></div>
+   ${pFld('Result',`<input class="vtxt ppd" data-id="${x.id}" data-f="res" autocomplete="off" value="${pEsc(x.res)}">`,1)}</div>
+   <div class="pl-ps" data-ps="${x.id}"></div><button type="button" class="vbtn del" data-pact="pdel" data-id="${x.id}">Remove</button></div>`).join('')+
+  `<datalist id="pltests">${['Syphilis treponemal','IGRA','HIV','Hepatitis B and C','FBC','U&E','LFT','CRP / ESR','ACE','Chest X-ray','TPMT','Varicella IgG','HbA1c','Lipids','Magnesium','Drug level','OCT','FFA','ICG','Aqueous PCR'].map(t=>`<option value="${t}">`).join('')}</datalist>
+  <div class="vbar"><button type="button" class="vbtn" data-pact="padd">+ Add pending result</button></div>`;
+ document.querySelector('#plmon .pl-secb').innerHTML=`<div class="sysnote">Enter dated results to see trends. Values outside the BSR action thresholds (WBC under 3.5, neutrophils under 1.6, lymphocytes under 0.5, platelets under 150, ALT/AST over twice normal, albumin under 35, creatinine up more than 30%) prompt senior / specialist / shared-care advice. Results-tab values are included.</div>
+  <div class="cgrid">${pFld('ALT/AST upper limit of normal (your laboratory, U/L)',`<input class="vtxt pplan" data-f="uln" inputmode="decimal" autocomplete="off" value="${pEsc(PLAN.uln)}">`)}</div>`+
+  PLAN.mon.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))).map(r=>`<div class="pl-row"><div class="cgrid">${pFld('Date',`<input class="vtxt pmo" data-id="${r.id}" data-f="date" type="date" value="${pEsc(r.date)}">`)}
+   ${PMON.map(([k,l,u])=>pFld(l+' ('+u+')',`<input class="vtxt pmo" data-id="${r.id}" data-f="${k}" inputmode="decimal" autocomplete="off" value="${pEsc(r[k])}">`)).join('')}</div>
+   <button type="button" class="vbtn del" data-pact="mdel" data-id="${r.id}">Remove</button></div>`).join('')+
+  `<div class="vbar"><button type="button" class="vbtn" data-pact="madd">+ Add monitoring results</button></div>`;
+ document.getElementById('plbase').dataset.sig='-';
+ planRefresh();}
+let _planBusy=false;
+function planRefresh(){if(!_planReady||_planBusy)return;_planBusy=true;try{
+ const ST=planState(),today=todayISO();
+ document.querySelectorAll('.txchip').forEach(b=>b.classList.toggle('on',PLAN.tx.some(t=>t.drug===b.dataset.t&&t.st!=='stopped')));
+ const li=a=>'<ul>'+a.map(x=>'<li>'+pEsc(x)+'</li>').join('')+'</ul>';
+ const LV={urgent:'Urgent',senior:'Senior',info:'Check'};
+ let h='';
+ if(ST.due.length)h+=`<div class="pl-due"><b>Due now / overdue</b><ul>${ST.due.map(d=>`<li class="${d.od?'pl-od':''}">${pEsc(d.t)}</li>`).join('')}</ul></div>`;
+ if(ST.conf.length)h+=`<div class="pl-conf"><b>Monitoring not recorded / confirm schedule</b>${li(ST.conf)}</div>`;
+ h+=`<div class="pl-next"><div><b>Next monitoring:</b> ${pEsc(ST.nextMon)}</div><div><b>Next eye review:</b> ${pEsc(ST.nextEye)}</div></div>`;
+ if(ST.esc.length)h+=`<div class="pl-esc"><b>When to get help</b><ul>${ST.esc.map(e=>`<li class="pl-${e.lv}"><span class="pl-lv">${LV[e.lv]}:</span> ${pEsc(e.t)}</li>`).join('')}</ul></div>`;
+ if(ST.vinfo.length)h+=`<div class="pl-vis"><b>From the latest visit</b>${li(ST.vinfo.map(p=>p.t))}</div>`;
+ const B=planBaseline();
+ if(B.items.length&&B.gaps.length)h+=`<div class="pl-bgap"><b>Baseline gaps (${B.gaps.length}):</b> ${pEsc(B.gaps.slice(0,4).map(g=>g.l.replace(/ \(.*\)$/,'').replace(/[:;].*$/,'')).join('; ')+(B.gaps.length>4?'; and '+(B.gaps.length-4)+' more (checklist below)':''))}</div>`;
+ document.getElementById('pltop').innerHTML=h;
+ PLAN.tx.forEach(t=>{const D=PDK[t.drug];if(!D)return;const hd=document.querySelector(`.pl-hd[data-h="${t.id}"]`),st=document.querySelector(`.pl-stat[data-s="${t.id}"]`);if(!hd||!st)return;
+  const stl=t.st===''?'to confirm':t.drug==='ivmp'&&t.st==='current'?'given':t.st;
+  hd.innerHTML=`<b>${pEsc(planName(t))}</b><span class="pl-badge st-${t.st||'unk'}">${pEsc(stl)}</span><span class="pl-meta">${pEsc([t.route,t.dose,t.mgd?t.mgd+' mg/day':'',t.start?(t.drug==='ivmp'?'':'from ')+pDate(t.start):''].filter(Boolean).join(' · '))}</span>`;
+  const s=planSched(t,today),P=planEntryPrompts(t,today),L=[];
+  if(s)L.push(`<div class="pl-s pl-s-${s.state}"><b>${pEsc(s.what[0].toUpperCase()+s.what.slice(1))}</b>${s.tests?' ('+pEsc(s.tests)+')':''}: ${pEsc(s.msg)}${s.pat?`<div class="pl-pat">${pEsc(s.pat)} — check local / shared-care protocol</div>`:''}${s.note?`<div class="pl-pat">${pEsc(s.note)}</div>`:''}</div>`);
+  P.forEach(p=>L.push(`<div class="pl-p pl-${p.lv}">${p.lv==='info'?'':'<span class="pl-lv">'+LV[p.lv]+':</span> '}${pEsc(p.t)}</div>`));
+  st.innerHTML=L.join('');});
+ const bs=document.getElementById('plbase'),sig=B.items.map(i=>i.k).join(',');
+ bs.style.display=B.items.length?'':'none';
+ bs.querySelector('summary').textContent='Baseline checklist before systemic treatment — '+(B.gaps.length?B.gaps.length+' of '+B.items.length+' not recorded':'complete');
+ if(bs.dataset.sig!==sig){bs.dataset.sig=sig;bs.querySelector('.pl-secb').innerHTML='<div class="sysnote">Done / not done / not applicable. Never assumed: a result already entered elsewhere is shown with its source; you can override it.</div>'+
+  B.items.map(i=>`<div class="pl-b"><span class="pl-bl">${pEsc(i.l)}<span class="pl-ba" data-ba="${i.k}"></span></span><select class="csel pb4" data-k="${i.k}" aria-label="${pEsc(i.l)}"><option value="">— not recorded —</option><option value="done">done</option><option value="not done">not done</option><option value="na">not applicable</option></select></div>`).join('');}
+ B.items.forEach(i=>{const s=bs.querySelector(`.pb4[data-k="${i.k}"]`);if(s&&s!==document.activeElement)s.value=i.set;const a=bs.querySelector(`[data-ba="${i.k}"]`);
+  if(a){a.textContent=i.set?'':i.auto?' — done ('+i.auto+')':' — not recorded';a.classList.toggle('gap',i.eff!=='done'&&i.eff!=='na');}});
+ const late=ST.pend.filter(p=>p.s.st==='late').length,open=ST.pend.filter(p=>p.s.st!=='done').length;
+ document.querySelector('#plpend summary').textContent='Pending results — '+(PLAN.pend.length?open+' pending'+(late?', '+late+' past the review date':''):'none recorded');
+ ST.pend.forEach(p=>{const e=document.querySelector(`[data-ps="${p.x.id}"]`);if(e){e.textContent=p.s.msg;e.className='pl-ps pl-ps-'+p.s.st;}});
+ const ab=planAbn();document.querySelector('#plmon summary').textContent='Monitoring results log'+(PLAN.mon.length?' — '+PLAN.mon.length+' dated':'')+(ab.length?' — '+ab.length+' abnormal':'');
+ }finally{_planBusy=false;}}
+function planSummaryLines(){if(!_planReady)return [];const T=PLAN.tx.filter(t=>PDK[t.drug]);
+ if(!T.length&&!PLAN.pend.length&&!PLAN.mon.length&&!PLAN.legacy&&!pD(PLAN.eyeRev))return [];
+ const ST=planState(),B=planBaseline(),today=todayISO();
+ const L=['','TREATMENT AND MONITORING PLAN (guide only: schedules are editable defaults, check the local / shared-care protocol):','  Current / planned treatment:'];
+ const act=T.filter(t=>t.st!=='stopped'),stop=T.filter(t=>t.st==='stopped');
+ if(!act.length)L.push('    none current or planned');
+ act.forEach(t=>{const st=t.st||'status to confirm';
+  L.push('    • '+planName(t)+' — '+[st,t.route,t.dose,t.mgd?t.mgd+' mg/day':'',t.start?'start '+t.start:'start date not recorded',t.chgT==='none'?'no dose change since start':t.chgT?'dose '+t.chgT+(t.chg?' '+t.chg:''):'',t.ind?'indication: '+t.ind:'',t.own?'owner: '+t.own:''].filter(Boolean).join(' · '));
+  const x=[t.adv?'adverse effects: '+t.adv:'',t.ser?'serious infection / adverse effect recorded':'',t.adh?'adherence concern':'',t.flare?'flare on taper':'',t.note?'notes: '+t.note:''].filter(Boolean);if(x.length)L.push('        '+x.join(' · '));
+  const s=planSched(t,today);if(s)L.push('        '+s.what+': '+s.msg+(s.pat?' ['+s.pat+']':''));});
+ if(stop.length)L.push('    Stopped: '+stop.map(planName).join(', '));
+ if(ST.due.length){L.push('  Due now / overdue checks:');ST.due.forEach(d=>L.push('    ! '+d.t));}
+ if(ST.conf.length){L.push('  Monitoring not recorded / confirm schedule:');ST.conf.forEach(c=>L.push('    • '+c));}
+ if(B.items.length)L.push('  Baseline gaps ('+B.gaps.length+'): '+(B.gaps.length?B.gaps.map(g=>g.l).join('; '):'none, checklist complete'));
+ if(CLR.baselineDone)L.push('  Baseline tests done (ticked)');if(String(CLR.team).trim())L.push('  Responsible team: '+CLR.team);
+ if(PLAN.pend.length){L.push('  Pending results:');ST.pend.forEach(p=>L.push('    • '+(p.x.test||'test not named')+(p.x.ord?' — ordered '+p.x.ord:'')+(p.x.own?' — owner '+p.x.own:'')+' — '+p.s.msg+(p.x.act?' — action: '+p.x.act:'')));}
+ const ab=planAbn();if(ab.length){L.push('  Abnormal results (seek senior / specialist / shared-care advice):');ab.forEach(a=>L.push('    ! '+a.t));}
+ L.push('  Next monitoring date: '+ST.nextMon,'  Next eye review date: '+ST.nextEye);
+ if(ST.esc.length){L.push('  Escalation plan:');ST.esc.forEach(e=>L.push('    ! ['+e.lv.toUpperCase()+'] '+e.t));}
+ return L;}
+function planOpenCalc(card){const w=document.getElementById('calcwrap');if(w)w.open=true;const d=document.querySelector(`#calcbody details[data-card="${card}"]`);
+ if(d){d.open=true;calcRender(false);setTimeout(()=>d.scrollIntoView({behavior:'smooth',block:'start'}),60);}}
+(function(){const root=document.getElementById('txpt');
+ const onIn=e=>{const t=e.target;if(!t.classList)return;
+  if(t.classList.contains('pin')){const x=planGet(t.dataset.id);if(!x)return;x[t.dataset.f]=t.type==='checkbox'?t.checked:t.value;if(x.mig&&t.dataset.f!=='note')delete x.mig;}
+  else if(t.classList.contains('pb4')){if(t.value)PLAN.base[t.dataset.k]=t.value;else delete PLAN.base[t.dataset.k];}
+  else if(t.classList.contains('ppd')){const x=PLAN.pend.find(p=>p.id===t.dataset.id);if(!x)return;x[t.dataset.f]=t.type==='checkbox'?t.checked:t.value;}
+  else if(t.classList.contains('pmo')){const x=PLAN.mon.find(p=>p.id===t.dataset.id);if(!x)return;x[t.dataset.f]=t.value;}
+  else if(t.classList.contains('pplan')){PLAN[t.dataset.f]=t.value;}
+  else if(t.id==='pladd'){if(e.type!=='change'||!t.value)return;planAdd(t.value);planRender();}
+  else return;
+  buildSummary();};
+ root.addEventListener('input',onIn);root.addEventListener('change',onIn);
+ root.addEventListener('click',e=>{const c=e.target.closest('.txchip');if(c){planChip(c.dataset.t);planRender();buildSummary();return;}
+  const k=e.target.closest('[data-pcalc]');if(k){planOpenCalc(k.dataset.pcalc);return;}
+  const g=e.target.closest('[data-ptx]');if(g){calcOpenTx(g.dataset.ptx);return;}
+  const b=e.target.closest('button[data-pact]');if(!b)return;const a=b.dataset.pact,id=b.dataset.id;
+  const done=()=>{planRender();buildSummary();saveNow();};
+  if(a==='tdel'){const x=planGet(id);vTwoTap(b,'Tap again to remove '+(x?planName(x):'this'),()=>{PLAN.tx=PLAN.tx.filter(t=>t.id!==id);planOpen.delete(id);done();});}
+  else if(a==='padd'){PLAN.pseq=(PLAN.pseq||0)+1;PLAN.pend.push({id:'p'+PLAN.pseq,test:'',ord:todayISO(),rev:'',own:'',act:'',done:false,res:''});document.getElementById('plpend').open=true;done();}
+  else if(a==='pdel')vTwoTap(b,'Tap again to remove',()=>{PLAN.pend=PLAN.pend.filter(x=>x.id!==id);done();});
+  else if(a==='madd'){PLAN.pseq=(PLAN.pseq||0)+1;const r={id:'m'+PLAN.pseq,date:todayISO()};PMON.forEach(([k])=>r[k]='');PLAN.mon.push(r);document.getElementById('plmon').open=true;done();}
+  else if(a==='mdel')vTwoTap(b,'Tap again to remove',()=>{PLAN.mon=PLAN.mon.filter(x=>x.id!==id);done();});});
+})();
 /* ============ PHASE 2 — RIGHT / LEFT EYE OVER DATED VISITS ============
    Spec: docs/phase2-visits.md (clinician brief, 16 Dec 2026). Anonymised cases only; stays on the device unless exported.
    Blank = not recorded, never normal, absent or "no change". Only the LATEST visit feeds the differential and the
@@ -4316,7 +4768,7 @@ function p3SummaryLines(){const P=p3Analyse(),G=p3Guide(P);if(!G.rv&&!G.sc)retur
  const pend=W.filter(([k])=>!lab[k]||lab[k]==='not done').map(([,l])=>l),done=W.filter(([k])=>lab[k]&&lab[k]!=='not done').map(([k,l])=>l+' '+lab[k]);
  if(G.rv&&!Object.values(P.rv.eyes).some(o=>o.ffa&&o.ffa!=='not done'))pend.unshift('FFA');
  L.push('  Investigations: '+(done.length?'results — '+done.join('; ')+'. ':'')+(pend.length?'pending / not yet recorded — '+pend.join(', '):'key results recorded'));
- const tx=TXP_DRUGS.filter(([k])=>TXP.d[k]).map(([,l])=>l);L.push('  Treatment (current or planned): '+(tx.length?tx.join(', '):'none ticked on the Treatment tab'));
+ const tx=planActive().map(t=>planName(t)+(t.st==='planned'?' (planned)':''));L.push('  Treatment (current or planned): '+(tx.length?tx.join(', '):'none recorded on the Treatment tab'));
  const rev=['R','L'].map(e=>vRec((P.visit||{})[e],'rev')).filter(Boolean);L.push('  Review in: '+(rev.length?[...new Set(rev)].join(' / '):'not recorded'));
  return L;}
 
@@ -4579,6 +5031,7 @@ function vTwoTap(b,label,fn){if(b.dataset.sure){clearTimeout(b._t);fn();return;}
   else if(a==='vclear')vTwoTap(b,'Tap again to delete “'+caseName()+'”',()=>caseDelete(CIDX.cur));});
 })();
 visRenderEditor();visRenderList();   // the differential, alerts and Summary are computed once below
+_planReady=true;planRender();
 
 document.getElementById('footer').innerHTML='Sources: Foster CS &amp; Vitale AT, <i>Diagnosis &amp; Treatment of Uveitis</i> 2e (Tessler survey, test tables, pp.117–130); Samalia P, ch.2 in <i>Uveitis Management: A Clinical Handbook</i> (World Scientific, 2023); <i>Wills Eye Manual</i> 7e §12.1 (pp.603–606); <i>Oxford Handbook of Ophthalmology</i> 4e (pp.452–454). All in D:/ebooks. Abbreviations: AAU acute anterior uveitis · GPA granulomatosis with polyangiitis · IBD inflammatory bowel disease · TINU tubulointerstitial nephritis &amp; uveitis · VKH Vogt–Koyanagi–Harada · FHU/FUS Fuchs uveitis syndrome · PUK peripheral ulcerative keratitis. <b>Decision-support only — not a substitute for clinical assessment.</b>';
 
@@ -4602,11 +5055,11 @@ function snapshot(){const g=s=>[...document.querySelectorAll(s)];
   pb:Object.fromEntries(g('.pbsel').filter(s=>s.value).map(s=>[s.dataset.k,s.value])),
   sun:Object.fromEntries(g('.gsel').filter(s=>s.value).map(s=>[s.dataset.k,s.value])),
   crit:[...critSel],
-  txp:{d:Object.keys(TXP.d).filter(k=>TXP.d[k]),start:TXP.start,bloods:TXP.bloods},ack:[...alertAck],
+  txp:{d:Object.keys(TXP.d),start:TXP.start,bloods:TXP.bloods},plan:planPlain(),ack:[...alertAck],
   clr:Object.fromEntries(Object.keys(CLR0).filter(k=>JSON.stringify(CLR[k])!==JSON.stringify(CLR0[k])).map(k=>[k,CLR[k]])),
   calc:JSON.parse(JSON.stringify(CALC)),vis:visPlain(),
   pbf:Object.keys(PB.flags).filter(k=>PB.flags[k]),q:document.getElementById('qtext').value};}
-function snapEmpty(s){return !(s.yes.length||s.no.length||s.chips.length||s.pbf.length||s.q.trim()||Object.keys(s.num).length||Object.keys(s.sel).length||Object.keys(s.pb).length||Object.keys(s.sun||{}).length||(s.crit||[]).length||(s.txp&&(s.txp.d.length||s.txp.start||s.txp.bloods))||Object.keys(s.clr||{}).length||(s.calc&&(Object.keys(s.calc.v||{}).length||Object.keys(s.calc.first||{}).length||(s.calc.rows||[]).length))||(s.vis&&((s.vis.visits||[]).length||String(s.vis.label||'').trim())));}
+function snapEmpty(s){return !(s.yes.length||s.no.length||s.chips.length||s.pbf.length||s.q.trim()||Object.keys(s.num).length||Object.keys(s.sel).length||Object.keys(s.pb).length||Object.keys(s.sun||{}).length||(s.crit||[]).length||(s.txp&&((s.txp.d||[]).length||s.txp.start||s.txp.bloods))||(s.plan&&!planEmpty(s.plan))||Object.keys(s.clr||{}).length||(s.calc&&(Object.keys(s.calc.v||{}).length||Object.keys(s.calc.first||{}).length||(s.calc.rows||[]).length))||(s.vis&&((s.vis.visits||[]).length||String(s.vis.label||'').trim())));}
 function applySaved(s){_restoring=true;
  try{
   const fire=(el,ev)=>el.dispatchEvent(new Event(ev,{bubbles:true}));
@@ -4621,8 +5074,9 @@ function applySaved(s){_restoring=true;
   Object.entries(s.sun||{}).forEach(([k,v])=>{const e=one('.gsel[data-k="'+k+'"]');if(e){e.value=v;fire(e,'change');}});
   (s.pbf||[]).forEach(k=>{const b=one('.pbchip[data-f="'+k+'"]');if(b&&!b.classList.contains('on'))b.click();});
   if(s.crit){critSel.clear();s.crit.forEach(k=>{if(CRI[k])critSel.add(k);});renderCrit();}
-  if(s.txp){Object.keys(TXP.d).forEach(k=>delete TXP.d[k]);(s.txp.d||[]).forEach(k=>{if(TXP_DRUGS.some(d=>d[0]===k))TXP.d[k]=true;});
-   TXP.start=s.txp.start||'';TXP.bloods=s.txp.bloods||'';syncTxp();}
+  // the planner; a case saved or exported before Phase 4 has only the treatment ticks (txp): they become planner entries, nothing lost
+  if(s.plan)PLAN=planSanitize(s.plan);else if(s.txp)PLAN=planMigrate(s.txp);
+  if(s.plan||s.txp)syncTxp();
   Object.assign(CLR,CLR0);Object.entries(s.clr||{}).forEach(([k,v])=>{if(k in CLR0)CLR[k]=v;});syncClr();
   if(s.q){document.getElementById('qtext').value=s.q;quickAnalyse();}
   calcRestore(s.calc||{});
