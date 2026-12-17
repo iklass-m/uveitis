@@ -59,6 +59,21 @@ h2.sys{font-variant:small-caps;letter-spacing:.06em;font-size:19px;color:var(--i
   color:var(--ink2);border-radius:20px;padding:3px 12px;cursor:pointer}
 .tbtn.yes.on{background:var(--rust);border-color:var(--rust);color:#fff}
 .tbtn.no.on{background:var(--ink);border-color:var(--ink);color:#fff}
+/* Phase 6: Yes / No / Not asked; Checked-absent chips; the prompt, uncertainty, conflicts and must-not-miss at the top of the differential */
+.tbtn.na{font-size:11px;border-style:dashed}.tbtn.na.on{background:#e7ddc4;border-color:var(--ink2);border-style:solid;color:var(--ink)}
+@media(max-width:600px){.qhead{flex-wrap:wrap}.toggle{flex:1 1 100%;justify-content:flex-end}}
+.eg-abs{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:0 12px 9px}.eg-abs .eal{font-size:11.5px;color:var(--ink2);font-style:italic}
+.eabs{font-family:inherit;font-size:12px;border:1px dashed var(--ink2);background:transparent;color:var(--ink2);border-radius:16px;padding:4px 11px;cursor:pointer}
+.eabs.on{background:var(--ink);border:1px solid var(--ink);color:#fff}
+.p6box{margin:6px 0 4px}#p6side{padding:4px 10px 2px}#p6side:empty{display:none}
+.p6ask{display:block;width:100%;text-align:left;font-family:inherit;font-size:13.5px;line-height:1.35;background:#fff8ea;border:1px solid var(--rust);border-left:4px solid var(--rust);border-radius:7px;padding:8px 11px;margin:5px 0;color:var(--ink);cursor:pointer}
+.p6ask .p6go{color:var(--rust);font-weight:bold}
+.p6unc{font-size:12.5px;color:var(--ink2);font-style:italic;margin:4px 0}
+.p6conf{font-size:13px;line-height:1.35;background:#fbe9e4;border:1px solid var(--rust);border-radius:7px;padding:7px 10px;margin:5px 0;color:var(--ink)}
+.mnm{border:1px solid var(--line);border-radius:7px;background:var(--paper2);padding:5px 10px;margin:6px 0;font-size:12.5px;line-height:1.35}
+.mnm-h{font-variant:small-caps;letter-spacing:.04em;color:var(--rust);font-size:13px}.mnm-row{margin:3px 0}.mnm-r{color:var(--ink2)}.mnm-t{color:var(--ink2)}.mnm-x .mnm-n{text-decoration:line-through}
+.qna{font-size:12.5px;color:var(--ink2);margin-top:2px}.qna summary{cursor:pointer;color:var(--ink2)}
+.p6flash{outline:3px solid var(--rust);outline-offset:2px}
 
 .drill{display:none;padding:0 13px 13px;border-top:1px dashed var(--line)}
 .q.pos .drill{display:block}
@@ -285,6 +300,7 @@ body.onquick .mobjump{display:none!important}
   .toggle{gap:8px}
   .tbtn{min-width:58px;min-height:44px;font-size:15px;padding:8px 16px}
   .echip,.pbchip,.qpick{min-height:44px;font-size:15px;padding:9px 14px}
+  .eabs{min-height:40px;font-size:14px;padding:7px 12px}.tbtn.na{font-size:13px;min-width:0;padding:8px 10px}.p6ask{font-size:15px;min-height:44px}
   .fnum,.fsel,.funit,.pbsel,.gsel{min-height:44px;font-size:16px}
   .fnum{width:112px}
   .controls button,.sumbtn{min-height:44px;font-size:15px;padding:9px 16px}
@@ -542,7 +558,7 @@ body.hasalerts{padding-bottom:max(140px,calc(var(--gdb,0px) + 76px))}
     <div id="v-hx" class="view on"></div>
     <div id="v-ros" class="view"></div>
     <div id="v-exam" class="view">
-      <div class="hint"><b>What you see at the slit lamp.</b> Tap the findings present. Each one is a discriminating sign — the panel updates the differential and, where a sign is near-specific (mutton-fat KP, sectoral iris atrophy, mobile hypopyon), tells you what it points to and why. Work anterior → posterior.</div>
+      <div class="hint"><b>What you see at the slit lamp.</b> Tap the findings present. Under the key ones, <i>Checked, absent</i> records that you looked and it is not there; anything left blank counts as not assessed, never as absent. Each one is a discriminating sign — the panel updates the differential and, where a sign is near-specific (mutton-fat KP, sectoral iris atrophy, mobile hypopyon), tells you what it points to and why. Work anterior → posterior.</div>
       <div class="examgrp" id="sunbox">
         <div class="eg-h">Grading &amp; description (SUN)</div>
         <div class="eg-note">Record these the same way every visit — a two-step change is what counts as better or worse. They go into the Summary.</div>
@@ -629,6 +645,7 @@ body.hasalerts{padding-bottom:max(140px,calc(var(--gdb,0px) + 76px))}
     <div class="panel">
       <h3>Working differential</h3>
       <div class="count-note" id="flagnote">Nothing flagged yet.</div>
+      <div id="p6side"></div>
       <div id="dxlist"><div class="empty">Flag findings in History, ROS, Eye signs or Imaging, or enter results, and the likely diagnoses rank here.</div></div>
       <div class="legend">Bars = weight of the findings each diagnosis explains: specific findings count for more, and rare diagnoses need more evidence. A prompt, not a probability.</div>
     </div>
@@ -2013,7 +2030,7 @@ function interpret(){
      "QuantiFERON has Se ~64%, Sp ~99%. In a low-prevalence setting its PPV for tubercular uveitis approaches 100% WHEN SUN clinical criteria are met, but ~0% when they are not — so anchor it to the phenotype. It cannot distinguish latent from active; involve TB services before ATT.",
      "Kurup/Agrawal meta-analysis; SUN TB criteria 2021");
  } else if(igra==="negative"){
-   push("TB","unlikely","IGRA negative — less likely, not excluded.",
+   push("TB","unlikely","IGRA negative — less likely; does not exclude ocular TB.",
      "With Se only ~64%, a negative IGRA still misses about a third of tubercular uveitis, especially with endemic exposure. Down-rank but don't discard if the eye looks tubercular.","Kurup/Agrawal meta-analysis");
  } else if(igra==="indeterminate"){
    push("TB","live","Indeterminate IGRA — repeat.","Often technical or from immunosuppression; repeat and correlate.","Standard practice");
@@ -2745,7 +2762,7 @@ function renderQ(container,data,prefix){
      const id=prefix+gi+'_'+ii; qDx[id]=it.dx||[]; qText[id]=it.q; qTests[id]=it.tests||[];
      const card=document.createElement('div');card.className='q';card.id=id;
      let html=`<div class="qhead"><div class="qtxt">${it.q}</div>
-       <div class="toggle"><button class="tbtn yes" data-a="yes">Yes</button><button class="tbtn no" data-a="no">No</button></div></div>
+       <div class="toggle" role="group" aria-label="Answer"><button class="tbtn yes" data-a="yes" aria-pressed="false">Yes</button><button class="tbtn no" data-a="no" aria-pressed="false">No</button><button class="tbtn na on" data-a="na" aria-pressed="true">Not asked</button></div></div>
        <div class="drill"><h4>Ask next — step by step</h4><ul>${it.fu.map(x=>`<li>${x}</li>`).join('')}</ul>`;
      if(it.exam)html+=`<h4>Examine on the body</h4><ul>${it.exam.map(x=>`<li>${x}</li>`).join('')}</ul>`;
      if(it.eye)html+=`<h4>Expect in the eye</h4><ul>${it.eye.map(x=>`<li>${x}</li>`).join('')}</ul>`;
@@ -2754,9 +2771,12 @@ function renderQ(container,data,prefix){
      html+=`</div>`;
      card.innerHTML=html;
      card.querySelectorAll('.tbtn').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();
-       const a=b.dataset.a,yes=card.querySelector('.yes'),no=card.querySelector('.no');
-       if(a==='yes'){const on=yes.classList.toggle('on');no.classList.remove('on');card.classList.toggle('pos',on);on?flagged.add(id):flagged.delete(id);}
-       else{const on=no.classList.toggle('on');yes.classList.remove('on');card.classList.remove('pos');flagged.delete(id);}
+       // Phase 6: Yes / No / Not asked (default). Tapping the lit answer again goes back to Not asked.
+       const a=b.dataset.a;
+       if(a==='yes'){const on=!flagged.has(id);on?flagged.add(id):flagged.delete(id);denied.delete(id);card.classList.toggle('pos',on);}
+       else if(a==='no'){const on=!denied.has(id);on?denied.add(id):denied.delete(id);flagged.delete(id);card.classList.remove('pos');}
+       else{flagged.delete(id);denied.delete(id);card.classList.remove('pos');}
+       p6SyncQ(card);
        card.classList.toggle('yesq',flagged.has(id));
        recompute();}));
      card.querySelector('.qhead').addEventListener('click',()=>card.classList.toggle('pos'));
@@ -2769,6 +2789,261 @@ function renderQ(container,data,prefix){
 }
 renderQ(document.getElementById('v-hx'),HX,'h');
 renderQ(document.getElementById('v-ros'),ROS,'r');
+
+/* ============ PHASE 6 — ABSENT vs NOT ASSESSED (spec docs/phase6-absent-vs-not-assessed.md, clinician brief 17 Dec 2026) ============
+   Every key finding has three states: present / absent (explicitly recorded) / not assessed (blank, the default and what old cases open with).
+   - Present: the existing weights, unchanged.
+   - Absent: lowers only the diagnoses that expect that finding (ag), modestly, and never by more than half of that diagnosis's own evidence;
+     an absent finding never excludes anything. "Excluded" stays only where an existing Results rule already says so, with its reason.
+   - Not assessed: no weight. It feeds the "ranking is provisional" line, the "not yet assessed" lists and the one ask/check-next prompt.
+   - Present and absent for the same finding = a conflict prompt; the present finding is used until the clinician corrects one (sensitive).
+     Visits are eye-specific: absent in one eye never changes the other eye, and present in one eye with absent in the other is not a conflict.
+   rel = how strongly the finding separates each diagnosis (judgement, used only to choose what to ask next and what to list as not assessed).
+   Must-not-miss conditions stay visible in their own panel whenever the pattern or the uncertainty warrants, even if ranked lower. */
+const denied=new Set();      // History / ROS questions answered "No" (explicitly absent); "Yes" answers stay in `flagged`
+const examAbs=new Set();     // Eye signs / Imaging findings recorded "absent" (keys of P6F)
+const p6g=(x,k)=>{const v=(x||{})[k];return v===undefined||v===''||v==='not assessed'?null:v;};
+const P6F=[
+ // ---- bedside examination ----
+ {k:'vit',l:'Vitreous cells / haze',no:'no vitritis',kind:'exam',ask:'check vitreous cells and haze',ar:['eye',7],
+  rel:{toxoplasma:3,lymphoma:3,endophthalmitis:3,"pars planitis":3,ARN:2,sarcoid:1,birdshot:1,CMV:1,VZV:1,PIC:1,MEWDS:1,Fuchs:1,"HLA-B27":1,Posner:1,"Behçet":1},
+  ag:{toxoplasma:2,ARN:2,lymphoma:2,endophthalmitis:2,"pars planitis":2},   // the weights "no vitritis" always had in Quick DDx
+  tp:['vitritis','dense vitritis','sheets of vitreous cells','glass-wool vitreous','snowballs / snowbanking','string-of-pearls','intermediate uveitis','panuveitis'],tn:['vitritis'],
+  cp:['7_0','7_1','7_3','7_4'],cn:['7_2'],sun:'haze',
+  v:x=>{const c=p6g(x,'vcells'),h=p6g(x,'haze');if((c&&c!=='0')||(h&&!/^0 /.test(h)))return 'p';if(c==='0'||(h&&/^0 /.test(h)))return 'a';return null;}},
+ {k:'ret',l:'Retinitis',no:'no retinitis',kind:'exam',ask:'look for retinitis (white necrotic retina, haemorrhage)',ar:['eye',8],
+  rel:{ARN:3,CMV:3,toxoplasma:3,VZV:2,syphilis:1,HSV:1,"Behçet":1},ag:{ARN:1.5,CMV:1.5,VZV:1,toxoplasma:1},
+  tp:['retinitis','peripheral confluent retinitis','satellite to a scar','haemorrhagic / granular retinitis','outer-retinal necrosis','PORN','fluffy lesion'],tn:['retinitis'],
+  cp:['8_0','8_1','8_2','i0_3'],v:x=>x.ret==='present'?'p':x.ret==='absent'?'a':null},
+ {k:'vasc',l:'Retinal vessels (sheathing, leakage, occlusion)',no:'no vasculitis / sheathing',kind:'exam',ask:'look for vessel sheathing, leakage or occlusion',ar:['eye',8],
+  rel:{"Behçet":3,sarcoid:2,TB:2,Susac:2,FBA:2,Eales:2,SLE:1,MS:1,"pars planitis":1},ag:{"Behçet":.5},
+  tp:['retinal vasculitis','occlusive vasculitis','candle-wax drippings','frosted-branch angiitis','fern-like FA leakage','branch retinal artery occlusion','Susac','IRVAN','Eales'],tn:['retinal vasculitis'],
+  cp:['8_3','8_4','i1_0','i1_1','i1_2'],v:x=>(x.vasc==='present'||x.rvOcc==='yes'||(x.rvSig||[]).length)?'p':x.vasc==='absent'?'a':null},
+ {k:'hyp',l:'Hypopyon',no:'no hypopyon',kind:'exam',ask:'check for a hypopyon',ar:['eye',2],
+  rel:{endophthalmitis:3,"Behçet":2,"HLA-B27":1,lymphoma:1},ag:{endophthalmitis:.5,"Behçet":.25},
+  tp:['hypopyon'],tn:['hypopyon'],cp:['2_0','2_1'],v:x=>/^present/.test(x.hyp||'')?'p':x.hyp==='absent'?'a':null},
+ {k:'kp',l:'KP type (fine or mutton-fat)',no:'no mutton-fat KP',kind:'exam',ask:'check the KP type (fine or mutton-fat) and look for iris nodules',ar:['eye',0],
+  rel:{sarcoid:2,TB:2,syphilis:2,"HLA-B27":2,Fuchs:2,VKH:1,sympathetic:1,HSV:1,"Behçet":1},ag:{sarcoid:.5,TB:.25},
+  tp:['granulomatous / mutton-fat KP'],tn:['granulomatous / mutton-fat KP'],to:['non-granulomatous','stellate KP'],cp:['0_0'],co:['0_1','0_2'],
+  v:x=>x.kp==='mutton-fat / granulomatous'?'p':x.kp==='none'?'a':(x.kp==='fine'||x.kp==='stellate')?'o':null},
+ {k:'nod',l:'Iris nodules',no:'no iris nodules',kind:'exam',ask:'look for iris nodules (Koeppe / Busacca)',ar:['eye',3],
+  rel:{sarcoid:2,TB:1,syphilis:1},ag:{sarcoid:.25},tp:['iris nodules'],tn:['iris nodules'],cp:['3_2','3_3']},
+ {k:'het',l:'Heterochromia',no:'no heterochromia',kind:'exam',ask:'look for heterochromia',ar:['eye',3],
+  rel:{Fuchs:3},ag:{Fuchs:.25},tp:['heterochromia'],tn:['heterochromia'],cp:['3_0']},
+ {k:'iratr',l:'Iris atrophy',no:'no iris atrophy',kind:'exam',ask:'look for sectoral iris atrophy (transillumination)',ar:['eye',3],
+  rel:{HSV:2.5,VZV:2.5,Fuchs:1},ag:{HSV:.25,VZV:.25},tp:['iris atrophy'],tn:['iris atrophy'],cp:['3_1']},
+ {k:'syn',l:'Posterior synechiae',no:'no synechiae',kind:'exam',ask:'look for posterior synechiae',
+  rel:{Fuchs:2,Posner:2,"HLA-B27":1,sarcoid:1,JIA:1},ag:{},tp:['posterior synechiae'],tn:['posterior synechiae'],cp:['4_0'],cn:['4_1'],
+  v:x=>/^posterior/.test(x.syn||'')?'p':x.syn==='none'?'a':x.syn==='peripheral anterior'?'o':null},
+ {k:'iop',l:'IOP',no:'IOP normal',kind:'exam',ask:'measure the IOP',ar:['eye',5],
+  rel:{Posner:3,HSV:2,VZV:2,CMV:1,Fuchs:1},ag:{Posner:1.5,HSV:.25,VZV:.25},
+  tp:['raised IOP','glaucomatocyclitic crisis'],tn:['raised IOP'],cp:['5_0'],v:x=>{const i=vNum(x,'iop');return i===null||isNaN(i)?null:i>21?'p':'a';}},
+ {k:'cmo',l:'Macular oedema (CMO)',no:'no CMO',kind:'exam',ask:'check the macula (OCT) for CMO',ar:['img',0],
+  rel:{"pars planitis":2,birdshot:2,sarcoid:1,lymphoma:1,"HLA-B27":1},ag:{"pars planitis":1,birdshot:.5},   // the weights "no CMO" always had
+  tp:['macular oedema'],tn:['macular oedema'],cp:['i0_9'],v:x=>x.cmo==='present'?'p':x.cmo==='absent'?'a':null},
+ {k:'srd',l:'Serous retinal detachment',no:'no serous RD',kind:'exam',ask:'look for a serous retinal detachment (OCT)',ar:['eye',9],
+  rel:{VKH:3,sympathetic:2,scleritis:2},ag:{VKH:1},tp:['serous RD'],tn:['serous RD'],cp:['9_2','i0_2','i1_3','i4_1'],v:x=>x.srd==='present'?'p':x.srd==='absent'?'a':null},
+ {k:'chg',l:'Choroidal granuloma / choroiditis',no:'no choroidal lesions',kind:'exam',ask:'look for choroidal granulomas or choroiditis',ar:['eye',9],
+  rel:{TB:2,sarcoid:2,syphilis:1},ag:{},tp:['choroidal granuloma','multifocal choroiditis'],tn:['choroidal granuloma'],cp:['9_1','i0_7','i0_8'],
+  v:x=>x.chor==='present'?'p':x.chor==='absent'?'a':null},
+ {k:'scpain',l:'Pain severity and globe tenderness',no:'no deep pain or tenderness',kind:'exam',ask:'ask about pain severity (deep, boring, waking at night) and check globe tenderness',
+  rel:{sclant:3,episcl:3,sclnec:2,scleritis:2,sclinf:1},ag:{},go:['visits','scPain'],
+  v:x=>{const p=p6g(x,'scPain'),t=p6g(x,'scTend'),n=p6g(x,'scNight');if(p==='severe, deep / boring'||p==='moderate'||t==='yes'||n==='yes')return 'p';if(p||t==='no')return 'a';return null;}},
+ // ---- bedside history (History / Review of systems; Yes / No / Not asked) ----
+ {k:'back',l:'Inflammatory back pain',no:'no inflammatory back pain',kind:'hx',ask:'ask about inflammatory back pain (morning stiffness that eases with movement)',
+  rel:{"HLA-B27":3,IBD:1,reactive:1},ag:{"HLA-B27":.75},tp:['inflammatory back pain'],tn:['inflammatory back pain'],hx:['r1_0']},
+ {k:'pso',l:'Psoriasis',no:'no psoriasis',kind:'hx',ask:'ask about psoriasis (skin, scalp, nails)',rel:{"HLA-B27":1,reactive:1},ag:{"HLA-B27":.25},tp:['psoriasis'],tn:['psoriasis'],hx:['r2_3']},
+ {k:'bowel',l:'Bowel symptoms (IBD)',no:'no bowel symptoms',kind:'hx',ask:'ask about chronic diarrhoea or blood in the stool',rel:{IBD:3,"HLA-B27":1,Whipple:1},ag:{IBD:.75},
+  tp:['bowel symptoms / IBD'],tn:['bowel symptoms / IBD'],hx:['r4_0'],bs:'bowel symptoms / IBD'},
+ {k:'ureth',l:'Urethritis or diarrhoea before the eye',no:'no urethritis',kind:'hx',ask:'ask about urethritis or diarrhoea in the weeks before',rel:{reactive:3,"HLA-B27":1},ag:{reactive:.75},
+  tp:['urethritis / STI'],tn:['urethritis / STI'],hx:['r5_1']},
+ {k:'oral',l:'Recurrent mouth ulcers',no:'no mouth ulcers',kind:'hx',ask:'ask about recurrent mouth ulcers',rel:{"Behçet":3,IBD:1},ag:{"Behçet":1},tp:['oral ulcers'],tn:['oral ulcers'],hx:['r3_0'],bs:'oral ulcers'},
+ {k:'genu',l:'Genital ulcers',no:'no genital ulcers',kind:'hx',ask:'ask about genital ulcers',rel:{"Behçet":2,syphilis:1},ag:{"Behçet":.25},tp:['genital ulcers'],tn:['genital ulcers'],hx:['r3_1'],bs:'genital ulcers'},
+ {k:'rash',l:'Rash (palms / soles)',no:'no rash',kind:'hx',ask:'ask about and look for a rash, especially on the palms and soles',rel:{syphilis:2,SLE:1},ag:{syphilis:.25},
+  tp:['palm/sole rash','rash'],tn:['palm/sole rash','rash'],bs:'rash (palms / soles)',go:['quick']},
+ {k:'joint',l:'Arthritis / joint pain',no:'no arthritis',kind:'hx',ask:'ask about joint pain or swelling (arthritis pattern)',rel:{JIA:2,"HLA-B27":1,reactive:1,RA:1,sarcoid:1},ag:{JIA:.25},
+  tp:['arthritis'],tn:['arthritis'],hx:['r1_1'],bs:'joint pain / arthritis'},
+ {k:'chest',l:'Chest symptoms (cough, breathlessness)',no:'no chest symptoms',kind:'hx',ask:'ask about cough or breathlessness',rel:{sarcoid:2,TB:2},ag:{sarcoid:.25,TB:.25},
+  tp:['chest symptoms / lymphadenopathy'],tn:['chest symptoms / lymphadenopathy'],hx:['r6_0'],bs:'cough / chest disease'},
+ {k:'hear',l:'Hearing loss / tinnitus',no:'no hearing loss or tinnitus',kind:'hx',ask:'ask about hearing loss, tinnitus or vertigo',rel:{Susac:3,VKH:2,Cogan:3,sympathetic:1},ag:{Susac:.5,VKH:.5,Cogan:1},
+  tp:['tinnitus / hearing loss'],tn:['tinnitus / hearing loss'],hx:['r8_0'],bs:'hearing loss / tinnitus'},
+ {k:'brain',l:'Headache, confusion or other neurology',no:'no headache or confusion',kind:'hx',ask:'ask about new headache, confusion, memory change or other neurology',rel:{Susac:3,lymphoma:2,VKH:2,MS:1},ag:{Susac:.25,VKH:.25},
+  tp:['encephalopathy','neuro-cognitive change','headache / meningism'],tn:['encephalopathy','neuro-cognitive change','headache / meningism'],hx:['r9_2'],bs:'encephalopathy / confusion / new headache'},
+ {k:'immuno',l:'Immunosuppression / HIV',no:'not immunosuppressed',kind:'hx',ask:'ask about immunosuppression, HIV risk or a transplant',rel:{CMV:3,candida:2,toxoplasma:1,VZV:1,ARN:1},ag:{CMV:1},
+  tp:['immunosuppressed','HIV'],tn:['immunosuppressed','HIV'],hx:['h3_2','r12_0'],bs:'immunocompromised / HIV risk'},
+ {k:'surg',l:'Eye surgery, injection or injury',no:'no eye surgery or injection',kind:'hx',ask:'ask about recent eye surgery, injection or injury',rel:{endophthalmitis:3,"P.acnes":3,sympathetic:2,"lens-induced":1},ag:{endophthalmitis:.5,"P.acnes":1},
+  tp:['recent eye surgery','eye trauma'],tn:['recent eye surgery'],hx:['h5_0']},
+ {k:'tbx',l:'TB exposure / endemic origin',no:'no TB exposure',kind:'hx',ask:'ask about TB contact, past TB, or birth / travel in an endemic area',rel:{TB:2},ag:{TB:.25},
+  tp:['TB exposure / endemic origin'],tn:['TB exposure / endemic origin'],hx:['h6_3']},
+ // ---- tests (scored by the Results interpreter, within each test's limits; listed here so they can be "not yet done") ----
+ {k:'trep',l:'Treponemal syphilis test',kind:'test',lid:'trep',ask:'send treponemal syphilis serology (with an RPR)',rel:{syphilis:3},tp:['positive syphilis serology'],
+  lab:()=>lab.trep==='reactive'?'p':lab.trep==='non-reactive'?'a':null},
+ {k:'igra',l:'IGRA',kind:'test',lid:'igra',ask:'request an IGRA and chest imaging',rel:{TB:3},tp:['positive IGRA'],
+  lab:()=>lab.igra==='positive'?'p':lab.igra==='negative'?'a':lab.igra==='indeterminate'?'o':null},
+ {k:'cxr',l:'Chest imaging',kind:'test',lid:'cxr',ask:'request chest imaging',rel:{sarcoid:2,TB:2},lab:()=>lab.cxr==='hilar nodes'?'p':lab.cxr==='normal'?'a':lab.cxr==='other abnormal'?'o':null},
+ {k:'ace',l:'ACE / lysozyme / sIL-2R',kind:'test',lid:'ace',ask:'request ACE, lysozyme and sIL-2R',rel:{sarcoid:1},tp:['raised ACE / lysozyme / sIL-2R'],
+  lab:()=>{const a=typeof num.ace==='number'&&!isNaN(num.ace)?num.ace:null,el=lab.lyso==='elevated'||lab.sil2r==='elevated';
+   return (a!==null&&a>52)||el?'p':(a!==null||lab.lyso==='normal'||lab.sil2r==='normal')?'a':null;}},
+ {k:'b27',l:'HLA-B27',kind:'test',lid:'b27',ask:'request HLA-B27',rel:{"HLA-B27":2},tp:['HLA-B27'],lab:()=>lab.b27==='positive'?'p':lab.b27==='negative'?'a':null},
+ {k:'a29',l:'HLA-A29',kind:'test',lid:'hlaa29',ask:'request HLA-A29',rel:{birdshot:3},tp:['HLA-A29'],lab:()=>lab.hlaa29==='positive'?'p':lab.hlaa29==='negative'?'a':null},
+ {k:'toxo',l:'Toxoplasma serology',kind:'test',lid:'toxo',ask:'request toxoplasma serology',rel:{toxoplasma:2},lab:()=>lab.toxo==='negative'?'a':(lab.toxo&&lab.toxo!=='not done')?'p':null},
+ {k:'pcr',l:'Aqueous PCR (HSV, VZV, CMV, toxoplasma)',kind:'test',lid:'pcr',ask:'arrange an aqueous tap for PCR (HSV, VZV, CMV, toxoplasma)',rel:{ARN:3,CMV:3,VZV:2,HSV:2,toxoplasma:1},
+  lab:()=>/\+$/.test(lab.pcr||'')?'p':lab.pcr==='negative'?'a':null},
+ {k:'hiv',l:'HIV test',kind:'test',lid:'hiv',ask:'offer an HIV test',rel:{HIV:2,CMV:2,syphilis:1},lab:()=>lab.hiv==='positive'?'p':lab.hiv==='negative'?'a':null}
+];
+const P6K=Object.fromEntries(P6F.map(f=>[f.k,f]));
+const P6TN=new Set(P6F.flatMap(f=>f.tn||[]));          // typed negatives that now count as "absent"
+const P6MNM=[['syph','Syphilis',['syphilis']],['tb','Tuberculosis',['TB']],['viral','Viral retinitis / ARN',['ARN','CMV','VZV']],['endo','Endophthalmitis',['endophthalmitis','candida']],
+ ['lym','Intraocular lymphoma',['lymphoma']],['scl','Necrotising / infectious scleritis',['sclnec','sclinf']],['occ','Occlusive vasculitis / ischaemia',[]],['susac','Susac syndrome',['Susac']]];
+const P6MNMDX=new Set(P6MNM.flatMap(m=>m[2]));
+const p6Name=d=>(DXMETA[d]||{}).name||d;
+const p6Plain=t=>{const d=document.createElement('div');d.innerHTML=String(t);return d.textContent;};
+const p6EyeT=e=>e==='R'?'right eye':'left eye';
+/* the state of every key finding, read from every place it can be recorded */
+function p6State(){
+ const qk=window._quick||{},seen=qk.seen||[],tpos=l=>seen.some(([s,n])=>n===0&&s===l),tneg=l=>seen.some(([s,n])=>n>0&&s==='no '+l);
+ const v=(typeof VIS!=='undefined'&&VIS&&VIS.visits&&VIS.visits.length)?visLatest():null,bs=v?((v.B||{}).bSys||[]):[];
+ const S={};
+ P6F.forEach(f=>{const P=[],A=[],O=[],E={};
+  (f.tp||[]).forEach(l=>{if(tpos(l))P.push({t:'“'+l+'”',tab:'quick'});});
+  (f.tn||[]).forEach(l=>{if(tneg(l))A.push({t:'“no '+l+'”',tab:'quick'});});
+  (f.to||[]).forEach(l=>{if(tpos(l))O.push({t:'“'+l+'”',tab:'quick'});});
+  (f.hx||[]).forEach(id=>{const tb=id[0]==='h'?'hx':'ros';if(flagged.has(id))P.push({t:shortQ(qText[id])+' — Yes',tab:tb});if(denied.has(id))A.push({t:shortQ(qText[id])+' — No',tab:tb});});
+  const ch=(ids,arr)=>(ids||[]).forEach(id=>{if(examSel.has(id))arr.push({t:examMeta[id].t,tab:examMeta[id].src==='img'?'img':'exam'});});
+  ch(f.cp,P);ch(f.cn,A);ch(f.co,O);
+  if(examAbs.has(f.k))A.push({t:f.no+' (recorded absent)',tab:f.ar&&f.ar[0]==='img'?'img':'exam'});
+  if(f.sun&&sunVal[f.sun])(/^0 /.test(sunVal[f.sun])?A:P).push({t:'Vitreous haze graded '+sunVal[f.sun].split(' ')[0],tab:'exam'});
+  if(v&&f.v)['R','L'].forEach(e=>{const r=f.v(v[e]||{});if(!r)return;E[e]=r;
+   (r==='p'?P:r==='a'?A:O).push({t:f.l+' '+(r==='p'?'present':r==='a'?'absent':'recorded')+', '+p6EyeT(e),tab:'visits',e});});
+  if(f.bs&&bs.includes(f.bs))P.push({t:f.bs,tab:'visits'});
+  if(f.lab){const r=f.lab();if(r)(r==='p'?P:r==='a'?A:O).push({t:f.l+': '+(f.k==='ace'?'recorded':lab[f.lid]),tab:'labs'});}
+  // a conflict = the same finding recorded present and absent (one eye present and the other eye absent is not a conflict)
+  const conflict=P.some(p=>A.some(a=>!(p.e&&a.e&&p.e!==a.e)));
+  S[f.k]={f,st:conflict?'c':P.length?'p':A.length?'a':O.length?'o':'na',P,A,O,E};});
+ return S;}
+const p6Src=i=>i.t+' ('+(ATAB[i.tab]||i.tab)+')';
+/* key not-yet-assessed discriminators for one diagnosis (bedside first) */
+function p6NA(E,d,max){return Object.values(E.p6).filter(s=>s.st==='na'&&(s.f.rel[d]||0)>=(s.f.kind==='test'?3:2))
+ .sort((a,b)=>((a.f.kind==='test')-(b.f.kind==='test'))||(b.f.rel[d]-a.f.rel[d])).slice(0,max||4).map(s=>s.f);}
+/* "ranking is provisional": key bedside discriminators of the leading diagnoses still not assessed */
+function p6Unc(E){const top=E.rows.slice(0,3).map(r=>r[0]),m=new Map();let strong=false;
+ top.forEach((d,i)=>Object.values(E.p6).forEach(s=>{if(s.st!=='na'||s.f.kind==='test')return;const r=s.f.rel[d]||0;if(r>=2)m.set(s.f.k,s.f);if(r>=3&&i===0)strong=true;}));
+ return (m.size>=2||strong)?[...m.values()].sort((a,b)=>Math.max(...top.map(d=>b.rel[d]||0))-Math.max(...top.map(d=>a.rel[d]||0))):[];}
+function p6UncText(U){return U.length?'Ranking is provisional — key findings not assessed: '+U.slice(0,4).map(f=>f.l).join('; ')+'.':'';}
+/* the one ask / check-next prompt: the missing item that best separates the leading diagnoses and any must-not-miss condition in play */
+function p6Next(E){const rows=E.rows;if(!rows.length)return null;
+ // candidates: the top three, and any must-not-miss diagnosis ranked in the top six; each weighted by its score relative to the leader
+ const top=rows[0][1],C=rows.slice(0,3).map(r=>({d:r[0],w:r[1]/top}));
+ rows.slice(3,6).forEach(r=>{if(P6MNMDX.has(r[0]))C.push({d:r[0],w:r[1]/top});});
+ const na=Object.values(E.p6).filter(s=>s.st==='na').map(s=>s.f),isNA=k=>na.some(f=>f.k===k),has=d=>C.some(c=>c.d===d);
+ const mk=(f,X,Y,txt)=>({f,X,Y,text:txt||('Ask/check next: '+f.ask+', because it separates '+p6Name(X)+' from '+(Y?p6Name(Y):'the other diagnoses listed')+'.')});
+ // safety-first priorities from the brief: an arterial occlusion asks hearing and brain symptoms (Susac); a red eye asks pain and tenderness before episcleritis is favoured
+ if(has('Susac')&&(isNA('hear')||isNA('brain'))){const o=C.find(c=>c.d!=='Susac');
+  return mk(P6K[isNA('hear')?'hear':'brain'],'Susac',o&&o.d,'Ask/check next: hearing loss, tinnitus or vertigo, and new headache, confusion or other neurology, because it separates Susac syndrome from '+(o?p6Name(o.d):'other causes of retinal artery occlusion')+'.');}
+ if((has('episcl')||has('sclant'))&&isNA('scpain'))return mk(P6K.scpain,'sclant','episcl');
+ let best=null;const pts=C.length>1?C:C.concat([{d:null,w:.5}]);
+ na.forEach(f=>{let v=0,X=null,Y=null;
+  pts.forEach(a=>pts.forEach(b=>{if(a===b||!a.d)return;const ra=f.rel[a.d]||0,rb=b.d?(f.rel[b.d]||0):0;if(ra<=rb)return;
+   const val=(ra-rb)*Math.sqrt(a.w*b.w)*(P6MNMDX.has(a.d)||P6MNMDX.has(b.d)?1.2:1);if(val>v){v=val;X=a.d;Y=b.d;}}));
+  v*=f.kind==='test'?.6:1;   // bedside history and examination before tests
+  if(v>0&&(!best||v>best.v))best={v,f,X,Y};});
+ return best?mk(best.f,best.X,best.Y):null;}
+/* conflicts: never cancelled silently */
+function p6Conflicts(E){return Object.values(E.p6).filter(s=>s.st==='c').map(s=>({f:s.f,
+ text:'Conflict: '+s.f.l+' is recorded as present ('+s.P.map(p6Src).join('; ')+') and as absent ('+s.A.map(p6Src).join('; ')+'). Check and correct one; until then the present finding is used.'}));}
+/* explicitly absent findings, for the Summary and clinician outputs */
+function p6AbsentList(E){const L=Object.values(E.p6).filter(s=>s.st==='a').map(s=>s.f.l+' — absent: '+s.A.map(p6Src).join('; '));
+ // other History / ROS questions answered No (not key discriminators, no weight, but explicitly recorded)
+ const keyHx=new Set(P6F.flatMap(f=>f.hx||[]));
+ [...denied].filter(id=>!keyHx.has(id)).forEach(id=>L.push(shortQ(qText[id])+' — No ('+(id[0]==='h'?'History':'Review of systems')+')'));
+ return L;}
+function p6NAList(E){const m=new Map();E.rows.slice(0,3).forEach(([d])=>p6NA(E,d,5).forEach(f=>{if(!m.has(f.k))m.set(f.k,{f,d:[]});m.get(f.k).d.push(p6Name(d));}));
+ [...P6MNMDX].filter(d=>(E.pre[d]||0)>0&&!E.excl[d]).forEach(d=>p6NA(E,d,2).forEach(f=>{if(!m.has(f.k))m.set(f.k,{f,d:[]});if(!m.get(f.k).d.includes(p6Name(d)))m.get(f.k).d.push(p6Name(d));}));
+ return [...m.values()].map(({f,d})=>f.l+' (for '+d.join(', ')+')');}
+/* must-not-miss panel: kept visible when the pattern or the uncertainty warrants, even if ranked lower */
+function p6Mnm(E){const al=_alertsReady?computeAlerts():[],aid=new Set(al.map(a=>a.id)),rank=d=>E.rows.findIndex(r=>r[0]===d),S=E.p6;
+ const anyData=E.rows.length>0||al.length>0;if(!anyData)return [];
+ const out=[];
+ P6MNM.forEach(([k,n,dxs])=>{const inPlay=dxs.some(d=>(E.pre[d]||0)>0),notes=[];
+  let show=inPlay,alertOn={viral:aid.has('retinitis'),endo:aid.has('endophthalmitis'),lym:aid.has('lymphoma'),scl:aid.has('scleritis-urgent'),occ:aid.has('ischaemic-vasculitis'),susac:aid.has('susac')}[k]||false;
+  if(alertOn){show=true;notes.push('safety alert active');}
+  if(k==='syph'){const rprT=titre(lab.rpr||'not done');show=show||E.rows.length>0;   // mimics any uveitis
+   if(lab.trep==='non-reactive')notes.unshift('treponemal test non-reactive: '+(E.excl.syphilis?'excluded by the Results rule (treponemal tests stay reactive for life after infection)':'strongly lowers syphilis'));
+   else if(lab.trep==='reactive')notes.unshift('treponemal test reactive: see Results (treat as ocular syphilis until proven otherwise)');
+   else if(rprT===0)notes.unshift('RPR / VDRL non-reactive alone does not exclude syphilis (late, treated or prozone): send a treponemal test');
+   else if(rprT>0)notes.unshift('RPR / VDRL reactive: confirm with a treponemal test');
+   else notes.unshift('mimics any uveitis: treponemal serology not yet recorded');}
+  if(k==='tb'){if(lab.igra&&lab.igra!=='not done')show=true;
+   if(lab.igra==='negative')notes.unshift('IGRA negative: less likely — does not exclude ocular TB (IGRA misses about a third)');
+   else if(lab.igra==='positive')notes.unshift('IGRA positive: supports TB in a compatible eye (see Results)');
+   else if(lab.igra==='indeterminate')notes.unshift('IGRA indeterminate: repeat');
+   else if(inPlay)notes.unshift('IGRA and chest imaging not yet recorded');
+   if(lab.cxr==='normal')notes.push('a normal chest film does not clear TB uveitis');}
+  if(k==='viral'&&S.pcr.st==='a'){show=show||inPlay;notes.push('aqueous PCR negative: does not exclude viral retinitis if the picture fits');}
+  if(k==='lym'&&inPlay&&(lab.cyto==='reactive lymphocytes only'||lab.cyto==='no malignant cells'||lab.cyto==='inadequate sample'))notes.push('cytology without malignant cells does not exclude lymphoma');
+  if(k==='occ'){const occTyped=(S.vasc.P||[]).some(p=>/occlusive|artery occlusion|8_4|Occlusive|non-perfusion/.test(p.t));if(occTyped)show=true;if(occTyped&&!alertOn)notes.push('occlusion recorded: look for non-perfusion, new vessels or vitreous haemorrhage');}
+  if(!show)return;
+  const low=[...new Set(Object.values(S).filter(s=>s.st==='a'&&dxs.some(d=>(s.f.ag||{})[d]&&(E.pre[d]||0)>0)).map(s=>s.f.no))];
+  if(low.length)notes.push('lowered by '+low.join(', ')+' — not excluded');
+  const na=dxs.length?p6NA(E,dxs[0],2).map(f=>f.l):[];
+  if(na.length&&inPlay)notes.push('not yet assessed: '+na.join('; '));
+  const r=dxs.map(rank).filter(i=>i>=0),pos=r.length?Math.min(...r)+1:0;
+  out.push({k,n,pos,excl:dxs.length&&dxs.every(d=>E.excl[d]),notes});});
+ return out;}
+function p6MnmLine(m){return m.n+(m.pos?' (#'+m.pos+')':'')+': '+m.notes.join('; ')+'.';}
+/* tap the prompt: go to the field where it is recorded */
+function p6Go(k){const f=P6K[k];if(!f)return;let tab,sel;
+ if(f.go&&f.go[0]==='visits'){tab='visits';const v=(typeof VIS!=='undefined'&&VIS.visits&&VIS.visits.length);sel=v?`#vedit .vin[data-e="R"][data-f="${f.go[1]}"]`:'[data-act="vadd"]';}
+ else if(f.go&&f.go[0]==='quick'){tab='quick';sel='#qpicks';}
+ else if(f.hx&&f.hx.length){const id=f.hx[f.hx.length-1];tab=id[0]==='h'?'hx':'ros';sel='#'+id;}
+ else if(f.ar){tab=f.ar[0]==='img'?'img':'exam';sel=`.eabs[data-f="${k}"]`;}
+ else if(f.cp&&f.cp.length){tab=f.cp[0][0]==='i'?'img':'exam';sel=`.echip[data-id="${f.cp[0]}"]`;}
+ else if(f.lid){tab='labs';sel=`.fld[data-id="${f.lid}"]`;}
+ else{tab='quick';sel='#qtext';}
+ goTab(tab);
+ setTimeout(()=>{const el=document.querySelector(sel);if(!el)return;if(tab==='quick'){const w=document.querySelector('.qpickwrap');if(w)w.open=true;}
+  const d=el.closest('details');if(d)d.open=true;const t=el.closest('.q,.examgrp,.fld,.vfld')||el;
+  t.scrollIntoView({block:'center'});t.classList.add('p6flash');setTimeout(()=>t.classList.remove('p6flash'),1800);},80);}
+/* the box at the top of the differential: conflicts, uncertainty, the one prompt, must-not-miss */
+function p6BoxHTML(E,side){if(!E.rows.length&&!Object.values(E.p6).some(s=>s.st==='c'))return '';
+ const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+ const C=p6Conflicts(E),U=p6Unc(E),N=p6Next(E),M=p6Mnm(E);let h='';
+ C.forEach(c=>{h+=`<div class="p6conf" role="alert">${esc(c.text)}</div>`;});
+ if(N)h+=`<button type="button" class="p6ask" data-p6="${N.f.k}">${esc(N.text)} <span class="p6go">→</span></button>`;
+ if(U.length)h+=`<div class="p6unc">${esc(p6UncText(U))}</div>`;
+ if(M.length)h+=`<div class="mnm"><div class="mnm-h">Must not miss — kept visible</div>`+M.map(m=>`<div class="mnm-row${m.excl?' mnm-x':''}"><b class="mnm-n">${esc(m.n)}</b>${m.pos?` <span class="mnm-r">#${m.pos}</span>`:''} <span class="mnm-t">${esc(m.notes.join('; '))}</span></div>`).join('')+`</div>`;
+ return h;}
+function p6SyncQ(card){const id=card.id;card.querySelector('.tbtn.yes').classList.toggle('on',flagged.has(id));card.querySelector('.tbtn.no').classList.toggle('on',denied.has(id));
+ const na=card.querySelector('.tbtn.na');if(na)na.classList.toggle('on',!flagged.has(id)&&!denied.has(id));
+ card.querySelectorAll('.tbtn').forEach(b=>b.setAttribute('aria-pressed',b.classList.contains('on')));}
+function p6SyncAbs(){document.querySelectorAll('.eabs').forEach(b=>{const on=examAbs.has(b.dataset.f);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);});}
+function p6Why(gi){const why=document.getElementById('why_'+gi);if(!why)return;
+ why.innerHTML=[...document.querySelectorAll(`.echip.on[data-id^="${gi}_"]`)].map(x=>examMeta[x.dataset.id]).map(a=>`<div class="whyline"><b>${a.t}:</b> ${a.why}</div>`).join('');}
+function p6AbsRows(){const G={eye:[...document.querySelectorAll('#examgrid > .examgrp')],img:[...document.querySelectorAll('#imggrid > .examgrp')]},by={};
+ P6F.filter(f=>f.ar).forEach(f=>{const key=f.ar.join(':');(by[key]=by[key]||[]).push(f);});
+ Object.entries(by).forEach(([key,fs])=>{const [src,n]=key.split(':'),g=G[src][+n];if(!g)return;const d=document.createElement('div');d.className='eg-abs';
+  d.innerHTML='<span class="eal">Checked, absent:</span>'+fs.map(f=>`<button type="button" class="eabs" data-f="${f.k}" aria-pressed="false">${f.no}</button>`).join('');
+  g.insertBefore(d,g.querySelector('.eg-why'));});}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.p6ask');if(b)p6Go(b.dataset.p6);});
+function p6SummaryLines(E){const L=[];if(!E.rows.length&&!Object.values(E.p6).some(s=>s.st!=='na'))return L;
+ const U=p6Unc(E),N=p6Next(E),C=p6Conflicts(E),AB=p6AbsentList(E),NA=p6NAList(E),M=p6Mnm(E);
+ if(U.length)L.push('  '+p6UncText(U));if(N)L.push('  '+N.text);
+ if(C.length){L.push('','CONFLICTING ENTRIES (check and correct one):');C.forEach(c=>L.push('  • '+c.text.replace(/^Conflict: /,'')));}
+ if(M.length){L.push('','MUST NOT MISS (kept visible):');M.forEach(m=>L.push('  • '+p6MnmLine(m)));}
+ if(AB.length){L.push('','IMPORTANT ABSENT FINDINGS (explicitly recorded):');AB.forEach(x=>L.push('  • '+x));}
+ if(NA.length){L.push('','KEY FINDINGS NOT YET ASSESSED (blank = not assessed, not absent):');NA.forEach(x=>L.push('  • '+x));}
+ return L;}
+/* strict checks for the History / Eye-sign states in an imported case file (old files without them still import) */
+function p6ValidateWk(wk){if(!wk)return '';const ids=new Set(Object.keys(qText)),arr=(v,n)=>v!==undefined&&(!Array.isArray(v)||v.length>500||v.some(x=>typeof x!=='string'))?n:'';
+ let e=arr(wk.yes,'History / ROS "Yes" answers')||arr(wk.no,'History / ROS "No" answers')||arr(wk.chips,'Eye signs')||arr(wk.abs,'Eye signs recorded absent');
+ if(e)return 'The file\'s '+e+' are not a valid list.';
+ const yes=wk.yes||[],no=wk.no||[],chips=wk.chips||[],abs=wk.abs||[];
+ const bad=[...yes,...no].find(id=>!ids.has(id));if(bad)return 'History / ROS answer "'+bad.slice(0,20)+'" is not a question in this app.';
+ const both=yes.find(id=>no.includes(id));if(both)return 'History / ROS question "'+both+'" is answered both Yes and No.';
+ const bc=chips.find(id=>!examMeta[id]);if(bc)return 'Eye sign "'+bc.slice(0,20)+'" is not in this app.';
+ const ba=abs.find(k=>!P6K[k]||!P6K[k].ar);if(ba)return 'Absent finding "'+ba.slice(0,20)+'" is not in this app.';
+ const cf=abs.find(k=>(P6K[k].cp||[]).some(id=>chips.includes(id)));if(cf)return 'Eye sign "'+P6K[cf].l+'" is recorded both present and absent.';
+ return '';}
 
 /* ---- SUN grading (Jabs DA et al, SUN Working Group, Am J Ophthalmol 2005;140:509–16; haze: Nussenblatt RB et al, Ophthalmology 1985;92:467–71) ---- */
 const SUN=[
@@ -2811,6 +3086,7 @@ function renderSignGroups(groups,el,pre,src){groups.forEach((grp,n)=>{
 });}
 renderSignGroups(EYE,document.getElementById('examgrid'),'','eye');
 renderSignGroups(IMG,document.getElementById('imggrid'),'i','img');
+p6AbsRows();   // Phase 6: "Checked, absent" row under the key findings
 /* reference links only — opening one sends nothing but the search words; needs internet */
 function atlasLinks(a){const e=encodeURIComponent,ext='target="_blank" rel="noopener noreferrer"';
  const wiki=typeof a.wiki==='string'?'https://eyewiki.org/'+a.wiki:'https://eyewiki.org/index.php?search='+e(a.wiki.q);
@@ -3083,6 +3359,12 @@ document.querySelectorAll('.echip').forEach(b=>b.addEventListener('click',()=>{
  why.innerHTML=active.map(a=>`<div class="whyline"><b>${a.t}:</b> ${a.why}</div>`).join('');
  recompute();buildSummary();
 }));
+/* Phase 6: a present sign clears that finding's "absent" mark; an "absent" mark clears its present signs (one control, like Yes / No) */
+document.querySelectorAll('.echip').forEach(b=>b.addEventListener('click',()=>{if(!b.classList.contains('on'))return;const id=b.dataset.id;let ch=false;
+ P6F.forEach(f=>{if((f.cp||[]).includes(id)&&examAbs.has(f.k)){examAbs.delete(f.k);ch=true;}});if(ch){p6SyncAbs();recompute();buildSummary();}}));
+document.querySelectorAll('.eabs').forEach(b=>b.addEventListener('click',()=>{const f=P6K[b.dataset.f];if(!f)return;
+ if(examAbs.has(f.k))examAbs.delete(f.k);else{examAbs.add(f.k);(f.cp||[]).forEach(id=>{if(examSel.has(id)){examSel.delete(id);const c=document.querySelector('.echip[data-id="'+id+'"]');if(c)c.classList.remove('on');p6Why(examMeta[id].gi);}});}
+ p6SyncAbs();recompute();buildSummary();}));
 
 /* labs UI — grouped panels; numeric inputs (with unit dropdowns) + selects */
 const lg=document.getElementById('labgrid');
@@ -3165,22 +3447,32 @@ function computeEvidence(){
  p3Analyse().dx.forEach(([d,w,sup])=>{score[d]=(score[d]||0)+w;(why[d]=why[d]||[]).push(...sup.map(s=>s+' (latest visit)'));});
  Object.entries(qk.score||{}).forEach(([d,v])=>{score[d]=(score[d]||0)+v;});
  Object.entries(qk.why||{}).forEach(([d,ls])=>{why[d]=(why[d]||[]).concat(ls);});
+ // results: a negative result lowers only within the test's limits (its own wording is shown); 'excluded' only where the Results rule says so
+ const resPen={},excl={};
  interpret().forEach(r=>{
    if(score[r.dx]===undefined && (r.status==='support'||r.status==='live'))score[r.dx]=0;
    if(r.status==='support')add(r.dx,3,'result supports');
    else if(r.status==='live')add(r.dx,.5);
-   else if(r.status==='unlikely'){score[r.dx]=(score[r.dx]||0)-2;(against[r.dx]=against[r.dx]||[]).push('result makes it unlikely');}
-   else if(r.status==='excluded')score[r.dx]=-99;
+   else if(r.status==='unlikely'){resPen[r.dx]=(resPen[r.dx]||0)+2;(against[r.dx]=against[r.dx]||[]).push(p6Plain(r.line));}
+   else if(r.status==='excluded'){excl[r.dx]=p6Plain(r.line);(against[r.dx]=against[r.dx]||[]).push('excluded: '+p6Plain(r.line));}
  });
- // findings that argue against (from the typed text)
+ // present findings that argue against (from the typed text)
  Object.entries(qk.pen||{}).forEach(([d,ps])=>{if(score[d]>0)ps.forEach(([w,l])=>{score[d]-=w;(against[d]=against[d]||[]).push(l);});});
+ // Phase 6: explicitly ABSENT findings lower the diagnoses that expect them, modestly (never more than half of that diagnosis's evidence,
+ // so an absence alone never removes a diagnosis). Not-assessed findings carry no weight at all.
+ const S6=p6State(),pre=Object.assign({},score),absPen={};
+ Object.values(S6).forEach(s=>{if(s.st!=='a')return;Object.entries(s.f.ag||{}).forEach(([d,w])=>{if(!(score[d]>0))return;absPen[d]=(absPen[d]||0)+w;(against[d]=against[d]||[]).push(s.f.no);});});
+ Object.entries(absPen).forEach(([d,w])=>{score[d]-=Math.min(w,score[d]*.5);});
+ // a negative result keeps a must-not-miss diagnosis that is in play visible (at a quarter of its evidence at least)
+ Object.entries(resPen).forEach(([d,w])=>{const b=score[d]||0;score[d]=b-w;if(P6MNMDX.has(d)&&b>0)score[d]=Math.max(score[d],b*.25);});
+ Object.keys(excl).forEach(d=>{score[d]=-99;});
  Object.keys(score).forEach(d=>{if(score[d]>0)score[d]*=(DXPRIOR[d]||1);});
  const rows=Object.entries(score).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]);
- return {rows,why,against};
+ return {rows,why,against,p6:S6,pre,excl};
 }
 function computeScores(){return computeEvidence().rows;}
 function recompute(){
- const {rows,why,against}=computeEvidence();
+ const E=computeEvidence(),{rows,why,against}=E;
  const list=document.getElementById('dxlist'),note=document.getElementById('flagnote');
  const nq=((window._quick||{}).n)||0, p3n=(()=>{const P=p3Analyse();return Object.keys(P.rv.eyes).length+Object.keys(P.sc.eyes).length+((P.B.bSys||[]).length?1:0);})(), nv=visDerived().n+p3n, nf=flagged.size+examSel.size+nq+nv;
  note.textContent=nf?`${flagged.size} history/ROS + ${examSel.size} eye/imaging sign${examSel.size===1?'':'s'}${nq?` + ${nq} typed`:''}${nv?` + ${nv} from the latest visit`:''}.`:'Nothing flagged yet.';
@@ -3189,12 +3481,16 @@ function recompute(){
    <span class="bar" style="width:${Math.max(10,(v/max)*110)}px"></span>
    <span class="cnt">${Math.round(v*10)/10}</span></div>`).join(''):'<div class="empty">Type findings in Quick DDx, flag them in History, ROS, Eye signs or Imaging, or enter results, and the likely diagnoses rank here.</div>';
  const mc=document.getElementById('mobcount');if(mc)mc.textContent=rows.length;
+ // Phase 6: conflicts, the one ask/check-next prompt, the uncertainty line and the must-not-miss panel, at the top of the differential
+ const p6h=p6BoxHTML(E),ps=document.getElementById('p6side');if(ps)ps.innerHTML=p6h;
+ const wide=window.innerWidth>=700,naL=d=>p6NA(E,d,4);
  // the same ranking, with reasons and next tests, on the Quick DDx tab
  const qo=document.getElementById('qout');
- if(qo)qo.innerHTML=rows.slice(0,10).map(([d,v],i)=>`<div class="qrow">
+ if(qo)qo.innerHTML=(p6h?'<div class="p6box">'+p6h+'</div>':'')+rows.slice(0,10).map(([d,v],i)=>`<div class="qrow">
    <div class="qtop"><span class="qn">${i+1}</span><span class="qdx">${(DXMETA[d]||{}).name||d}</span><span class="bar" style="width:${Math.max(10,(v/max)*90)}px"></span></div>
-   ${why[d]?`<div class="qwhy">Fits: ${[...new Set(why[d])].join(' · ')}</div>`:''}
+   ${why[d]?`<div class="qwhy">Supports: ${[...new Set(why[d])].join(' · ')}</div>`:''}
    ${against[d]?`<div class="qagainst">Against: ${[...new Set(against[d])].join(' · ')}</div>`:''}
+   ${i<3&&naL(d).length?`<details class="qna"${wide?' open':''}><summary>Not yet assessed (${naL(d).length})</summary>${naL(d).map(f=>f.l).join(' · ')}</details>`:''}
    ${QTESTS[d]?`<div class="qtest"><b>Next:</b> ${QTESTS[d]}</div>`:''}
    ${QATLAS[d]?`<button class="qcard" type="button" onclick="qOpenAtlas('${QATLAS[d].replace(/'/g,"\\'")}')">Imaging signature →</button>`:''}</div>`).join('');
  renderAlerts();
@@ -3316,9 +3612,10 @@ function buildSummary(){
  // differential
  const qk=window._quick;
  if(qk&&qk.raw)L.push('','FREE-TEXT FINDINGS:','  '+qk.raw);
- const rows=computeScores();
+ const E6=computeEvidence(),rows=E6.rows;
  if(rows.length){L.push('','WORKING DIFFERENTIAL (most likely first):');
    rows.slice(0,12).forEach(([d],i)=>L.push('  '+(i+1)+'. '+((DXMETA[d]||{}).name||d)));}
+ L.push(...p6SummaryLines(E6));
  // investigation plan from the panel builder
  const plan=summarisePanel();
  if(plan){L.push('','INVESTIGATION PLAN (targeted panel):');plan.forEach(x=>L.push(x));}
@@ -3555,17 +3852,15 @@ const QABBR=[
  [/\b(\d{1,2}) ?f\b/g,'$1 yo female'],[/\b(\d{1,2}) ?m\b/g,'$1 yo male'],[/\b(\d{1,2})[- ]years?[- ]old\b/g,'$1 yo']
 ];
 function qExpand(t){t=t.toLowerCase();QABBR.forEach(([re,r])=>{t=t.replace(re,r);});return t;}
-/* findings that argue AGAINST a diagnosis: [test(ctx), {dx:penalty}, label] */
+/* PRESENT findings that argue AGAINST a diagnosis: [test(ctx), {dx:penalty}, label]. Typed negatives ("no vitritis", "no CMO") are absent findings: Phase 6 registry P6F. */
 const QAGAINST=[
  [c=>c.pos('granulomatous / mutton-fat KP'), {"HLA-B27":2,"Behçet":1,Posner:1}, "granulomatous"],
  [c=>c.pos('bilateral'), {Fuchs:1.5,Posner:2,ARN:1,HSV:1,VZV:1,MEWDS:1,toxoplasma:.5}, "bilateral (usually one eye)"],
  [c=>c.pos('posterior synechiae'), {Fuchs:2,Posner:2}, "synechiae present"],
- [c=>c.neg('vitritis'), {toxoplasma:2,ARN:2,lymphoma:2,endophthalmitis:2,"pars planitis":2}, "no vitritis"],
  [c=>c.pos('chronic / quiet eye'), {"HLA-B27":1.5,endophthalmitis:2,reactive:1}, "chronic / quiet eye"],
  [c=>c.pos('acute / painful')||c.pos('marked AC cells'), {Fuchs:1.5,birdshot:1,lymphoma:1,JIA:1}, "acute / painful"],
  [c=>c.age!==null&&c.age>=50, {MEWDS:1,PIC:1,JIA:2}, "age over 50"],
  [c=>c.age!==null&&c.age<40, {lymphoma:1.5,birdshot:1.5,amyloid:1}, "age under 40"],
- [c=>c.neg('macular oedema'), {"pars planitis":1,birdshot:.5}, "no CMO"],
  [c=>c.pos('heterochromia')||c.pos('stellate KP'), {"HLA-B27":1}, "Fuchs features"]
 ];
 /* tap-to-add findings, for typing less on a phone */
@@ -3629,7 +3924,8 @@ function quickAnalyse(){
    return !QRULES.some(([re])=>re.test(e))&&qAge(e)===null&&!/^(no|not|nil|patient|pt|history of|hx of|on|presents?|presenting|c\/o)\b/.test(e);});
  // must-not-miss alerts now come from the one safety-alert engine (computeAlerts), shown on every tab
  // render
- const chips=seen.map(([s,n])=>`<span class="qchip${n===1?' neg':n===2?' ign':''}" title="${n===2?'negated — not used':''}">${s}</span>`).join('');
+ const p6a=(s,n)=>n===2&&P6TN.has(s.replace(/^no /,''));   // Phase 6: a named negative is recorded as absent
+ const chips=seen.map(([s,n])=>`<span class="qchip${n===1||p6a(s,n)?' neg':n===2?' ign':''}" title="${p6a(s,n)?'recorded absent':n===2?'negated — not used':''}">${s}</span>`).join('');
  const unkHtml=unk.length?`<div class="qlab">Not recognised</div>${unk.map(u=>`<span class="qchip ign" style="text-decoration:none">${u.replace(/</g,'&lt;')}</span>`).join('')}`:'';
  document.getElementById('qseen').innerHTML=raw.trim()?((chips?`<div class="qlab">Recognised</div>${chips}`:'<div class="empty">No findings recognised yet — try terms like “bilateral”, “mutton-fat KP”, “vitritis”, “serous RD”, “age 62”, or tap the findings above.</div>')+unkHtml):'';
  window._quick={raw:raw.trim(),score,why,pen,hits,n:seen.filter(([,n])=>n<2).length,seen,age};
@@ -3665,6 +3961,7 @@ function resetAll(){flagged.clear();
  if(typeof visReset==='function')visReset();
  if(typeof outReset==='function')outReset();
  document.querySelectorAll('.q').forEach(c=>c.classList.remove('yesq'));
+ denied.clear();examAbs.clear();document.querySelectorAll('.tbtn.na').forEach(b=>b.classList.add('on'));p6SyncAbs();   // Phase 6: back to Not asked / not assessed
  renderInterp();recompute();buildSummary();
 }
 
@@ -4620,6 +4917,7 @@ function p3ScEye(x){x=x||{};const any=VSC.some(f=>vRec(x,f.k)!==null&&!(f.k==='s
  if(necro){k='nec';label=x.scThin==='necrosis in a white eye (scleromalacia)'?'Necrotising anterior scleritis without inflammation (scleromalacia perforans)':'Necrotising anterior scleritis with inflammation';}
  else if(thin){k='nec';label='Scleral thinning: treat as possible necrotising scleritis until a senior has seen it';}
  else if(Sa>0&&Sa>=E&&(redFront||!posterior)){k='ant';label='Anterior scleritis, '+(x.scNod==='fixed scleral nodule'||x.scRed==='nodular'?'nodular':'diffuse')+' (favoured over episcleritis'+(Sa===E?'; uncertain — treat as scleritis until reviewed':'')+')';}
+ else if(E>Sa&&!posterior&&!x.scPain&&!x.scTend&&!x.scNight){k='und';label='Episcleritis or scleritis: pain severity and globe tenderness not yet assessed — check them before favouring episcleritis';}   // Phase 6
  else if(E>Sa&&!posterior){k='epi';label='Episcleritis, '+(x.scNod==='mobile (episcleral) nodule'||x.scRed==='nodular'?'nodular':x.scRed==='diffuse'?'diffuse':'simple / sectoral')+' (favoured over scleritis)';}
  else if(posterior){k='post';label='Posterior scleritis';}
  else {k='none';label='Red-eye details recorded: not enough yet to separate scleritis from episcleritis';}
@@ -4661,7 +4959,7 @@ function p3Analyse(){const out={rv:{eyes:{},any:false,flags:{}},sc:{eyes:{},any:
   if(aneur){add('IRVAN',2.5,'retinal (macro)aneurysms');if(nrt||disc)add('IRVAN',2.5,'neuroretinitis / disc involvement');if(anyE(o=>o.exud))add('IRVAN',.5,'exudation');if(nonperf||nv)add('IRVAN',.5,'ischaemia / neovascularisation');}
   if(periph&&(OCC||nonperf)&&(VEN||anyE(o=>o.sheath))){add('Eales',2.5,'peripheral occlusive periphlebitis');if(nv||vh)add('Eales',1.5,'neovascularisation / vitreous haemorrhage');add('TB',1,'Eales-like pattern: TB association');}
   if(OCC){add('RVO',1,'vessel occlusion');if(risk.length)add('RVO',1.5,'vascular risk: '+risk.join(', '));if(age!==null&&age>=50)add('RVO',1,'age '+age);
-   if(!infl)add('RVO',1.5,'no intraocular inflammation recorded');
+   if(!infl&&rv.length&&rv.every(o=>o.inflKnown))add('RVO',1.5,'no intraocular inflammation recorded (AC / vitreous recorded quiet)');   // Phase 6: blank is not absent
    if(infl)opp('RVO','intraocular inflammation');if(bil)opp('RVO','both eyes');if(ART)opp('RVO','arterial involvement');if(relapse)opp('RVO','relapsing / recurrent occlusions');
    if(anyE(o=>o.quad.length>1))opp('RVO','sheathing / occlusion beyond one venous territory');if(sysAny.length)opp('RVO','systemic features recorded');}
   if(risk.includes('sickle cell / haemoglobinopathy')&&(nonperf||nv))add('sickle',2,'haemoglobinopathy with peripheral ischaemia');
@@ -4675,6 +4973,7 @@ function p3Analyse(){const out={rv:{eyes:{},any:false,flags:{}},sc:{eyes:{},any:
  const sv=SE.map(([,o])=>o),sAny=f=>sv.some(f);
  if(out.sc.any){const scl=sAny(o=>['ant','nec','post'].includes(o.k));
   if(sAny(o=>o.k==='epi'))add('episcl',4,'mild, sectoral, normal vision');
+  if(sAny(o=>o.k==='und')){add('sclant',2,'pain and tenderness not yet assessed: scleritis not ruled out');add('episcl',1.5,'mild signs; pain and tenderness not yet assessed');}
   if(sAny(o=>o.k==='ant'))add('sclant',4,'deep pain / tenderness / violaceous hue');
   if(sAny(o=>o.k==='nec'))add('sclnec',5,'scleral necrosis / thinning');
   if(sAny(o=>o.posterior))add('scleritis',5,'posterior signs');
@@ -5013,7 +5312,8 @@ function visValidate(obj){const bad=m=>({err:m});
   ids.add(v.id);out.visits.push(w);out.seq=Math.max(out.seq,v.n);}
  if(V.seq!==undefined){if(!Number.isInteger(V.seq)||V.seq<0)return bad('The visit counter is not valid.');out.seq=Math.max(out.seq,V.seq);}
  const wk=obj.workup;if(wk!==undefined&&(!wk||typeof wk!=='object'||Array.isArray(wk)))return bad('The rest of the workup in the file is not valid.');
- if(wk&&wk.out!==undefined){const oe=outValidate(wk.out);if(oe)return bad(oe);}   // Phase 5 saved drafts (files without them still import)
+ if(wk&&wk.out!==undefined){const oe=outValidate(wk.out);if(oe)return bad(oe);}
+ if(wk){const pe=p6ValidateWk(wk);if(pe)return bad(pe);}   // Phase 6: Yes / No answers and absent findings (files without them still import)   // Phase 5 saved drafts (files without them still import)
  return {vis:out,workup:wk||null};}
 /* export one case: its saved snapshot split into visits + the rest of the workup (file format unchanged, version 1) */
 function visExport(snapIn){const snap=JSON.parse(JSON.stringify(snapIn||snapshot())),vis=snap.vis||{label:'',seq:0,visits:[]};delete snap.vis;delete snap.tab;
@@ -5128,7 +5428,11 @@ function oHead(L,title,to){L.push(title+' — DRAFT (edit before use; check ever
 const oDxName=d=>(DXMETA[d]||{}).name||d;
 function oDx(L,G,ind){const rows=computeScores(),crit=(typeof SUNC!=='undefined')?SUNC.filter(e=>cStatus(e).met).map(e=>e.n):[],pend=PLAN.pend.filter(x=>!x.done);
  if(rows.length){L.push(ind+'Working diagnosis: [clinician to state] — leading consideration on the findings recorded so far: '+oDxName(rows[0][0])+' (not confirmed).');
-  if(rows.length>1)L.push(ind+'Differential includes: '+rows.slice(1,6).map(r=>oDxName(r[0])).join('; ')+'.');}
+  if(rows.length>1)L.push(ind+'Differential includes: '+rows.slice(1,6).map(r=>oDxName(r[0])).join('; ')+'.');
+  const E6=computeEvidence(),U=p6Unc(E6),AB=p6AbsentList(E6),NA=p6NAList(E6);   // Phase 6: absent and not-assessed listed separately
+  if(U.length)L.push(ind+p6UncText(U));
+  L.push(ind+'Important absent findings (explicitly recorded): '+(AB.length?AB.join('; '):'none recorded')+'.');
+  if(NA.length)L.push(ind+'Key findings not yet assessed: '+NA.join('; ')+'.');}
  else{L.push(ind+'Working diagnosis: '+oNR+' [clinician to state].');G.push('Working diagnosis / differential: no findings entered that rank a differential');}
  if(crit.length)L.push(ind+'Meets SUN 2021 classification criteria (classification, not a diagnosis): '+crit.join('; ')+'.');
  L.push(ind+'Investigations pending: '+(pend.length?pend.map(x=>x.test||'test not named').join('; '):'none recorded as pending')+'.');}
@@ -5416,7 +5720,7 @@ document.querySelectorAll('.fsel').forEach(s=>{s.dataset.d0=s.value;});
 function snapshot(){const g=s=>[...document.querySelectorAll(s)];
  return {t:Date.now(),tab:(document.querySelector('.tab.on')||{dataset:{}}).dataset.v,
   yes:g('.q .tbtn.yes.on').map(b=>b.closest('.q').id),no:g('.q .tbtn.no.on').map(b=>b.closest('.q').id),
-  chips:[...examSel],
+  chips:[...examSel],abs:[...examAbs],
   unit:Object.fromEntries(g('.funit').filter(s=>s.value!=='0').map(s=>[s.dataset.id,s.value])),
   num:Object.fromEntries(g('.fnum').filter(i=>i.value!=='').map(i=>[i.dataset.id,i.value])),
   sel:Object.fromEntries(g('.fsel').filter(s=>s.value!==s.dataset.d0).map(s=>[s.dataset.id,s.value])),
@@ -5427,7 +5731,7 @@ function snapshot(){const g=s=>[...document.querySelectorAll(s)];
   clr:Object.fromEntries(Object.keys(CLR0).filter(k=>JSON.stringify(CLR[k])!==JSON.stringify(CLR0[k])).map(k=>[k,CLR[k]])),
   calc:JSON.parse(JSON.stringify(CALC)),vis:visPlain(),out:outPlain(),
   pbf:Object.keys(PB.flags).filter(k=>PB.flags[k]),q:document.getElementById('qtext').value};}
-function snapEmpty(s){return !(s.yes.length||s.no.length||s.chips.length||s.pbf.length||s.q.trim()||Object.keys(s.num).length||Object.keys(s.sel).length||Object.keys(s.pb).length||Object.keys(s.sun||{}).length||(s.crit||[]).length||(s.txp&&((s.txp.d||[]).length||s.txp.start||s.txp.bloods))||(s.plan&&!planEmpty(s.plan))||Object.keys(s.clr||{}).length||(s.calc&&(Object.keys(s.calc.v||{}).length||Object.keys(s.calc.first||{}).length||(s.calc.rows||[]).length))||(s.vis&&((s.vis.visits||[]).length||String(s.vis.label||'').trim()))||Object.keys(s.out||{}).length);}
+function snapEmpty(s){return !(s.yes.length||s.no.length||s.chips.length||(s.abs||[]).length||s.pbf.length||s.q.trim()||Object.keys(s.num).length||Object.keys(s.sel).length||Object.keys(s.pb).length||Object.keys(s.sun||{}).length||(s.crit||[]).length||(s.txp&&((s.txp.d||[]).length||s.txp.start||s.txp.bloods))||(s.plan&&!planEmpty(s.plan))||Object.keys(s.clr||{}).length||(s.calc&&(Object.keys(s.calc.v||{}).length||Object.keys(s.calc.first||{}).length||(s.calc.rows||[]).length))||(s.vis&&((s.vis.visits||[]).length||String(s.vis.label||'').trim()))||Object.keys(s.out||{}).length);}
 function applySaved(s){_restoring=true;
  try{
   const fire=(el,ev)=>el.dispatchEvent(new Event(ev,{bubbles:true}));
@@ -5435,6 +5739,8 @@ function applySaved(s){_restoring=true;
   (s.yes||[]).forEach(id=>{const c=document.getElementById(id);const b=c&&c.querySelector('.tbtn.yes');if(b&&!b.classList.contains('on'))b.click();});
   (s.no||[]).forEach(id=>{const c=document.getElementById(id);const b=c&&c.querySelector('.tbtn.no');if(b&&!b.classList.contains('on'))b.click();});
   (s.chips||[]).forEach(id=>{const b=one('.echip[data-id="'+id+'"]');if(b&&!b.classList.contains('on'))b.click();});
+  // Phase 6: findings recorded absent (a case saved before Phase 6 has none: its blanks stay "not assessed", nothing absent is invented)
+  examAbs.clear();(s.abs||[]).forEach(k=>{if(P6K[k]&&P6K[k].ar&&!(P6K[k].cp||[]).some(id=>examSel.has(id)))examAbs.add(k);});p6SyncAbs();
   Object.entries(s.unit||{}).forEach(([id,v])=>{const e=one('.funit[data-id="'+id+'"]');if(e){e.value=v;fire(e,'change');}});
   Object.entries(s.num||{}).forEach(([id,v])=>{const e=one('.fnum[data-id="'+id+'"]');if(e){e.value=v;fire(e,'input');}});
   Object.entries(s.sel||{}).forEach(([id,v])=>{const e=one('.fsel[data-id="'+id+'"]');if(e){e.value=v;fire(e,'change');}});
