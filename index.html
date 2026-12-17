@@ -403,6 +403,17 @@ textarea.vtxt{resize:vertical}
 .vimpbox{margin:6px 0;padding:7px 10px;border-radius:6px;font-size:13px}.vimpbox.err{background:#f6dcd2;color:var(--red)}.vimpbox.ask{background:#fbf3e4;border:1px solid var(--rust)}.vimpbox.ok{background:#e3efe6}
 @media(pointer:coarse){.vbtn{min-height:44px;font-size:15px}.vtxt{min-height:44px;font-size:16px}.vck{min-height:44px;font-size:15px}.vck input{width:22px;height:22px}}
 @media print{.vbar,.vcase,.vrow-b,#v-visits .vanon{display:none!important}}
+/* multiple anonymised cases (amendment 17 Dec 2026) */
+.tab.casechip{position:sticky;left:0;z-index:2;background:#fbf3e4;color:var(--rust);border-color:var(--rust);font-variant:normal;letter-spacing:0;font-weight:bold;max-width:44vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tab.casechip.on{background:var(--rust);color:#fff;border-color:var(--rust)}
+@media(min-width:700px){.tab.casechip{max-width:260px}}
+.cname{max-width:420px;margin:8px 0}
+.cfind{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}.cfind .vtxt{flex:1 1 200px}.cfind .csel{flex:0 1 220px;width:auto}
+.crow{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:7px;padding:8px 10px;margin:6px 0;font-size:13px;min-width:0;overflow-wrap:anywhere}
+.crow.on{border-color:var(--rust);border-left:4px solid var(--rust)}
+.crow-n{flex:1 1 180px;min-width:0}.crow-n b{font-size:14.5px}.crow-m{display:block;color:var(--ink2);font-size:12.5px}
+.crow-b{display:flex;flex-wrap:wrap;gap:6px;margin-left:auto}
+.cbadge{display:inline-block;margin-left:6px;font-size:11px;padding:1px 8px;border-radius:10px;background:var(--rust);color:#fff;vertical-align:middle}
 </style>
 </head>
 <body>
@@ -417,6 +428,7 @@ textarea.vtxt{resize:vertical}
 <div id="resbar"><span id="resmsg"></span></div>
 
 <div class="tabs">
+  <button class="tab casechip" data-v="cases" title="The open case: tap to see all cases, switch or start a new one">▣ <span id="casename">Case</span></button>
   <button class="tab" data-v="quick">⚡ Quick DDx</button>
   <button class="tab" data-v="visits">◉ Visits</button>
   <button class="tab on" data-v="hx">1 · History</button>
@@ -441,17 +453,26 @@ textarea.vtxt{resize:vertical}
       <div id="qout"></div>
       <div class="sysnote">One differential for the whole tool: specific findings count for more, and rare diagnoses need more evidence. Keyword matching for decision support — check the “Recognised” list.</div>
     </div>
+    <div id="v-cases" class="view">
+      <div class="vanon" id="canon"><b>Made-up name only</b>: no real name, initials, DOB or hospital/NHS number (e.g. “Blue Bird”, “Sarcoid 12”). Cases are saved on this device only, unless you export one.<div class="vidw">The case name looks like an identifier (initials, a long number, a date of birth or a hospital/NHS number). Please choose a made-up name.</div></div>
+      <label class="cfld cname"><span>Open case: made-up name</span><input id="cname" class="vtxt" type="text" maxlength="60" autocomplete="off"></label>
+      <div class="vbar"><button type="button" class="vbtn go" data-cact="new">+ New case</button><button type="button" class="vbtn" data-cact="import">Import case…</button><input type="file" id="cfile" accept=".json,application/json" hidden></div>
+      <div id="cimp"></div>
+      <div class="cfind"><input id="csearch" class="vtxt" type="search" placeholder="Search name or diagnosis" aria-label="Search cases by name or diagnosis" autocomplete="off"><select id="csort" class="csel" aria-label="Sort cases"><option value="opened">Most recently opened</option><option value="visit">Latest visit date</option></select></div>
+      <div id="clist"></div>
+      <div class="sysnote">Each case keeps its own visits, history, eye signs, imaging, investigations, results, treatment, calculators, alerts and acknowledgements. Switching saves the open case first; nothing is shared between cases.</div>
+    </div>
     <div id="v-visits" class="view">
       <div class="vanon" id="vanon"><b>Anonymised cases only.</b> No name, date of birth, hospital number or other identifiers. Saved on this device only, unless you export it.<div class="vidw">Something typed here looks like an identifier (a long number, a date of birth or a hospital/NHS number). Please remove it.</div></div>
       <div class="vbar"><button type="button" class="vbtn go" data-act="vadd">+ Add visit (today)</button><button type="button" class="vbtn" data-act="vcopy">Copy last visit forward</button></div>
       <div id="vchg"></div>
       <div id="vedit"></div>
       <div id="vlist" class="vlist"></div>
-      <details class="vcase" id="vcase"><summary>Case file · label, export, import, clear</summary>
-        <label class="cfld"><span>Case label (optional, non-identifying, e.g. “Case A”)</span><input id="vlabel" class="vtxt" type="text" maxlength="60" autocomplete="off"></label>
-        <div class="vbar"><button type="button" class="vbtn" data-act="vexport">Export case (file)</button><button type="button" class="vbtn" data-act="vimport">Import case…</button><input type="file" id="vfile" accept=".json,application/json" hidden><button type="button" class="vbtn" data-act="vcopytxt">Copy visit note</button><button type="button" class="vbtn del" data-act="vclear">Clear whole case</button></div>
+      <details class="vcase" id="vcase"><summary>This case · name, export, import, delete</summary>
+        <label class="cfld"><span>Made-up case name (no real name, initials, DOB or hospital/NHS number)</span><input id="vlabel" class="vtxt" type="text" maxlength="60" autocomplete="off"></label>
+        <div class="vbar"><button type="button" class="vbtn" data-act="vexport">Export this case (file)</button><button type="button" class="vbtn" data-act="vimport">Import case…</button><input type="file" id="vfile" accept=".json,application/json" hidden><button type="button" class="vbtn" data-act="vcopytxt">Copy visit note</button><button type="button" class="vbtn del" data-act="vclear">Delete this case</button></div>
         <div id="vimp"></div>
-        <div class="sysnote">Export saves the visits and the rest of this workup as a file on this device; nothing is sent anywhere. Import checks the file and asks before replacing the current case. Clear whole case is the same as “New patient · clear all”.</div>
+        <div class="sysnote">Export saves the visits and the rest of this workup as a file on this device; nothing is sent anywhere. Import checks the file, then adds it as a new case unless you choose to replace the open one. Other cases, and switching between them, are on the <b>Cases</b> page (the case name at the top left).</div>
       </details>
     </div>
     <div id="v-hx" class="view on"></div>
@@ -531,7 +552,7 @@ textarea.vtxt{resize:vertical}
       <div class="legend">Bars = weight of the findings each diagnosis explains: specific findings count for more, and rare diagnoses need more evidence. A prompt, not a probability.</div>
     </div>
     <div class="controls">
-      <button onclick="askReset(this)">New patient · clear all</button>
+      <button type="button" onclick="caseNew()">New case</button>
       <button onclick="goTab('summary')">View summary</button>
     </div>
   </div>
@@ -2958,7 +2979,7 @@ document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));t.classList.add('on');
  document.querySelectorAll('.view').forEach(v=>v.classList.remove('on'));
  document.getElementById('v-'+t.dataset.v).classList.add('on');
- document.body.classList.toggle('onquick',t.dataset.v==='quick'||t.dataset.v==='tx'||t.dataset.v==='visits');
+ document.body.classList.toggle('onquick',t.dataset.v==='quick'||t.dataset.v==='tx'||t.dataset.v==='visits'||t.dataset.v==='cases');
  if(t.dataset.v==='summary')buildSummary();
  window.scrollTo(0,0);
  if(t.scrollIntoView)t.scrollIntoView({inline:'center',block:'nearest'});
@@ -3029,6 +3050,7 @@ function buildSummary(){
  const pad=t=>{const d=document.createElement('div');d.innerHTML=String(t);return d.textContent;};
  L.push('UVEITIS WORKUP — SUMMARY');
  L.push('Generated by Uveitis Clinic Companion · decision-support, not a diagnosis');
+ if(typeof caseName==='function')L.push('Case (made-up name): '+caseName());
  L.push('='.repeat(48));
  // safety alerts (same engine as the panel)
  if(_alertsReady){const al=computeAlerts();
@@ -3378,6 +3400,7 @@ function resetAll(){flagged.clear();
  Object.keys(num).forEach(k=>num[k]=null);
  document.querySelectorAll('.fnum').forEach(i=>i.value="");
  document.querySelectorAll('.fsel').forEach(s=>s.selectedIndex=0);
+ document.querySelectorAll('.funit').forEach(s=>{s.value='0';});Object.keys(unitSel).forEach(k=>unitSel[k]=0);
  Object.keys(PB.flags).forEach(k=>delete PB.flags[k]);
  PB.loc=PB.lat=PB.gran=PB.course=PB.age="";
  document.querySelectorAll('.pbsel').forEach(x=>x.selectedIndex=0);
@@ -4058,34 +4081,41 @@ function visValidate(obj){const bad=m=>({err:m});
  if(V.seq!==undefined){if(!Number.isInteger(V.seq)||V.seq<0)return bad('The visit counter is not valid.');out.seq=Math.max(out.seq,V.seq);}
  const wk=obj.workup;if(wk!==undefined&&(!wk||typeof wk!=='object'||Array.isArray(wk)))return bad('The rest of the workup in the file is not valid.');
  return {vis:out,workup:wk||null};}
-function visExport(){const snap=snapshot();delete snap.vis;delete snap.tab;
- const data={app:'uveitis-workup',kind:'case',version:1,exported:new Date().toISOString(),note:'Anonymised case only. Keep this file on your own device.',visits:visPlain(),workup:snap};
- const slug=String(VIS.label||'').trim().replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,30);
+/* export one case: its saved snapshot split into visits + the rest of the workup (file format unchanged, version 1) */
+function visExport(snapIn){const snap=JSON.parse(JSON.stringify(snapIn||snapshot())),vis=snap.vis||{label:'',seq:0,visits:[]};delete snap.vis;delete snap.tab;
+ const data={app:'uveitis-workup',kind:'case',version:1,exported:new Date().toISOString(),note:'Anonymised case only. Keep this file on your own device.',visits:vis,workup:snap};
+ const slug=String(vis.label||'').trim().replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,30);
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,1)],{type:'application/json'}));
  a.download='uveitis-case'+(slug?'-'+slug:'')+'-'+todayISO()+'.json';document.body.appendChild(a);a.click();
  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},2000);}
-let _visImport=null;
-function visImportFile(file){const m=document.getElementById('vimp');_visImport=null;if(!file)return;
+let _visImport=null,_visImpBox='vimp';
+function visImportFile(file,boxId){_visImpBox=boxId||'vimp';['vimp','cimp'].forEach(i=>{const e=document.getElementById(i);if(e)e.innerHTML='';});
+ const m=document.getElementById(_visImpBox);_visImport=null;if(!file)return;
  const show=(cls,html)=>{m.innerHTML=`<div class="vimpbox ${cls}">${html}</div>`;};
  if(file.size>5e6){show('err','Not imported: the file is too large to be a case file.');return;}
  file.text().then(t=>{let o;try{o=JSON.parse(t);}catch(e){show('err','Not imported: the file is not a readable case file (not JSON).');return;}
   const r=visValidate(o);if(r.err){show('err','Not imported: '+vEsc(r.err)+' Nothing was changed.');return;}
   _visImport=r;const S=r.vis.visits.slice().sort((a,b)=>b.date.localeCompare(a.date));
-  show('ask',`File checked: ${S.length} visit${S.length===1?'':'s'}${S.length?', latest '+vDate(S[0].date):''}${r.vis.label?', label “'+vEsc(r.vis.label)+'”':''}${r.workup?', plus the rest of the workup':''}.
-   <b>Replace the current case on this device with it?</b> The current case is cleared first.
-   <div class="vbar"><button type="button" class="vbtn go" data-act="vimpok">Replace current case</button><button type="button" class="vbtn" data-act="vimpno">Cancel</button></div>`);})
+  show('ask',`File checked: ${S.length} visit${S.length===1?'':'s'}${S.length?', latest '+vDate(S[0].date):''}${r.vis.label?', name “'+vEsc(r.vis.label)+'”':''}${r.workup?', plus the rest of the workup':''}.
+   <b>Add it as a new case?</b> Your other cases are not changed.
+   <div class="vbar"><button type="button" class="vbtn go" data-imp="add">Add as a new case</button><button type="button" class="vbtn del" data-imp="replace">Replace the open case (${vEsc(caseName())})</button><button type="button" class="vbtn" data-imp="cancel">Cancel</button></div>`);})
   .catch(()=>show('err','Not imported: the file could not be read.'));}
-function visImportApply(){const r=_visImport;_visImport=null;if(!r)return;
- // visits first, so alerts they raise exist when the saved acknowledgements are restored
- resetAll();VIS=r.vis;if(r.workup){const w=Object.assign({},r.workup);delete w.tab;delete w.vis;applySaved(w);}
- visLoad(r.vis);goTab('visits');saveNow();
- document.getElementById('vimp').innerHTML='<div class="vimpbox ok">Imported. This is now the current case.</div>';}
+function visImportApply(mode){const r=_visImport,m=document.getElementById(_visImpBox);_visImport=null;if(!r)return;
+ if(mode==='cancel'){m.innerHTML='<div class="vimpbox">Import cancelled. Nothing was changed.</div>';return;}
+ const snap=Object.assign({},r.workup||{});delete snap.tab;snap.vis=r.vis;
+ if(mode==='add'){snap.vis.label=caseUniqueName(r.vis.label||'Imported case');caseAddFromSnap(snap);}
+ else{  // replace the OPEN case only: same slot, other cases untouched
+  snap.vis.label=r.vis.label?caseUniqueName(r.vis.label,CIDX.cur):caseName();caseLoadSnap(snap);saveNow();}
+ goTab('visits');
+ const msg='<div class="vimpbox ok">Imported as '+(mode==='add'?'a new case':'the open case')+': “'+vEsc(caseName())+'”. Other cases are unchanged.</div>';
+ const mb=document.getElementById('vimp');if(mb)mb.innerHTML=msg;}
+document.addEventListener('click',e=>{const b=e.target.closest('button[data-imp]');if(b)visImportApply(b.dataset.imp);});
 function vTwoTap(b,label,fn){if(b.dataset.sure){clearTimeout(b._t);fn();return;}
  b.dataset.l=b.textContent;b.dataset.sure='1';b.classList.add('sure');b.textContent=label;
  b._t=setTimeout(()=>{if(b.isConnected&&b.dataset.sure){delete b.dataset.sure;b.classList.remove('sure');b.textContent=b.dataset.l;}},4000);}
 (function(){const root=document.getElementById('v-visits');
  const onIn=ev=>{const t=ev.target;
-  if(t.id==='vlabel'){VIS.label=t.value.slice(0,60);visIdCheck();buildSummary();return;}
+  if(t.id==='vlabel'){caseRename(t.value,ev.type==='change');return;}
   if(!t.classList.contains('vin'))return;const v=visGet(VIS_CUR);if(!v)return;const f=t.dataset.f;
   if(f==='date'){if(ev.type!=='change')return;if(!/^\d{4}-\d{2}-\d{2}$/.test(t.value)){t.value=v.date;return;}
    v.date=t.value;if(v.copied)v.edited=true;visRenderEditor();visRefresh();return;}
@@ -4095,7 +4125,7 @@ function vTwoTap(b,label,fn){if(b.dataset.sure){clearTimeout(b._t);fn();return;}
   if(f==='vaf'){const box=t.closest('.vvarow').querySelector('.vvabox'),inp=box.querySelector('input');box.style.display=t.value in VCAT?'none':'';inp.placeholder=VAPH[t.value]||'';}
   if(v.copied)v.edited=true;
   visWarn(e,f==='vaf'?'va':f,x);visRefresh();};
- root.addEventListener('input',onIn);root.addEventListener('change',ev=>{if(ev.target.id==='vfile'){visImportFile(ev.target.files[0]);ev.target.value='';return;}onIn(ev);});
+ root.addEventListener('input',onIn);root.addEventListener('change',ev=>{if(ev.target.id==='vfile'){visImportFile(ev.target.files[0],'vimp');ev.target.value='';return;}onIn(ev);});
  root.addEventListener('click',ev=>{const b=ev.target.closest('button[data-act]');if(!b)return;const a=b.dataset.act;
   if(a==='vadd'){const v=visNew(todayISO());VIS.visits.push(v);VIS_CUR=v.id;visRender();}
   else if(a==='vcopy'){const L=visLatest();if(!L)return;const v=visNew(todayISO()),c=JSON.parse(JSON.stringify({R:L.R||{},L:L.L||{}}));
@@ -4104,13 +4134,11 @@ function vTwoTap(b,label,fn){if(b.dataset.sure){clearTimeout(b._t);fn();return;}
   else if(a==='vlatest'){VIS_CUR=(visLatest()||{}).id;visRenderEditor();visRenderList();}
   else if(a==='vdel'){const id=b.dataset.id,v=visGet(id);if(!v)return;
    vTwoTap(b,'Tap again to delete the '+vDate(v.date)+' visit',()=>{VIS.visits=VIS.visits.filter(x=>x.id!==id);if(VIS_CUR===id)VIS_CUR=(visLatest()||{}).id||null;visRender();saveNow();});}
-  else if(a==='vexport')visExport();
+  else if(a==='vexport'){saveNow();visExport();}
   else if(a==='vimport')document.getElementById('vfile').click();
-  else if(a==='vimpok')visImportApply();
-  else if(a==='vimpno'){_visImport=null;document.getElementById('vimp').innerHTML='<div class="vimpbox">Import cancelled. Nothing was changed.</div>';}
   else if(a==='vcopytxt'){const t=visSummaryLines().join('\n').trim()||'No visits recorded.';const o=b.textContent;
    (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{b.textContent='Copied ✓';setTimeout(()=>b.textContent=o,1500);}).catch(()=>{b.textContent='Copy failed: use the Summary tab';setTimeout(()=>b.textContent=o,2500);});}
-  else if(a==='vclear')askReset(b);});
+  else if(a==='vclear')vTwoTap(b,'Tap again to delete “'+caseName()+'”',()=>caseDelete(CIDX.cur));});
 })();
 visRenderEditor();visRenderList();   // the differential, alerts and Summary are computed once below
 
@@ -4141,12 +4169,6 @@ function snapshot(){const g=s=>[...document.querySelectorAll(s)];
   calc:JSON.parse(JSON.stringify(CALC)),vis:visPlain(),
   pbf:Object.keys(PB.flags).filter(k=>PB.flags[k]),q:document.getElementById('qtext').value};}
 function snapEmpty(s){return !(s.yes.length||s.no.length||s.chips.length||s.pbf.length||s.q.trim()||Object.keys(s.num).length||Object.keys(s.sel).length||Object.keys(s.pb).length||Object.keys(s.sun||{}).length||(s.crit||[]).length||(s.txp&&(s.txp.d.length||s.txp.start||s.txp.bloods))||Object.keys(s.clr||{}).length||(s.calc&&(Object.keys(s.calc.v||{}).length||Object.keys(s.calc.first||{}).length||(s.calc.rows||[]).length))||(s.vis&&((s.vis.visits||[]).length||String(s.vis.label||'').trim())));}
-function saveNow(){if(_restoring)return;clearTimeout(_saveT);
- try{const s=snapshot();if(snapEmpty(s))localStorage.removeItem(SAVE_KEY);else localStorage.setItem(SAVE_KEY,JSON.stringify(s));}catch(e){}}
-function queueSave(){if(_restoring)return;clearTimeout(_saveT);_saveT=setTimeout(saveNow,300);}
-['click','input','change'].forEach(ev=>document.addEventListener(ev,queueSave,true));
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')saveNow();});
-window.addEventListener('pagehide',saveNow);
 function applySaved(s){_restoring=true;
  try{
   const fire=(el,ev)=>el.dispatchEvent(new Event(ev,{bubbles:true}));
@@ -4176,17 +4198,102 @@ function resBar(msg,btns){const bar=document.getElementById('resbar');bar.innerH
   b.addEventListener('click',e=>{e.stopPropagation();fn();});bar.appendChild(b);});
  bar.classList.add('on');}
 function hideResBar(){document.getElementById('resbar').classList.remove('on');}
-function askReset(b){
- if(b.dataset.sure){clearTimeout(b._t);delete b.dataset.sure;b.textContent=b.dataset.l;resetAll();hideResBar();saveNow();window.scrollTo(0,0);return;}
- b.dataset.l=b.textContent;b.dataset.sure='1';b.textContent='Tap again to clear';
- b._t=setTimeout(()=>{if(b.dataset.sure){delete b.dataset.sure;b.textContent=b.dataset.l;}},3500);}
-(function(){let s=null;try{s=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');}catch(e){}
- if(!s||!s.t)return;
- const d=new Date(s.t),when=d.toLocaleDateString('en-GB',{day:'numeric',month:'short'})+', '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
- const fresh=()=>{try{localStorage.removeItem(SAVE_KEY);}catch(e){}hideResBar();};
- if(Date.now()-s.t<12*3600*1000){applySaved(s);
-  resBar('Continued the workup you left unfinished ('+when+').',[['Keep going',hideResBar,'go'],['New patient',()=>{resetAll();fresh();goTab('hx');}]]);}
- else resBar('An unfinished workup from '+when+' is saved on this device.',[['Open it',()=>{applySaved(s);hideResBar();},'go'],['New patient',fresh]]);
+/* ---- several anonymised cases on this device (docs/phase2-visits.md, amendment 17 Dec 2026).
+   CASES_KEY holds the list; each case's whole workup (the snapshot above) is saved under CASE_PFX+id.
+   Exactly one case is open and every input belongs to it. Switching saves the open case, clears everything
+   (resetAll) and restores the other one, so nothing is shared between cases. ---- */
+const CASES_KEY='uveitis-workup:cases:v1',CASE_PFX='uveitis-workup:case:';
+let CIDX={v:1,cur:null,seq:0,list:[]},_caseBusy=false,_saveFail=false;
+const caseEntry=id=>CIDX.list.find(c=>c.id===id)||null;
+function caseName(){const n=String((typeof VIS!=='undefined'&&VIS&&VIS.label)||'').trim();return n||'Unnamed case';}
+function caseUniqueName(n,except){n=String(n||'').trim().slice(0,50)||'Case';const have=new Set(CIDX.list.filter(c=>c.id!==except).map(c=>c.name));
+ if(!have.has(n))return n;let i=2;while(have.has(n+' ('+i+')'))i++;return n+' ('+i+')';}
+const caseNameWarn=n=>VID_RE.test(n)||/^\s*([A-Z]\.?\s*){2,3}$/.test(n);   // identifiers, or what look like initials
+const CREV={'1 day':1,'2–3 days':2,'1 week':7,'2 weeks':14,'4 weeks':28,'6 weeks':42,'3 months':91,'6 months':182};
+/* what the case list shows: latest visit, the earlier of the two eyes' review dates, top of the differential (+ for search, top 3 and SUN criteria met) */
+function caseMetaNow(){const v=visLatest();let review='';
+ if(v)['R','L'].forEach(e=>{const d=CREV[(v[e]||{}).rev];if(d){const t=new Date(Date.parse(v.date+'T00:00:00Z')+d*864e5).toISOString().slice(0,10);if(!review||t<review)review=t;}});
+ const rows=computeScores().slice(0,3).map(([d])=>(DXMETA[d]||{}).name||d);
+ const crit=(typeof SUNC!=='undefined')?SUNC.filter(e=>cStatus(e).met).map(e=>e.n):[];
+ return {name:String(VIS.label||'').trim(),visit:v?v.date:'',review,dx:rows[0]||'',dxs:rows.concat(crit).join(' | ')};}
+function caseWriteIdx(){localStorage.setItem(CASES_KEY,JSON.stringify(CIDX));}
+function caseRead(id){try{return JSON.parse(localStorage.getItem(CASE_PFX+id)||'null');}catch(e){return null;}}
+function saveNow(){if(_restoring||_caseBusy||!CIDX.cur)return;clearTimeout(_saveT);
+ try{const s=snapshot();localStorage.setItem(CASE_PFX+CIDX.cur,JSON.stringify(s));const c=caseEntry(CIDX.cur);if(c)Object.assign(c,caseMetaNow(),{saved:s.t});caseWriteIdx();
+  if(_saveFail){_saveFail=false;hideResBar();}}
+ catch(e){_saveFail=true;resBar('Could not save on this device (storage may be full). Export this case now so it is not lost.',[['Export this case',()=>visExport(),'go']]);}
+ caseChip();}
+function queueSave(){if(_restoring||_caseBusy)return;clearTimeout(_saveT);_saveT=setTimeout(saveNow,300);}
+['click','input','change'].forEach(ev=>document.addEventListener(ev,queueSave,true));
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')saveNow();});
+window.addEventListener('pagehide',saveNow);
+function caseChip(){const el=document.getElementById('casename');if(el)el.textContent=caseName();
+ const ci=document.getElementById('cname');if(ci&&ci!==document.activeElement)ci.value=VIS.label||'';
+ const ca=document.getElementById('canon');if(ca)ca.classList.toggle('warn',caseNameWarn(VIS.label||''));}
+function caseRename(v,commit){VIS.label=String(v).slice(0,60);
+ if(commit){const n=VIS.label.trim();VIS.label=n?caseUniqueName(n,CIDX.cur):'';}
+ ['vlabel','cname'].forEach(i=>{const e=document.getElementById(i);if(e&&(commit||e!==document.activeElement))e.value=VIS.label;});
+ visIdCheck();caseChip();buildSummary();if(commit){saveNow();caseRenderList();}}
+/* clear everything, then restore one case's snapshot (null = blank case) */
+function caseLoadSnap(s){_caseBusy=true;_visImport=null;const ci=document.getElementById('cimp');if(ci)ci.innerHTML='';
+ try{resetAll();if(s)applySaved(s);}finally{_caseBusy=false;}caseChip();}
+function caseOpen(id,stay){const c=caseEntry(id);if(!c)return;
+ if(id!==CIDX.cur){const s=caseRead(id);if(!s&&c.saved){resBar('That case could not be read on this device; it was not opened.',[['OK',hideResBar]]);return;}
+  saveNow();CIDX.cur=id;caseLoadSnap(s);if(!s)VIS.label=c.name||'';}
+ c.opened=Date.now();saveNow();hideResBar();caseRenderList();
+ const on=document.querySelector('.tab.on');if(!stay&&on&&on.dataset.v==='cases')goTab('visits');}
+function caseCreate(snap,name){saveNow();CIDX.seq++;const id='c'+CIDX.seq;
+ CIDX.list.push({id,name:'',created:Date.now(),opened:Date.now()});CIDX.cur=id;
+ caseLoadSnap(snap);VIS.label=caseUniqueName(name||('Case '+CIDX.seq),id);caseChip();visRender();saveNow();caseRenderList();hideResBar();return id;}
+function caseNew(){caseCreate(null);goTab('cases');const ci=document.getElementById('cname');if(ci){ci.focus();ci.select();}}
+function caseAddFromSnap(snap){return caseCreate(snap,snap.vis&&snap.vis.label);}
+function caseSnap(id){if(id===CIDX.cur){saveNow();return snapshot();}return caseRead(id);}
+function caseDuplicate(id){const src=caseSnap(id),c=caseEntry(id);if(!src||!c)return;const s=JSON.parse(JSON.stringify(src));
+ CIDX.seq++;const nid='c'+CIDX.seq,name=caseUniqueName((c.name||'Unnamed case')+' (copy)');
+ s.vis=s.vis||{label:'',seq:0,visits:[]};s.vis.label=name;s.t=Date.now();
+ try{localStorage.setItem(CASE_PFX+nid,JSON.stringify(s));CIDX.list.push(Object.assign({},c,{id:nid,name,created:Date.now(),opened:0,saved:s.t}));caseWriteIdx();}
+ catch(e){CIDX.seq--;resBar('Could not duplicate: storage on this device may be full.',[['OK',hideResBar]]);}
+ caseRenderList();}
+function caseExport(id){const s=caseSnap(id);if(s)visExport(s);}
+function caseDelete(id){const c=caseEntry(id);if(!c)return;try{localStorage.removeItem(CASE_PFX+id);}catch(e){}
+ CIDX.list=CIDX.list.filter(x=>x!==c);
+ if(id===CIDX.cur){CIDX.cur=null;const nxt=CIDX.list.slice().sort((a,b)=>(b.opened||0)-(a.opened||0))[0];if(nxt)caseOpen(nxt.id,true);else caseCreate(null);}
+ try{caseWriteIdx();}catch(e){}
+ caseRenderList();resBar('Deleted “'+(c.name||'Unnamed case')+'”. Open case: “'+caseName()+'”.',[['OK',hideResBar,'go']]);}
+function caseRenderList(){const box=document.getElementById('clist');if(!box)return;
+ const q=String((document.getElementById('csearch')||{}).value||'').trim(),sort=(document.getElementById('csort')||{}).value||'opened';
+ let L=CIDX.list.slice();if(q)L=L.filter(c=>((c.name||'')+' '+(c.dxs||'')).toLowerCase().includes(q.toLowerCase()));
+ L.sort(sort==='visit'?(a,b)=>String(b.visit||'').localeCompare(String(a.visit||''))||(b.opened||0)-(a.opened||0):(a,b)=>(b.opened||0)-(a.opened||0));
+ box.innerHTML=(L.length?'':'<div class="empty">'+(q?'No case matches “'+vEsc(q)+'”.':'No cases yet.')+'</div>')+L.map(c=>{const on=c.id===CIDX.cur;
+  const meta=[c.visit?'Latest visit '+vDate(c.visit):'No visits yet',c.review?'Review '+vDate(c.review)+(c.review<todayISO()?' (date passed)':''):'',c.dx?'Top of differential: '+c.dx:''].filter(Boolean).join(' · ');
+  return `<div class="crow${on?' on':''}" data-id="${c.id}"><div class="crow-n"><b>${vEsc(c.name||'Unnamed case')}</b>${on?'<span class="cbadge">open</span>':''}<span class="crow-m">${vEsc(meta)}</span></div>
+   <div class="crow-b">${on?'':`<button type="button" class="vbtn go" data-cact="open" data-id="${c.id}">Open</button>`}<button type="button" class="vbtn" data-cact="dup" data-id="${c.id}">Duplicate</button><button type="button" class="vbtn" data-cact="export" data-id="${c.id}">Export</button><button type="button" class="vbtn del" data-cact="del" data-id="${c.id}">Delete</button></div></div>`;}).join('');}
+(function(){const root=document.getElementById('v-cases');
+ root.addEventListener('click',e=>{const b=e.target.closest('button[data-cact]');if(!b)return;const a=b.dataset.cact,id=b.dataset.id;
+  if(a==='new')caseNew();else if(a==='import')document.getElementById('cfile').click();
+  else if(a==='open')caseOpen(id);else if(a==='dup')caseDuplicate(id);else if(a==='export')caseExport(id);
+  else if(a==='del'){const c=caseEntry(id);vTwoTap(b,'Tap again to delete “'+((c&&c.name)||'Unnamed case')+'”',()=>caseDelete(id));}});
+ root.addEventListener('input',e=>{if(e.target.id==='cname')caseRename(e.target.value,false);else if(e.target.id==='csearch')caseRenderList();});
+ root.addEventListener('change',e=>{const t=e.target;if(t.id==='cname')caseRename(t.value,true);else if(t.id==='csort')caseRenderList();else if(t.id==='cfile'){visImportFile(t.files[0],'cimp');t.value='';}});
+ document.querySelector('.tab[data-v="cases"]').addEventListener('click',()=>{saveNow();caseRenderList();});
+ // the same app open in a second window would overwrite: say so
+ window.addEventListener('storage',e=>{if(e.key===CASES_KEY||(CIDX.cur&&e.key===CASE_PFX+CIDX.cur))
+  resBar('This app is also open in another window, and cases were changed there. Reload this window before going on, so nothing is overwritten.',[['Reload',()=>location.reload(),'go']]);});
+})();
+/* start-up: reopen the last open case. First run of this version: the old single autosaved case becomes the first case. */
+(function(){let idx=null;try{idx=JSON.parse(localStorage.getItem(CASES_KEY)||'null');}catch(e){}
+ if(idx&&Array.isArray(idx.list)&&idx.list.length){CIDX=Object.assign({v:1,seq:0},idx);
+  CIDX.seq=Math.max(CIDX.seq||0,...CIDX.list.map(c=>+String(c.id).slice(1)||0));
+  if(!caseEntry(CIDX.cur))CIDX.cur=CIDX.list.slice().sort((a,b)=>(b.opened||0)-(a.opened||0))[0].id;}
+ else{let old=null;try{old=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');}catch(e){}
+  CIDX={v:1,cur:'c1',seq:1,list:[{id:'c1',name:'Case 1',created:Date.now(),opened:Date.now()}]};
+  try{if(old&&old.t){old.vis=old.vis||{label:'',seq:0,visits:[]};if(!String(old.vis.label||'').trim())old.vis.label='Case 1';
+    CIDX.list[0].name=old.vis.label;CIDX.list[0].saved=old.t;localStorage.setItem(CASE_PFX+'c1',JSON.stringify(old));}
+   caseWriteIdx();localStorage.removeItem(SAVE_KEY);}catch(e){}}
+ const c=caseEntry(CIDX.cur),s=caseRead(CIDX.cur);
+ caseLoadSnap(s);if(!s||!String(VIS.label||'').trim())VIS.label=c.name||'Case '+CIDX.cur.slice(1);
+ c.opened=Date.now();visRender();caseChip();saveNow();caseRenderList();
+ if(s&&!snapEmpty(s))resBar('Reopened the last open case: “'+caseName()+'”.',[['Keep going',hideResBar,'go'],['New case',()=>{caseNew();}],['All cases',()=>{hideResBar();goTab('cases');}]]);
 })();
 </script>
 

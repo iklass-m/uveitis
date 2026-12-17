@@ -101,13 +101,14 @@ const note6=await p.textContent('#flagnote');
 ok('6 latest IOP 26 (left) fires SAF-07 once; tapping Eye signs "Raised IOP" too still gives ONE alert listing both; an older visit (IOP 34, hypopyon, retinitis) drives nothing',
  !a6a.includes('iop')&&!a6a.includes('retinitis')&&!a6a.includes('endophthalmitis')&&a6b.filter(k=>k.startsWith('iop:')).length===1&&/IOP 26 mmHg left eye \(Visits, latest\)/.test(t6)&&a6c===1&&/Eye signs/.test(t6c)&&/Visits, latest/.test(t6c)&&/from the latest visit/.test(note6),t6c);
 
-// ---------- 9 clear all removes visits, alerts and acknowledgements ----------
+// ---------- 9 "New case" starts a blank case: no visits, alerts or acknowledgements; the previous case is kept (amendment 17 Dec 2026) ----------
 await p.click('#alertpanel .al[data-id="iop"] .al-top');await p.click('#alertpanel .al[data-id="iop"] .al-ack');const ack9=await p.evaluate(()=>alertAck.size);
-await p.click('.controls button:text("New patient · clear all")');await p.click('.controls button:text("Tap again to clear")');await p.waitForTimeout(400);
-const after9=await p.evaluate(()=>({v:VIS.visits.length,al:document.querySelectorAll('#alertpanel .al').length,ack:alertAck.size,saved:localStorage.getItem('uveitis-workup:v1')}));
+await p.click('.controls button:text-is("New case")');await p.waitForTimeout(400);
+const after9=await p.evaluate(()=>({v:VIS.visits.length,al:document.querySelectorAll('#alertpanel .al').length,ack:alertAck.size,n:CIDX.list.length,
+ kept:CIDX.list.filter(c=>c.id!==CIDX.cur).map(c=>{const s=JSON.parse(localStorage.getItem('uveitis-workup:case:'+c.id));return s.vis.visits.length+'/'+s.ack.length;}).join()}));
 await tab(p,'visits');const empty9=await p.textContent('#vedit');const list9=await p.textContent('#vlist');
 await p.reload();await p.waitForTimeout(300);const re9=await p.evaluate(()=>VIS.visits.length);
-ok('9 "New patient · clear all" removes visits, alerts and acknowledgements (also from the device)',ack9===1&&after9.v===0&&after9.al===0&&after9.ack===0&&!after9.saved&&/No visits yet/.test(empty9)&&list9===''&&re9===0,JSON.stringify(after9));
+ok('9 "New case" opens a blank case (no visits, alerts or acknowledgements, also after reload); the previous case is kept with its visits and acknowledgement',ack9===1&&after9.v===0&&after9.al===0&&after9.ack===0&&after9.n===2&&/^[1-9]\d*\/1$/.test(after9.kept)&&/No visits yet/.test(empty9)&&list9===''&&re9===0,JSON.stringify(after9));
 await ctx.close();
 
 // ---------- 7 hypopyon / fibrin in Visits feed the existing safety and differential logic ----------
@@ -145,7 +146,7 @@ await tab(p,'visits');if(!await p.$eval('#vcase',e=>e.open))await p.click('#vcas
 const [dl]=await Promise.all([p.waitForEvent('download'),p.click('[data-act="vexport"]')]);
 const file=path.join(os.tmpdir(),'uv-visits-test-'+Date.now()+'.json');await dl.saveAs(file);const fname=dl.suggestedFilename();
 const exported=JSON.parse(fs.readFileSync(file,'utf8'));
-await p.click('.controls button:text("New patient · clear all")');await p.click('.controls button:text("Tap again to clear")');
+await p.click('[data-act="vclear"]');await p.click('[data-act="vclear"]');await p.waitForTimeout(200);   // "Delete this case": the only case, so a blank one opens
 const cleared=await p.evaluate(()=>VIS.visits.length+'/'+document.getElementById('qtext').value);
 await tab(p,'visits');if(!await p.$eval('#vcase',e=>e.open))await p.click('#vcase>summary');
 // a file from somewhere else, and a tampered one, are refused and change nothing
@@ -154,16 +155,16 @@ const tam=JSON.parse(JSON.stringify(exported));tam.visits.visits[0].R.cells='9+'
 await p.setInputFiles('#vfile',{name:'t.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(tam))});await p.waitForFunction(()=>/not one of the options/.test(document.getElementById('vimp').textContent));const bad2=await p.textContent('#vimp');
 await p.setInputFiles('#vfile',{name:'n.json',mimeType:'application/json',buffer:Buffer.from('not json')});await p.waitForFunction(()=>/not JSON/.test(document.getElementById('vimp').textContent));
 const stillEmpty=await nVisits(p);
-await p.setInputFiles('#vfile',file);await p.waitForSelector('[data-act="vimpok"]');const ask=await p.textContent('#vimp');const beforeOk=await nVisits(p);
-await p.click('[data-act="vimpno"]');const afterCancel=await nVisits(p);
-await p.setInputFiles('#vfile',file);await p.waitForSelector('[data-act="vimpok"]');await p.click('[data-act="vimpok"]');
+await p.setInputFiles('#vfile',file);await p.waitForSelector('[data-imp="add"]');const ask=await p.textContent('#vimp');const beforeOk=await nVisits(p);
+await p.click('[data-imp="cancel"]');const afterCancel=await nVisits(p);
+await p.setInputFiles('#vfile',file);await p.waitForSelector('[data-imp="add"]');await p.click('[data-imp="add"]');
 const after10=await p.evaluate(()=>JSON.stringify(visPlain()));const q10=await p.inputValue('#qtext');const lab10=await p.inputValue('#vlabel');
 const ui10=[await p.inputValue(F('R','va')),await p.inputValue(F('R','iop')),await p.inputValue(F('R','plan')),await p.inputValue(F('L','vaf'))].join('|');
 fs.unlinkSync(file);
-ok('10 export → clear → import restores the visits exactly (deep-equal, ids, copy marks, label) and the rest of the workup',
+ok('10 export → delete case → import as a new case restores the visits exactly (deep-equal, ids, copy marks, label) and the rest of the workup',
  canon(JSON.parse(before10))===canon(JSON.parse(after10))&&before10===after10&&exported.app==='uveitis-workup'&&/^uveitis-case-Case-A-\d{4}-\d{2}-\d{2}\.json$/.test(fname)&&cleared==='0/'&&q10==='68 yo, bilateral'&&lab10==='Case A'&&ui10==='6/12|31|Add IOP drops; taper steroid drops|HM',fname+' '+ui10);
-ok('10b import validates and asks first: foreign, tampered and non-JSON files are refused with nothing changed; Cancel changes nothing; Replace needs a tap',
- /not a case file exported from this app/.test(bad1)&&/Right eye AC cells: "9\+" is not one of the options/.test(bad2)&&stillEmpty===0&&/Replace the current case/.test(ask)&&beforeOk===0&&afterCancel===0,bad2.slice(0,90));
+ok('10b import validates and asks first: foreign, tampered and non-JSON files are refused with nothing changed; Cancel changes nothing; adding needs a tap',
+ /not a case file exported from this app/.test(bad1)&&/Right eye AC cells: "9\+" is not one of the options/.test(bad2)&&stillEmpty===0&&/Add it as a new case\?/.test(ask)&&beforeOk===0&&afterCancel===0,bad2.slice(0,90));
 await ctx.close();
 
 // ---------- 11 phone / tablet / desktop: no sideways scroll; cards stack on a phone, side by side on tablet and desktop ----------

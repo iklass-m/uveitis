@@ -17,6 +17,7 @@ For whichever Claude session (or person) continues this work. Last updated 2026-
 - Autosave of the current case on the device (`SAVE_KEY`), tablet layout, compact phone header.
 - Clinical read-through done (PR #7). See "Open clinical points" below.
 - Phase 2 visits (Dec 2026, spec `docs/phase2-visits.md`): tab `◉ Visits`. Right/left eye cards per dated visit (`VIS`, `VF`/`VFX` field lists), change since last visit (`visChange`, reusing `CF.logmar`/`CF.sun`), four guide prompts (`VGUIDE`), copy forward, two-tap delete, JSON export/import with strict validation (`visValidate`), saved in the autosave snapshot and cleared by New patient. Only the LATEST visit feeds the differential and alerts (`visDerived`: IOP >21 → "Raised IOP with the uveitis"; hypopyon/fibrin, KP type, posterior synechiae, serous RD → their Eye-sign ids; retinitis, vitreous cells, haze and flare → the alert rules only).
+- Several anonymised cases (amendment 17 Dec 2026 in `docs/phase2-visits.md`): the `▣ <name>` tab (first tab, sticky) opens the Cases page and shows the open case on every tab. List in `uveitis-workup:cases:v1` (`CIDX`), each case's whole `snapshot()` in `uveitis-workup:case:<id>`; switching = `saveNow` → `resetAll` → `applySaved` (`caseOpen`). `caseNew`/`caseDuplicate`/`caseExport`/`caseDelete` (two-tap, never zero cases), search on name + top 3 of the differential + SUN criteria met, sort by opened or latest visit. Import adds a new case (or replaces the open one only if chosen). The old single save `uveitis-workup:v1` is migrated to the first case once; the 12-hour resume prompt is gone (the last open case reopens).
 
 ## Tests (run before every merge)
 ```
@@ -28,6 +29,7 @@ node tests/unified.js /tmp                             # typed+tapped, restore, 
 node tests/alerts.js                                   # safety alerts: expect "ALL PASS"
 node tests/calculators.js                              # calculator pack (docs/calculator-pack.md): every test vector, expect "ALL PASS"
 node tests/visits.js                                   # Phase 2 visits (docs/phase2-visits.md): acceptance tests 1–11, expect "ALL PASS"
+node tests/cases.js                                    # several cases (amendment 17 Dec 2026): A1–A6 + migration + widths, expect "ALL PASS"
 ```
 Playwright and Chromium are preinstalled in Claude cloud sessions. Also check `document.documentElement.scrollWidth` equals the viewport at 375 px on any new tab.
 

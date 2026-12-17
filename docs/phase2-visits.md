@@ -53,3 +53,24 @@ No new diagnoses, scoring changes, treatment regimens or calculators in this pha
 9. Clear all removes visits, alerts and acknowledgements.
 10. Export then import restores visits exactly.
 11. Phone, tablet, desktop: no sideways scroll; existing alert, clinic-case, shorthand and calculator tests still pass.
+
+## Amendment, 17 Dec 2026 — multiple anonymised cases (required before Phase 2 is published)
+One case per device is not acceptable for clinic use.
+- Case list showing each user-chosen made-up name/pseudonym, latest visit date, working diagnosis/top differential if recorded, next review date if recorded. Prompt: "Made-up name only — no real name, initials, DOB or hospital/NHS number" (e.g. "Blue Bird", "Sarcoid 12").
+- Buttons: New case, Open, Duplicate, Export, Delete.
+- Switching cases never mixes visits, alerts, acknowledgements, differential inputs, results, treatment or summary between cases.
+- Each case keeps its own visits, history, eye signs, imaging, investigations, results, treatment, calculators, alerts/acknowledgements and summary.
+- Autosave the open case; show clearly which case is open on every tab.
+- "New patient" creates a new blank case; it does not wipe the previous case.
+- Delete one case only, with confirmation; export/import one case without overwriting others unless the user explicitly chooses replace.
+- Search/filter by label or diagnosis keyword; sort by most recently opened or latest visit date.
+- Keep the anonymised-only reminder and identifier warning. Data stays on device unless exported. No accounts/cloud sync.
+
+Acceptance tests (amendment):
+A1. Create Case A and Case B with different visits, IOP, alerts and treatment; switching shows only that case's data.
+A2. Create a new case; previous cases remain intact.
+A3. Export Case A, delete it, import it; Case B unchanged.
+A4. Delete Case A; Case B remains.
+A5. Search finds a case by label/diagnosis keyword.
+A6. Reload app; case list and open case restore correctly.
+A7. Existing Phase 2, alert, calculator, clinic-case, shorthand, click-everything and layout tests still pass.

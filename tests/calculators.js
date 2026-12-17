@@ -128,9 +128,9 @@ ok('Summary keeps the original eGFR (96.6) and shows the latest (73.4)',/CALCULA
 await p.waitForTimeout(500);await p.reload();await p.waitForTimeout(400);await openCalc(p,'kid');
 const kept=await p.$eval('details[data-card="kid"] [data-k="pt.creat"]',e=>e.value);await p.click('.tab[data-v="summary"]');sum=await p.textContent('#summaryout');
 ok('autosave: calculator inputs and the original result survive a reload',kept==='88'&&/Original \([^)]*\): 96\.6/.test(sum),kept);
-const btn=await p.$('.controls button:text("New patient")');await btn.click();await btn.click();await p.waitForTimeout(400);
-const st=await p.evaluate(()=>({v:Object.keys(CALC.v).length,f:Object.keys(CALC.first).length,saved:localStorage.getItem(SAVE_KEY),sum:/CALCULATIONS/.test(document.getElementById('summaryout').textContent)}));
-ok('New patient clears calculator inputs and results',st.v===0&&st.f===0&&!st.saved&&!st.sum,JSON.stringify(st));
+await p.click('.controls button:text-is("New case")');await p.waitForTimeout(400);
+const st=await p.evaluate(()=>({v:Object.keys(CALC.v).length,f:Object.keys(CALC.first).length,saved:snapEmpty(Object.assign(snapshot(),{vis:{label:'',seq:0,visits:[]}}))?null:1,sum:/CALCULATIONS/.test(document.getElementById('summaryout').textContent)}));
+ok('New case starts with no calculator inputs and results',st.v===0&&st.f===0&&!st.saved&&!st.sum,JSON.stringify(st));
 await ctx.close();
 for(const [w,h,m] of [[375,740,true],[800,1100,true],[1280,800,false]]){[ctx,p]=await page(w,h,m);
  await p.click('.tab[data-v="tx"]');await p.click('#calcwrap>summary');for(const d of await p.$$('details.calc>summary'))await d.click();

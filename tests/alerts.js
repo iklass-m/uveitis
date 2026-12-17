@@ -156,10 +156,10 @@ const reAck=await p.$eval('#alertpanel .al[data-id="retinitis"]',e=>e.classList.
 ok('7b trigger removed -> alert gone and its acknowledgement dropped',gone&&!reAck);
 await open(p,'retinitis');await p.click('#alertpanel .al[data-id="retinitis"] .al-ack');
 await tx(p,'mtx');await yes(p,'hx','h4_2');await clr(p,'#h4_2','vacType','unknown');
-const btn=await p.$('.controls button:text("New patient")');await btn.click();await btn.click();await p.waitForTimeout(400);
-const st=await p.evaluate(()=>({n:document.querySelectorAll('#alertpanel .al').length,ack:alertAck.size,tx:Object.keys(TXP.d).length,clr:CLR.vacType,bar:document.getElementById('alertbar').classList.contains('on'),saved:localStorage.getItem(SAVE_KEY)}));
+await p.click('.controls button:text-is("New case")');await p.waitForTimeout(400);
+const st=await p.evaluate(()=>({n:document.querySelectorAll('#alertpanel .al').length,ack:alertAck.size,tx:Object.keys(TXP.d).length,clr:CLR.vacType,bar:document.getElementById('alertbar').classList.contains('on'),saved:snapEmpty(Object.assign(snapshot(),{vis:{label:'',seq:0,visits:[]}}))?null:1}));
 await p.reload();await p.waitForTimeout(300);
-ok('7 New patient · clear all clears alerts, acknowledgements, treatment and clarifiers',st.n===0&&st.ack===0&&st.tx===0&&st.clr===''&&!st.bar&&!st.saved&&(await ids(p)).length===0,JSON.stringify(st));
+ok('7 New case starts blank: alerts, acknowledgements, treatment and clarifiers',st.n===0&&st.ack===0&&st.tx===0&&st.clr===''&&!st.bar&&!st.saved&&(await ids(p)).length===0,JSON.stringify(st));
 await ctx.close();
 
 // 8 pregnancy (SAF-08)
