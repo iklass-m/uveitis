@@ -460,6 +460,22 @@ textarea.vtxt{resize:vertical}
 .ogaps:not(:empty){font-size:13px;background:var(--paper2);border:1px dashed var(--line);border-radius:6px;padding:8px 12px;margin:8px 0}.ogaps ul{margin:4px 0;padding-left:20px}
 #oprint{display:none}
 @media print{body.oprinting>*:not(#oprint){display:none!important}body.oprinting{background:#fff}body.oprinting #oprint{display:block!important;white-space:pre-wrap;overflow-wrap:anywhere;font-family:Georgia,"Times New Roman",serif;font-size:11pt;line-height:1.45;color:#000}body.oprinting #oprint.big{font-family:Arial,Helvetica,sans-serif;font-size:16pt;line-height:1.5}}
+/* go-down / back-to-top button (bottom LEFT: the phone "Differential" button and the update bar's button sit on the right).
+   --gdb = height of whatever is fixed at the bottom (alert bar / update bar), set by gdUpdate(). */
+body{padding-bottom:76px}
+body.hasalerts{padding-bottom:max(140px,calc(var(--gdb,0px) + 76px))}
+#godown{position:fixed;left:calc(12px + env(safe-area-inset-left,0px));bottom:calc(var(--gdb,0px) + 14px + env(safe-area-inset-bottom,0px));z-index:44;
+  width:44px;height:44px;border-radius:50%;border:1px solid var(--ink);background:rgba(245,239,225,.82);color:var(--ink);
+  font-family:inherit;font-size:20px;line-height:1;padding:0;display:none;align-items:center;justify-content:center;cursor:pointer;
+  opacity:.72;box-shadow:0 2px 6px rgba(40,30,10,.18);touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#godown.on{display:flex}
+#godown:hover,#godown:focus-visible{opacity:1}
+@media print{#godown{display:none!important}}
+/* brief slide when a swipe changes tab */
+@keyframes swl{from{opacity:.35;transform:translateX(28px)}to{opacity:1;transform:none}}
+@keyframes swr{from{opacity:.35;transform:translateX(-28px)}to{opacity:1;transform:none}}
+.view.sw-l{animation:swl .16s ease-out}.view.sw-r{animation:swr .16s ease-out}
+@media(prefers-reduced-motion:reduce){.view.sw-l,.view.sw-r{animation:none}}
 </style>
 </head>
 <body>
@@ -628,6 +644,7 @@ textarea.vtxt{resize:vertical}
  padding:4px 12px;border-radius:5px;border:1px solid #f5efe1;background:transparent;color:#f5efe1;cursor:pointer">Update now</button></div>
 <button type="button" id="alertbar" onclick="alertBarClick()" aria-label="Safety alerts"></button>
 <button class="mobjump"onclick="document.getElementById('side').scrollIntoView({behavior:'smooth'})">▲ Differential (<span id="mobcount">0</span>)</button>
+<button type="button" id="godown" aria-label="Go to bottom" title="Go to bottom">↓</button>
 
 <script>
 /* ============ HISTORY (front-of-patient) ============ */
@@ -5538,6 +5555,71 @@ function caseRenderList(){const box=document.getElementById('clist');if(!box)ret
  caseLoadSnap(s);if(!s||!String(VIS.label||'').trim())VIS.label=c.name||'Case '+CIDX.cur.slice(1);
  c.opened=Date.now();visRender();caseChip();saveNow();caseRenderList();
  if(s&&!snapEmpty(s))resBar('Reopened the last open case: “'+caseName()+'”.',[['Keep going',hideResBar,'go'],['New case',()=>{caseNew();}],['All cases',()=>{hideResBar();goTab('cases');}]]);
+})();
+</script>
+
+<script>
+/* ============ NAVIGATION: go-down button + swipe between tabs ============ */
+(function(){
+ const btn=document.getElementById('godown'),main=document.querySelector('.layout .main');
+ const coarse=()=>(window.matchMedia&&matchMedia('(pointer:coarse)').matches)||navigator.maxTouchPoints>0;
+ const isField=el=>!!el&&el.nodeType===1&&(el.matches('input,textarea,select')||el.isContentEditable);
+ const modalOpen=()=>!!document.querySelector('dialog[open],[aria-modal="true"]')||document.body.classList.contains('oprinting');
+ const fixedH=id=>{const e=document.getElementById(id);if(!e)return 0;const cs=getComputedStyle(e);if(cs.display==='none'||cs.position!=='fixed')return 0;return e.getBoundingClientRect().height;};
+ // where "bottom of this tab" is: end of the main column (on a phone the differential is stacked below it), leaving room for the button
+ function target(){const max=Math.max(0,document.documentElement.scrollHeight-window.innerHeight);
+  if(!main)return max;const clear=btn.getBoundingClientRect().height+parseFloat(getComputedStyle(btn).bottom||0)+12;
+  return Math.min(max,Math.max(0,main.getBoundingClientRect().bottom+window.scrollY+clear-window.innerHeight));}
+ let up=false,raf=0;
+ function gdUpdate(){raf=0;
+  const h=Math.max(fixedH('alertbar'),fixedH('updbar'));document.documentElement.style.setProperty('--gdb',Math.round(h)+'px');
+  const max=document.documentElement.scrollHeight-window.innerHeight,y=window.scrollY,t=target();
+  const typing=coarse()&&isField(document.activeElement);
+  const show=max>40&&!(t<40&&y<40)&&!typing&&!modalOpen();
+  btn.classList.toggle('on',show);if(!show)return;
+  up=y>=t-60;btn.textContent=up?'↑':'↓';const l=up?'Back to top':'Go to bottom';btn.setAttribute('aria-label',l);btn.title=l;}
+ const queue=()=>{if(!raf)raf=requestAnimationFrame(gdUpdate);};
+ window.gdUpdate=gdUpdate;
+ btn.addEventListener('pointerdown',e=>e.preventDefault());   // never take focus from a field
+ btn.addEventListener('mousedown',e=>e.preventDefault());
+ btn.addEventListener('click',()=>{window.scrollTo({top:up?0:target(),behavior:'smooth'});});
+ window.addEventListener('scroll',queue,{passive:true});window.addEventListener('resize',queue);
+ document.addEventListener('focusin',queue);document.addEventListener('focusout',()=>setTimeout(queue,0));
+ document.addEventListener('click',queue,true);
+ if(window.ResizeObserver){const ro=new ResizeObserver(queue);[document.body,main,document.getElementById('alertbar'),document.getElementById('updbar')].forEach(e=>e&&ro.observe(e));}
+ new MutationObserver(queue).observe(document.body,{attributes:true,attributeFilter:['class','style','open','aria-modal'],subtree:true});
+ gdUpdate();
+
+ /* swipe left = next tab, right = previous (touch only; tab-bar order; no wrap; hidden tabs skipped) */
+ function hScroll(el){for(;el&&el!==document.body&&el!==document.documentElement;el=el.parentElement){
+   if(el.scrollWidth>el.clientWidth+1){const ox=getComputedStyle(el).overflowX;if(ox==='auto'||ox==='scroll')return true;}}return false;}
+ function blocked(el){if(!el||el.nodeType!==1)el=el&&el.parentElement;if(!el)return true;
+  if(el.closest('input,textarea,select,[contenteditable]:not([contenteditable="false"]),dialog'))return true;
+  if(isField(el)||modalOpen())return true;
+  const s=window.getSelection&&window.getSelection();if(s&&!s.isCollapsed&&String(s).trim())return true;
+  return hScroll(el);}
+ let st=null;
+ document.addEventListener('touchstart',e=>{st=null;if(e.touches.length!==1)return;if(blocked(e.target))return;
+  const t=e.touches[0];st={x:t.clientX,y:t.clientY,t:Date.now()};},{passive:true});
+ document.addEventListener('selectionchange',()=>{const s=getSelection();if(st&&s&&!s.isCollapsed&&String(s).trim())st=null;});   // long-press text selection: not a swipe
+ document.addEventListener('touchmove',e=>{if(e.touches.length!==1)st=null;},{passive:true});
+ document.addEventListener('touchcancel',()=>{st=null;},{passive:true});
+ document.addEventListener('touchend',e=>{if(!st||e.touches.length)return;const s=st;st=null;const t=e.changedTouches[0];if(!t)return;
+  const dx=t.clientX-s.x,dy=t.clientY-s.y,dt=Date.now()-s.t,need=Math.max(80,Math.min(window.innerWidth*.25,120));
+  if(dt>600||Math.abs(dx)<need||Math.abs(dx)<=2*Math.abs(dy))return;
+  const s2=window.getSelection&&window.getSelection();if(s2&&!s2.isCollapsed&&String(s2).trim())return;
+  swipeTab(dx<0?1:-1);},{passive:true});
+ function swipeTab(dir){
+  const tabs=[...document.querySelectorAll('.tabs .tab')].filter(x=>getComputedStyle(x).display!=='none');
+  const cur=document.querySelector('.tabs .tab.on'),i=tabs.indexOf(cur);
+  if(i<0)return false;            // on a hidden view (Clinic outputs): a swipe does nothing, so a draft is never left by accident
+  const nx=tabs[i+dir];if(!nx)return false;   // no wrap-around
+  nx.click();
+  const v=document.getElementById('v-'+nx.dataset.v);
+  if(v){v.classList.remove('sw-l','sw-r');void v.offsetWidth;v.classList.add(dir>0?'sw-l':'sw-r');
+   v.addEventListener('animationend',()=>v.classList.remove('sw-l','sw-r'),{once:true});}
+  return true;}
+ window.swipeTab=swipeTab;
 })();
 </script>
 
