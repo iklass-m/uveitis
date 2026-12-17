@@ -393,6 +393,14 @@ textarea.vtxt{resize:vertical}
 .vwarn{color:var(--red);font-size:12px}.vwarn:empty{display:none}
 .vchecks{display:flex;flex-wrap:wrap;gap:4px 12px}.vck{display:inline-flex;align-items:center;gap:5px;font-size:13px}
 .vmore{margin:6px 10px 10px}.vmore>summary{cursor:pointer;font-size:13px;color:var(--ink2);font-style:italic;padding:4px 0}
+/* Phase 3: vasculitis / scleritis detail and guide */
+.vp3>summary{font-style:normal;color:var(--ink);font-weight:bold}.vp3n{font-size:12px;color:var(--ink2);font-style:italic;margin:2px 0 4px}
+.vboth{background:var(--paper2);border:1px solid var(--line);border-radius:8px;padding:2px 10px;margin:8px 0}
+.p3g{background:#fff;border:1px solid var(--line);border-left:4px solid var(--rust);border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0;box-shadow:var(--shadow);font-size:13.5px;min-width:0;overflow-wrap:anywhere}
+.p3sec{margin:7px 0 0;padding-top:6px;border-top:1px dotted var(--line)}.p3pat{margin:4px 0;font-weight:bold;color:var(--ink)}
+.p3g ul,.p3g ol{margin:3px 0 6px;padding-left:19px}.p3g li{margin:2px 0}.p3mnm{background:#f0e2d2;border-left:3px solid var(--rust);padding:4px 9px;border-radius:0 5px 5px 0;margin:5px 0}.p3mnm b{color:var(--rust)}
+.p3fav{font-size:12.5px;color:var(--ink2);margin:1px 0 1px 8px}.p3note{font-size:12.5px;color:var(--ink2);font-style:italic;margin:4px 0}.p3ret{margin:5px 0}
+.p3more>summary{cursor:pointer;color:var(--ink2);font-style:italic;font-size:13px;padding:3px 0}
 .vlist h2{margin-top:16px}
 .vrow2{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:7px;padding:7px 10px;margin:6px 0;font-size:13px;min-width:0;overflow-wrap:anywhere}
 .vrow2.on{border-color:var(--ink);border-left:4px solid var(--ink)}
@@ -466,6 +474,7 @@ textarea.vtxt{resize:vertical}
       <div class="vanon" id="vanon"><b>Anonymised cases only.</b> No name, date of birth, hospital number or other identifiers. Saved on this device only, unless you export it.<div class="vidw">Something typed here looks like an identifier (a long number, a date of birth or a hospital/NHS number). Please remove it.</div></div>
       <div class="vbar"><button type="button" class="vbtn go" data-act="vadd">+ Add visit (today)</button><button type="button" class="vbtn" data-act="vcopy">Copy last visit forward</button></div>
       <div id="vchg"></div>
+      <div id="p3g"></div>
       <div id="vedit"></div>
       <div id="vlist" class="vlist"></div>
       <details class="vcase" id="vcase"><summary>This case · name, export, import, delete</summary>
@@ -875,7 +884,11 @@ const DXMETA={
  "POHS":{name:"Presumed ocular histoplasmosis"}, "PIC":{name:"Punctate inner choroidopathy"}, "MEWDS":{name:"MEWDS"},
  "APMPPE":{name:"APMPPE"}, "serpiginous":{name:"Serpiginous choroiditis"}, "AIR":{name:"Autoimmune retinopathy (CAR/MAR)"},
  "RP":{name:"Retinitis pigmentosa (masquerade)"}, "Cogan":{name:"Cogan syndrome"}, "polychondritis":{name:"Relapsing polychondritis"},
- "MFC":{name:"Multifocal choroiditis (MFC)"}, "AZOOR":{name:"AZOOR"}, "amyloid":{name:"Vitreous amyloidosis (masquerade)"}
+ "MFC":{name:"Multifocal choroiditis (MFC)"}, "AZOOR":{name:"AZOOR"}, "amyloid":{name:"Vitreous amyloidosis (masquerade)"},
+ /* Phase 3 */
+ "Susac":{name:"Susac syndrome"}, "IRVAN":{name:"IRVAN (idiopathic retinal vasculitis, aneurysms, neuroretinitis)"}, "Eales":{name:"Eales disease (diagnosis of exclusion)"},
+ "FBA":{name:"Frosted branch angiitis"}, "RVO":{name:"Retinal vein occlusion (vasculopathy, not vasculitis)"}, "sysvasc":{name:"Systemic vasculitis (PAN / other)"},
+ "episcl":{name:"Episcleritis"}, "sclant":{name:"Anterior scleritis"}, "sclnec":{name:"Necrotising scleritis"}, "sclinf":{name:"Infectious scleritis"}
 };
 
 /* ============ EYE SIGNS (slit-lamp → differential) ============ */
@@ -1626,13 +1639,14 @@ const PB_FLAGS=[
 ];
 function buildPanel(){
  const F=PB.flags, add=(arr,t,why)=>{if(!arr.some(x=>x.t===t))arr.push({t,why});};
+ const P3=(typeof p3Analyse==='function')?p3Analyse():{rv:{any:false,flags:{}},sc:{any:false,eyes:{}}},P3x=P3.rv.any||P3.sc.any;
  const must=[],should=[],consider=[],avoid=[];
  const noWorkup = PB.loc==="anterior" && PB.course==="first" && PB.lat==="unilateral" && PB.gran==="non-granulomatous"
    && !Object.values(F).some(Boolean);
 
  if(noWorkup){
    avoid.push({t:"No laboratory work-up needed at this point",why:"A first episode of typical, unilateral, non-granulomatous acute anterior uveitis in a well patient does not need blood tests. Treat topically and investigate only if it recurs, becomes bilateral or granulomatous, or fails to settle (Wills 7e §12.1)."});
- } else if(PB.loc){
+ } else if(PB.loc||P3x){
    add(must,"Treponemal syphilis serology + quantitative RPR","Syphilis mimics every uveitis pattern; the reverse-sequence algorithm starts treponemal. Non-reactive treponemal reliably excludes it.");
    add(must,"IGRA (± TST if ocular TB suspicion is high)","TB masquerades as any uveitis; in ocular TB specifically TST may add sensitivity to IGRA.");
    add(must,"Chest X-ray","Screens for sarcoid and TB — the two great imitators. A normal film does not clear either.");
@@ -1699,8 +1713,26 @@ function buildPanel(){
  if(F.trauma){ add(should,"Examine BOTH eyes fully; OCT for serous fluid","Sympathetic ophthalmia after penetrating injury or surgery to the fellow eye — and it can present decades later."); add(consider,"Vitreous culture with 14-day incubation","Chronic post-operative inflammation with a capsular plaque is Cutibacterium acnes until excluded — standard 48-hour plates report it as no growth.");}
  if(F.antitnf&&PB.loc!=="intermediate"){ add(must,"MRI brain to exclude demyelination + IGRA/CXR before biologics","Anti-TNF can unmask demyelination and reactivate latent TB.");}
  if(F.preg){ add(must,"Pregnancy test before any teratogenic immunosuppression","Methotrexate, mycophenolate and cyclophosphamide are all teratogenic — plan drug choice with rheumatology and obstetrics.");}
- if(PB.loc&&!noWorkup){
-   if(PB.loc!=="scleritis")avoid.push({t:"A broad autoantibody panel in uveitis",why:"Apart from ANA in suspected JIA, no autoantibody test has proven routine utility in uveitis. ANA, RF, anti-CCP and ANCA belong to the scleritis work-up (Joye & Gonzales 2020)."});
+ /* Phase 3: retinal vasculitis / scleritis phenotype recorded in the latest visit (docs/phase3-vasculitis-scleritis.md) */
+ if(P3.rv.any){const f=P3.rv.flags,why='From the latest visit (retinal vasculitis detail). ';
+   add(must,"Ultra-widefield FFA, both eyes",why+"The pivot test when vasculitis versus leakage / vasculopathy is uncertain: wall staining, occlusion and non-perfusion. Unless contraindicated.");
+   add(must,"OCT macula (OCTA as an adjunct only)",why+"Macular oedema and ischaemia clues; OCTA does not replace FFA for vasculitis versus leakage.");
+   if(f.RV||f.OCC)add(should,"HIV test","Retinal vasculitis: syphilis and other infections change the treatment.");
+   if(f.ret||f.frost||(P3.B.bSys||[]).includes('immunocompromised / HIV risk'))add(must,"Aqueous / vitreous PCR — HSV, VZV, CMV, toxoplasma",why+"Retinitis, frosted-branch sheathing or immunocompromise: sample before steroid alone.");
+   if(f.ART&&(f.OCC||f.hear||f.enc))add(must,"Audiogram + MRI brain (corpus callosum) + neurology",why+"Branch retinal artery occlusion: Susac pathway. Do not wait for the full triad.");
+   if(f.RV||f.OCC)add(should,"BP, U&E, urinalysis, ACE / lysozyme","Systemic causes of retinal vasculitis (sarcoid, SLE, systemic vasculitis, hypertension).");
+   if(f.OCC||f.ART)add(should,"ANA, ANCA, antiphospholipid antibodies","Occlusive or arterial retinal vasculitis: SLE / antiphospholipid syndrome and systemic vasculitides.");
+   if(f.OCC&&(P3.risk.length||(P3.age!==null&&P3.age>=50)))add(consider,"Glucose / HbA1c, lipids; thrombophilia screen if young or recurrent","Vein occlusion and vasculitis can coexist; vascular risk never excludes vasculitis.");
+   if(f.nonperf||f.nv||f.vh)add(must,"Senior review: PRP / anti-VEGF decision by the specialist pathway",why+"Ischaemia or new vessels: close follow-up.");}
+ if(P3.sc.any){const sv=Object.values(P3.sc.eyes),scl=sv.some(o=>['ant','nec','post'].includes(o.k)),why='From the latest visit (scleritis detail). ';
+   if(scl){add(must,"BP, FBC, U&E, LFT, ESR/CRP, urinalysis",why+"Baseline and systemic disease (GPA kidney, NSAID safety).");
+    add(must,"ANCA (PR3 and MPO), RF, anti-CCP; ANA where indicated",why+"GPA, rheumatoid arthritis and SLE cause scleritis far more than uveitis.");
+    add(should,"Chest imaging and targeted tests by features (sinus, ear, joints, bowel)","Systemic vasculitis, TB, sarcoid, relapsing polychondritis, IBD.");}
+   else add(consider,"Episcleritis: no routine blood tests for a first typical episode","If recurrent or atypical: RF / anti-CCP, ANCA, syphilis serology.");
+   if(sv.some(o=>o.posterior))add(must,"B-scan (T-sign) + OCT; FFA / ICG as advised",why+"Posterior scleritis.");
+   if(sv.some(o=>o.infect))add(must,"Scrapings / swab / biopsy for culture and PCR before steroid",why+"Possible infectious scleritis.");}
+ if((PB.loc||P3x)&&!noWorkup){
+   if(PB.loc!=="scleritis"&&!(P3.sc.any&&Object.values(P3.sc.eyes).some(o=>o.k!=='epi'))&&!(P3.rv.flags.OCC||P3.rv.flags.ART))avoid.push({t:"A broad autoantibody panel in uveitis",why:"Apart from ANA in suspected JIA, no autoantibody test has proven routine utility in uveitis. ANA, RF, anti-CCP and ANCA belong to the scleritis work-up (Joye & Gonzales 2020)."});
    avoid.push({t:"HLA typing as routine screening",why:"PPV of HLA testing in uveitis is <0.50. Order B27, A29 or B51 only when a specific phenotype is already in front of you."});
    avoid.push({t:"Serology for geographically implausible infections",why:"Testing for rare disease with low pre-test probability mainly generates false positives that then have to be chased."});
  }
@@ -2166,7 +2198,12 @@ const ALERTS=[
     next:["Record aqueous/vitreous PCR sampling as done, or as deferred by a senior."],
     why:"Sampling confirms the organism and guides the choice and length of treatment.",
     changes:"Recording sampling as done or deferred by a senior clears this reminder.",
-    escalate:"Ask a senior if sampling cannot be done promptly."}}},
+    escalate:"Ask a senior if sampling cannot be done promptly."},
+   fba:{level:"critical", title:"SAF-02 Frosted branch angiitis: infection pathway and urgent senior review",
+    next:["Arrange urgent senior review today.","Look for an infectious trigger first (CMV, HSV, VZV, toxoplasma, syphilis, TB, HIV), with aqueous/vitreous PCR as indicated.","Do not give steroid alone until infection has been considered; start antimicrobial cover if infection is likely."],
+    why:"Frosted branch angiitis is often triggered by infection (especially CMV with immunocompromise), and steroid alone can worsen an infectious cause.",
+    changes:"Recording antimicrobial cover as started, or sampling as done or deferred by a senior, clears this alert.",
+    escalate:"Same-day senior/uveitis help for any frosted-branch sheathing, especially with retinitis, immunocompromise or visual loss."}}},
  {id:"endophthalmitis", level:"critical",
   title:"SAF-03 Possible endophthalmitis",
   triggerText:"{findings}",
@@ -2286,7 +2323,49 @@ const ALERTS=[
   why:"Typed text cannot tell current, planned and past treatment apart, so it does not trigger the treatment safety alerts.",
   changes:"Ticking the drug on the Treatment tab clears this prompt and runs the full checks.",
   escalate:"Ask a senior if current treatment cannot be confirmed before an immunosuppressive decision.",
-  source:"Clinician decision, Dec 2026"}
+  source:"Clinician decision, Dec 2026"},
+ /* Phase 3 (docs/phase3-vasculitis-scleritis.md, 17 Dec 2026) */
+ {id:"ischaemic-vasculitis", level:"critical",
+  title:"SAF-12 Occlusive retinal vasculitis with ischaemia / new vessels: urgent senior review",
+  triggerText:"{findings}",
+  next:["Arrange urgent senior/uveitis or medical-retina review (same day if there are new vessels or vitreous haemorrhage).","Get ultra-widefield FFA of both eyes to map non-perfusion, unless contraindicated.","Leave the laser (PRP) / anti-VEGF decision to the specialist pathway, and book close follow-up.","Complete the syphilis and TB screen before steroid or immunosuppression."],
+  why:"Ischaemic retinal vasculitis can progress to new vessels, vitreous haemorrhage and neovascular glaucoma; treating the inflammation alone does not treat the ischaemia.",
+  changes:"FFA showing no non-perfusion or new vessels changes the pathway. Old, inactive occlusion still needs a documented review plan.",
+  escalate:"Same-day senior help for new vessels, vitreous haemorrhage, rubeosis, raised IOP with new vessels, or vision loss.",
+  source:"IUSG ReViSe Report 3 (Cifuentes-González et al., Surv Ophthalmol 2025); clinician brief Dec 2026"},
+ {id:"susac", level:"critical",
+  title:"SAF-13 Susac pattern: branch retinal artery occlusion with hearing or brain symptoms",
+  triggerText:"{findings}",
+  next:["Do not wait for the full triad (brain symptoms, hearing loss, branch retinal artery occlusions).","Arrange an urgent audiogram and MRI brain, looking at the corpus callosum.","Refer urgently to neurology (and rheumatology / neuro-immunology), the same day if there are brain symptoms.","FFA: patchy arterial wall hyperfluorescence away from the occlusions supports Susac."],
+  why:"Susac syndrome damages the small vessels of the brain, inner ear and retina. Brain and hearing damage can be permanent if treatment is delayed, and most patients do not show the full triad at first.",
+  changes:"A normal audiogram and MRI make Susac less likely but do not exclude it if new artery occlusions appear; an embolic or other cause found on work-up changes the pathway.",
+  escalate:"Same-day senior and neurology help for confusion, headache with neurological signs, new hearing loss or several branch artery occlusions.",
+  source:"Clinician brief Dec 2026 (Susac: do not require the full triad)",
+  variants:{
+   ask:{level:"warning", title:"SAF-13 Branch retinal artery occlusion: ask about hearing and brain symptoms",
+    next:["Ask about hearing loss, tinnitus, headache, confusion, memory or behaviour change now, and record them under Both eyes.","If any are present, or the patient is young, or occlusions are multiple or recurrent: audiogram, MRI brain and neurology (Susac pathway).","Otherwise look for an embolic or vascular cause (BP, carotids, heart) as well as vasculitis."],
+    why:"Susac syndrome usually starts with only part of the triad; a branch retinal artery occlusion may be the first sign.",
+    changes:"Hearing loss / tinnitus or brain symptoms recorded turn this into the urgent Susac alert.",
+    escalate:"Senior review the same day for any branch retinal artery occlusion in a young patient or with neurological symptoms."}}},
+ {id:"scleritis-urgent", level:"critical",
+  title:"SAF-14 Necrotising scleritis: urgent senior review",
+  triggerText:"{findings}",
+  next:["Arrange same-day senior / cornea and external eye review.","Start the systemic work-up now: BP, FBC, U&E, LFT, ESR/CRP, urinalysis, ANCA, RF / anti-CCP, chest imaging; syphilis and TB before immunosuppression.","Do not give a sub-conjunctival / periocular steroid injection unless the specialist directs.","Look for infection first if there was surgery, trauma, a corneal ulcer, discharge or a contact lens."],
+  why:"Necrotising scleritis can perforate the globe and is often the first sign of a life-threatening systemic vasculitis (GPA, rheumatoid vasculitis, relapsing polychondritis).",
+  changes:"Only a documented specialist plan changes this; acknowledging it records that you have acted.",
+  escalate:"Same-day help for scleral thinning or necrosis, PUK, or scleritis after eye surgery.",
+  source:"Clinician brief Dec 2026",
+  variants:{
+   infectious:{level:"critical", title:"SAF-14 Possible infectious scleritis: infection pathway before steroid",
+    next:["Arrange same-day senior / cornea review.","Scrapings, swab or biopsy for microscopy, culture and PCR as the specialist advises, before steroid.","Do not give steroid, and never a local steroid injection, until the specialist has considered infection.","Record surgery (pterygium, buckle, cataract), trauma, organic matter, contact lens and herpes zoster."],
+    why:"Bacterial, fungal, herpetic, TB and syphilitic scleritis can look like autoimmune scleritis and are made worse by steroid. Scleritis after surgery can be infectious or autoimmune.",
+    changes:"A negative infection work-up and a documented specialist plan change the pathway.",
+    escalate:"Same-day help for scleritis with discharge, an ulcer, necrosis or recent surgery or trauma."},
+   posterior:{level:"critical", title:"SAF-14 Posterior scleritis: urgent senior review",
+    next:["Arrange urgent senior review (the same day if vision is reduced or there is a serous RD or disc swelling).","B-scan (T-sign, scleral thickening), OCT and, as advised, FFA / ICG.","Start the systemic and infection work-up (as for scleritis) before immunosuppression.","Do not label this CSC or uveitis alone until posterior scleritis has been considered."],
+    why:"Posterior scleritis threatens vision through serous RD, disc swelling and choroidal folds, is easily missed because the front of the eye may look white, and usually needs systemic treatment.",
+    changes:"Imaging showing another cause (CSC, VKH, tumour) changes the pathway.",
+    escalate:"Same-day help for reduced vision, serous RD, disc swelling or severe pain."}}}
 ];
 /* ==================== SAFETY ALERT WORDING — END ==================== */
 
@@ -2339,6 +2418,7 @@ function computeAlerts(){
  const yes=(...ids)=>ids.filter(id=>flagged.has(id)).map(id=>I(shortQ(qText[id]),id[0]==='h'?'hx':'ros'));
  // the LATEST dated visit counts as if entered in Eye signs (one alert per id, both sources listed); older visits never drive alerts
  const VD=visDerived();
+ const P3=p3Analyse(),p3E=e=>e==='R'?'right eye':'left eye',p3Eyes=(m,f)=>Object.entries(m).filter(([,o])=>f(o));
  const sg=(...ids)=>sum(ids.filter(id=>examSel.has(id)).map(id=>I(examMeta[id].t,examMeta[id].src==='img'?'img':'exam')),
    ...ids.filter(id=>VD.signs[id]).map(id=>VD.signs[id].map(l=>I(l,'visits'))));
  const pf=(...ks)=>ks.filter(k=>PB.flags[k]).map(k=>I((PB_FLAGS.find(f=>f.k===k)||{}).l||k,'invest'));
@@ -2357,7 +2437,8 @@ function computeAlerts(){
    ['cni',/ciclosporin|cyclosporin|tacrolimus/],['cyc',/cyclophosph/],['bio',/adalimumab|humira|infliximab|biologic|rituximab|anti-?tnf/],['any',/\bchemo/]];
  const mentioned=sum(...DRUGRE.filter(([k])=>k==='any'?!siKeys.length:!TXP.d[k]).map(([,re])=>qRe(re,hist)));
  // typed: the state only (drug names typed in Quick DDx give the SAF-11 prompt instead)
- const immuno=sum(qRe(/immunosupp|immunocomp|transplant/,hist),qL('HIV'),yes('h3_2','r12_0'),pf('immuno'),lab.hiv==='positive'?[I('HIV serology positive','labs')]:[]);
+ const immuno=sum(qRe(/immunosupp|immunocomp|transplant/,hist),qL('HIV'),yes('h3_2','r12_0'),pf('immuno'),lab.hiv==='positive'?[I('HIV serology positive','labs')]:[],
+   (P3.B.bSys||[]).includes('immunocompromised / HIV risk')?[I('Immunocompromised / HIV risk','visits')]:[]);
  _sigNow={};
  const planOk=k=>CLR[k]&&(_sigNow[k]||[]).every(x=>(CLR[k+'Sig']||[]).includes(x));
  const steroidAny=sum(tx('topsteroid','syssteroid'),qRe(/\bsteroid|prednisol|dexameth/));
@@ -2382,7 +2463,28 @@ function computeAlerts(){
    fire('steroid-before-infection',[['Steroid / immunosuppression',sysTx],['Results',[],st.join('; ')]]);}
  // SAF-02 retinitis: cover started clears the critical level; sampling still to be recorded
  const ret=sum(sg('8_0','8_1','8_2','i0_3'),pf('retinitis'),VD.ret.map(l=>I(l,'visits')),seen.filter(([s,n])=>n===0&&/retinitis|necrosis|satellite|haemorrhagic/.test(s)).map(([s])=>I(s,'quick')));
- if(ret.length){if(!CLR.abxStarted)fire('retinitis',[['',ret]]);else if(!CLR.sampling)fire('retinitis',[['',ret,'antimicrobial cover started; sampling not recorded']],'sampling');}
+ // Phase 3: frosted-branch sheathing joins the retinitis infection pathway (variant when there is no retinitis)
+ const fba=sum(p3Eyes(P3.rv.eyes,o=>o.frost).map(([e])=>I('Frosted-branch sheathing '+p3E(e),'visits')),qL('frosted-branch angiitis'));
+ if(ret.length){if(!CLR.abxStarted)fire('retinitis',[['',ret],['Frosted branch',fba]]);else if(!CLR.sampling)fire('retinitis',[['',ret,'antimicrobial cover started; sampling not recorded'],['Frosted branch',fba]],'sampling');}
+ else if(fba.length&&!CLR.abxStarted&&!CLR.sampling)fire('retinitis',[['',fba]],'fba');
+ // SAF-12 occlusive / vessel-wall disease with ischaemia, new vessels or vitreous haemorrhage (latest visit, Imaging tab, typed)
+ const isch=sum(p3Eyes(P3.rv.eyes,o=>(o.occl||o.wall||o.k==='possible')&&(o.nonperf||o.nv||o.vh)).map(([e,o])=>I((o.occl?'Occlusion':'Vessel-wall signs / inflammation')+' with '+[o.nonperf?'non-perfusion / ischaemia':'',o.nv?'new vessels':'',o.vh?'vitreous haemorrhage':''].filter(Boolean).join(', ')+' '+p3E(e),'visits')),
+   sg('i1_1'),(()=>{const a=qRe(/vasculitis|sheathing|periphlebitis|occlusive|eales/),b=qRe(/neovasc|non-?perfusion|ischaem|vitreous ha?emorrhage/);return a.length&&b.length?sum(a,b):[];})());
+ if(isch.length)fire('ischaemic-vasculitis',[['',isch]]);
+ // SAF-13 Susac: branch retinal artery occlusion + hearing loss or brain symptoms; occlusion alone asks the questions
+ const brao=sum(p3Eyes(P3.rv.eyes,o=>o.art&&o.occl).map(([e])=>I('Arterial occlusion '+p3E(e),'visits')),qL('branch retinal artery occlusion'));
+ const hearS=sum((P3.B.bSys||[]).includes('hearing loss / tinnitus')?[I('Hearing loss / tinnitus','visits')]:[],qL('tinnitus / hearing loss'));
+ const encS=sum((P3.B.bSys||[]).includes('encephalopathy / confusion / new headache')?[I('Encephalopathy / confusion / new headache','visits')]:[],qL('encephalopathy','neuro-cognitive change'));
+ if(brao.length&&(hearS.length||encS.length))fire('susac',[['Branch retinal artery occlusion',brao],['Hearing',hearS],['Brain',encS]]);
+ else if(brao.length)fire('susac',[['Branch retinal artery occlusion',brao,'hearing and brain symptoms not recorded']],'ask');
+ // SAF-14 necrotising / infectious / posterior scleritis (one alert, the most urgent variant; every finding listed)
+ const necL=sum(p3Eyes(P3.sc.eyes,o=>o.k==='nec').map(([e,o])=>I((o.necro?'Scleral necrosis':'Scleral thinning')+' '+p3E(e),'visits')),qL('necrotising scleritis'));
+ const infL=sum(p3Eyes(P3.sc.eyes,o=>o.infect).map(([e,o])=>I('Scleritis with infection risk ('+(o.hx.filter(h=>h!=='herpes zoster or HSV in this eye').concat(o.x.scDis==='mucopurulent / purulent'?['purulent discharge']:[],o.x.scCor==='corneal ulcer / infiltrate'?['corneal ulcer']:[]).join(', ')||'discharge')+') '+p3E(e),'visits')),qL('infectious scleritis'));
+ const postL=sum(p3Eyes(P3.sc.eyes,o=>o.posterior).map(([e,o])=>I('Posterior scleritis signs ('+o.post.join(', ')+') '+p3E(e),'visits')),qL('posterior scleritis','B-scan T-sign'));
+ const locS=VIS.visits.length?['R','L'].filter(e=>(P3.sc.eyes[e])&&/steroid/.test((visLatest()[e]||{}).local||'')).map(e=>I('Local steroid recorded today '+p3E(e),'visits')):[];
+ if(infL.length)fire('scleritis-urgent',[['',infL],['Necrosis / thinning',necL],['Posterior',postL],['',locS]],'infectious');
+ else if(necL.length)fire('scleritis-urgent',[['',necL],['Posterior',postL],['',locS]]);
+ else if(postL.length)fire('scleritis-urgent',[['',postL]],'posterior');
  // SAF-03 endophthalmitis: recent surgery/injection, bleb, wound leak or penetrating trauma + hypopyon or explicit pain
  const h50=flagged.has('h5_0'), proc='';
  const recent=sum(h50&&CLR.procTiming==='within 6 weeks'?[I(shortQ(qText.h5_0)+' within 6 weeks'+proc,'hx')]:[],pf('trauma'),qL('recent eye surgery','eye trauma'),
@@ -2421,7 +2523,7 @@ function computeAlerts(){
  // SAF-06 serous RD, not recorded as bilateral
  const srd=sum(sg('9_2','i0_2','i1_3','i4_1'),qL('serous RD'));
  const bil=sum(qL('bilateral'),PB.lat==='bilateral'?[I('bilateral','invest')]:[],yes('h2_3'),VD.srd>=2?[I('serous RD in both eyes','visits')]:[]);
- if(srd.length&&!bil.length)fire('serous-rd',[['',srd,'not recorded as bilateral']]);
+ if(srd.length&&!bil.length&&!postL.length)fire('serous-rd',[['',srd,'not recorded as bilateral']]);   // posterior scleritis (SAF-14) takes over
  // SAF-07 raised IOP anywhere, or an IOP over 21 typed in Quick DDx
  const iopN=[];{const m=/\b(?:iop|intraocular pressure|pressures?)\s*(?:of|is|was|=|:|at|now)?\s*(\d{1,2})\b/g;let r;while((r=m.exec(txt))){if(!qNegated(txt,r.index)&&+r[1]>21)iopN.push(I('IOP '+r[1],'quick'));}}
  const iop=sum(sg('5_0'),pf('iop'),qL('raised IOP'),iopN);
@@ -2937,6 +3039,8 @@ function computeEvidence(){
  examSel.forEach(id=>{const m=examMeta[id];if(typed(m.t))return;const w=specW(m.pts.length);m.pts.forEach(d=>add(d,w,m.t));});
  // the latest dated visit counts as if tapped in Eye signs; a sign tapped there as well counts once
  Object.keys(visDerived().signs).forEach(id=>{if(examSel.has(id))return;const m=examMeta[id];if(typed(m.t))return;const w=specW(m.pts.length);m.pts.forEach(d=>add(d,w,m.t+' (latest visit)'));});
+ // Phase 3: the latest visit's retinal vasculitis / scleritis phenotype and systemic clues
+ p3Analyse().dx.forEach(([d,w,sup])=>{score[d]=(score[d]||0)+w;(why[d]=why[d]||[]).push(...sup.map(s=>s+' (latest visit)'));});
  Object.entries(qk.score||{}).forEach(([d,v])=>{score[d]=(score[d]||0)+v;});
  Object.entries(qk.why||{}).forEach(([d,ls])=>{why[d]=(why[d]||[]).concat(ls);});
  interpret().forEach(r=>{
@@ -2956,7 +3060,7 @@ function computeScores(){return computeEvidence().rows;}
 function recompute(){
  const {rows,why,against}=computeEvidence();
  const list=document.getElementById('dxlist'),note=document.getElementById('flagnote');
- const nq=((window._quick||{}).n)||0, nv=visDerived().n, nf=flagged.size+examSel.size+nq+nv;
+ const nq=((window._quick||{}).n)||0, p3n=(()=>{const P=p3Analyse();return Object.keys(P.rv.eyes).length+Object.keys(P.sc.eyes).length+((P.B.bSys||[]).length?1:0);})(), nv=visDerived().n+p3n, nf=flagged.size+examSel.size+nq+nv;
  note.textContent=nf?`${flagged.size} history/ROS + ${examSel.size} eye/imaging sign${examSel.size===1?'':'s'}${nq?` + ${nq} typed`:''}${nv?` + ${nv} from the latest visit`:''}.`:'Nothing flagged yet.';
  const max=rows.length?rows[0][1]:1;
  list.innerHTML=rows.length?rows.map(([d,v])=>`<div class="dxrow"><span class="dxname">${(DXMETA[d]||{}).name||d}</span>
@@ -3022,7 +3126,8 @@ function renderPB(){
 }
 function renderPBOut(){
  const out=document.getElementById('pbout');
- if(!PB.loc){out.innerHTML=`<div class="empty">Choose an anatomical location above and a tailored panel appears here \u2014 with what to order, what to consider, and what NOT to order.</div>`;return;}
+ const p3x=(typeof p3Analyse==='function')&&(()=>{const P=p3Analyse();return P.rv.any||P.sc.any;})();
+ if(!PB.loc&&!p3x){out.innerHTML=`<div class="empty">Choose an anatomical location above and a tailored panel appears here \u2014 with what to order, what to consider, and what NOT to order.</div>`;return;}
  const P=buildPanel();
  const sec=(cls,title,arr)=>arr.length?`<div class="rxgrp ${cls}"><h4>${title}</h4><ul>${arr.map(x=>`<li><b>${x.t}</b><i>${x.why}</i></li>`).join('')}</ul></div>`:'';
  out.innerHTML = sec('rx-must','Order these',P.must)
@@ -3031,10 +3136,11 @@ function renderPBOut(){
    + sec('rx-avoid','Do NOT order routinely',P.avoid);
 }
 function summarisePanel(){
- if(!PB.loc)return null;
+ const p3x=(()=>{const P=p3Analyse();return P.rv.any||P.sc.any;})();
+ if(!PB.loc&&!p3x)return null;
  const P=buildPanel(); const L=[];
  const bits=[PB.loc,PB.lat,PB.gran,PB.course,PB.age].filter(Boolean).join(', ');
- L.push('  Phenotype entered: '+bits);
+ L.push('  Phenotype entered: '+(bits||'')+(p3x?(bits?'; ':'')+'retinal vasculitis / scleritis detail from the latest visit':''));
  const fl=PB_FLAGS.filter(f=>PB.flags[f.k]).map(f=>f.l);
  if(fl.length)L.push('  Plus: '+fl.join('; '));
  const blk=(t,a)=>{if(a.length){L.push('  '+t);a.forEach(x=>L.push('    - '+x.t));}};
@@ -3056,6 +3162,7 @@ function buildSummary(){
  if(_alertsReady){const al=computeAlerts();
   if(al.length){L.push('','SAFETY ALERTS:');al.forEach(a=>{L.push('  • ['+a.level.toUpperCase()+'] '+a.def.title+' — '+(alertAck.has(a.key)?'acknowledged':'NOT acknowledged'));L.push('      Trigger: '+a.trigger);});}}
  const visL=visSummaryLines();L.push(...visL);
+ const p3L=(typeof p3SummaryLines==='function')?p3SummaryLines():[];L.push(...p3L);
  const calcL=(typeof calcSummaryLines==='function'&&typeof CALC!=='undefined')?calcSummaryLines():[];L.push(...calcL);
  const txL=TXP_DRUGS.filter(([k])=>TXP.d[k]).map(([,l])=>l);
  if(txL.length||TXP.start||TXP.bloods){L.push('','TREATMENT (current or planned):');if(txL.length)L.push('  • '+txL.join(', '));
@@ -3130,7 +3237,7 @@ const QRULES=[
  [/palm|sole/, {syphilis:3}, "palm/sole rash"],
  [/\brash\b/, {syphilis:1,SLE:1,Lyme:1}, "rash"],
  [/vitiligo|poliosis|alopecia|hair loss/, {VKH:3}, "vitiligo / poliosis / alopecia"],
- [/tinnitus|hearing loss|deaf|dysacusis|vertigo/, {VKH:3,Cogan:2}, "tinnitus / hearing loss"],
+ [/tinnitus|hearing loss|deaf|dysacusis|vertigo/, {VKH:3,Cogan:2,Susac:1}, "tinnitus / hearing loss"],
  [/headache|meningism|neck stiff/, {VKH:2,APMPPE:2,lymphoma:.5}, "headache / meningism"],
  [/cough|breathless|dyspn|\bsob\b|hilar|\bbhl\b|lymphaden|lung/, {sarcoid:2,TB:2}, "chest symptoms / lymphadenopathy"],
  [/night sweat|weight loss|fever/, {TB:2,lymphoma:1,Whipple:1,endophthalmitis:.5}, "systemic symptoms"],
@@ -3192,7 +3299,11 @@ const QRULES=[
  [/dendrit/, {HSV:3}, "dendrite"],
  [/interstitial keratitis|\bik\b/, {syphilis:3,Cogan:3,TB:1}, "interstitial keratitis"],
  [/band keratopathy/, {JIA:3}, "band keratopathy"],
- [/scleritis/, {RA:2,GPA:2,scleritis:2,polychondritis:1,VZV:1}, "scleritis"],
+ [/(?<!epi)scleritis/, {sclant:2,RA:2,GPA:2,polychondritis:1,VZV:1}, "scleritis"],
+ [/episcleritis/, {episcl:4}, "episcleritis"],
+ [/necroti[sz]ing scleritis|scleromalacia/, {sclnec:5,GPA:2,RA:2,polychondritis:1}, "necrotising scleritis"],
+ [/posterior scleritis/, {scleritis:5}, "posterior scleritis"],
+ [/infecti\w* scleritis/, {sclinf:4}, "infectious scleritis"],
  [/synechia/, {"HLA-B27":1,sarcoid:1,JIA:1}, "posterior synechiae", {Fuchs:2,Posner:2}],
  [/capsular plaque|white plaque/, {"P.acnes":3}, "capsular plaque"],
  // vitreous
@@ -3210,7 +3321,7 @@ const QRULES=[
  [/sub-?retinal infiltrat/, {lymphoma:2}, "subretinal infiltrates"],
  [/cotton[- ]?wool/, {HIV:1,SLE:1,"Behçet":.5,CMV:.5}, "cotton-wool spots"],
  [/(not|poor(ly)?|partial(ly)?|incomplete(ly)?) (respond|response|responding)[^.,;]{0,25}steroid|steroid[- ](resistant|refractory|dependent)/, {lymphoma:2,TB:.5,syphilis:.5}, "steroid-resistant"],
- [/retinitis|necrotising|necrotizing|retinal whitening|retinal necrosis/, {ARN:2,CMV:2,toxoplasma:1,syphilis:1}, "retinitis"],
+ [/retinitis|necroti[sz]ing(?! scleritis)|retinal whitening|retinal necrosis/, {ARN:2,CMV:2,toxoplasma:1,syphilis:1}, "retinitis"],
  [/peripheral (necrotising |necrotizing )?retinitis|confluent|circumferential/, {ARN:3}, "peripheral confluent retinitis"],
  [/pigmented scar|old scar|satellite|adjacent scar|next to (a )?scar/, {toxoplasma:4}, "satellite to a scar"],
  [/haemorrhagic retinitis|hemorrhagic retinitis|pizza|brushfire|granular border/, {CMV:4}, "haemorrhagic / granular retinitis"],
@@ -3220,7 +3331,13 @@ const QRULES=[
  [/candle[- ]?wax/, {sarcoid:4}, "candle-wax drippings"],
  [/occlusive|non-?perfusion|\bbrvo\b|branch vein|arteriolitis/, {"Behçet":2,SLE:2,ARN:2,TB:1,APS:1}, "occlusive vasculitis"],
  [/kyrieleis/, {toxoplasma:2,syphilis:1}, "Kyrieleis plaques"],
- [/frosted branch/, {CMV:2,toxoplasma:1,lymphoma:1}, "frosted-branch angiitis"],
+ [/frosted branch/, {FBA:4,CMV:2,toxoplasma:1,lymphoma:1}, "frosted-branch angiitis"],
+ [/\bsusac/, {Susac:5}, "Susac"],
+ [/\birvan\b/, {IRVAN:5}, "IRVAN"],
+ [/\beales/, {Eales:4,TB:1}, "Eales"],
+ [/branch (retinal )?arter(y|ial|iolar) occlusion|arterial occlusion/, {Susac:3,SLE:1,sysvasc:1,APS:1}, "branch retinal artery occlusion"],
+ [/macro-?aneurysm|aneurysm/, {IRVAN:3}, "retinal (macro)aneurysms"],
+ [/encephalopath/, {Susac:2}, "encephalopathy"],
  [/eales|neovasc|vitreous haemorrhage|vitreous hemorrhage/, {TB:2,sarcoid:1,sickle:2}, "neovascularisation / VH"],
  [/macular oedema|macular edema|\bcmo\b|\bcme\b/, {"pars planitis":1,birdshot:1,sarcoid:1,"HLA-B27":1}, "macular oedema", {lymphoma:1}],
  [/serous (rd|detachment)|exudative (rd|detachment)|subretinal fluid/, {VKH:4,sympathetic:2,scleritis:2}, "serous RD"],
@@ -3293,14 +3410,24 @@ const QTESTS={
  scleritis:"B-scan, ANCA, RF/anti-CCP, syphilis/TB",
  toxocara:"Toxocara serology, B-scan",
  AZOOR:"OCT (EZ), FAF, visual field, ERG",
- AIR:"ERG, anti-retinal antibodies, cancer screen"
+ AIR:"ERG, anti-retinal antibodies, cancer screen",
+ Susac:"Audiogram, MRI brain (corpus callosum), FFA; urgent neurology — do not wait for the full triad",
+ IRVAN:"Ultra-widefield FFA (aneurysms, non-perfusion); exclude syphilis, TB, sarcoid; specialist laser pathway",
+ Eales:"IGRA + chest imaging (TB), sickle screen, FFA for non-perfusion — a diagnosis of exclusion",
+ FBA:"URGENT: HIV, CMV/HSV/VZV/toxo PCR, syphilis serology; infection pathway before steroid",
+ RVO:"BP, glucose/HbA1c, lipids, FBC; record AC/vitreous cells — age or hypertension never excludes vasculitis",
+ sysvasc:"ANCA, ANA, urinalysis, U&E, BP; rheumatology",
+ episcl:"Usually none; if recurrent: RF, anti-CCP, ANCA, syphilis",
+ sclant:"BP, FBC, U&E, LFT, ESR/CRP, urinalysis, ANCA, RF/anti-CCP, syphilis/TB, chest imaging",
+ sclnec:"SAME DAY senior review; ANCA, RF/anti-CCP, urinalysis, U&E, chest imaging; infection first",
+ sclinf:"Scrapings/swab/biopsy for culture and PCR before steroid; same-day senior review"
 };
 /* clinic shorthand → words the rules know */
 const QABBR=[
  [/\bbilat\b/g,'bilateral'],[/\bunilat\b/g,'unilateral'],[/\bps\b/g,'posterior synechiae'],
  [/\bkps\b/g,'kp'],[/\baau\b/g,'acute anterior uveitis'],[/\bau\b/g,'anterior uveitis'],
  [/\biu\b/g,'intermediate uveitis'],[/\bpu\b/g,'posterior uveitis'],[/\blbp\b/g,'back pain'],
- [/\bvh\b/g,'vitreous haemorrhage'],[/\bsrf\b/g,'subretinal fluid'],[/\bnv[de]\b/g,'neovascularisation'],
+ [/\bvh\b/g,'vitreous haemorrhage'],[/\brv\b/g,'retinal vasculitis'],[/\bbrao\b/g,'branch retinal artery occlusion'],[/\bfba\b/g,'frosted branch angiitis'],[/\bsrf\b/g,'subretinal fluid'],[/\bnv[de]\b/g,'neovascularisation'],
  [/\bcws\b/g,'cotton wool spots'],[/\berm\b/g,'epiretinal membrane'],[/\bvit\b/g,'vitreous'],
  [/\bx ?[2-9]\b|\b[2-9] ?(episodes|attacks)\b/g,'recurrent'],[/\bpred(nisolone)?\b|\bsteroids\b/g,'steroid'],
  [/\b(hla[- ]?)?a29\b/g,'hla-a29'],[/\b(hla[- ]?)?b27\b/g,'hla-b27'],
@@ -3325,9 +3452,10 @@ const QAGAINST=[
 const QPICK=[
  ["Who",["child","young adult","over 50","female","male","myopic","immunosuppressed","HIV","from TB-endemic area","recent eye surgery","eye trauma"]],
  ["Eye",["unilateral","bilateral","acute painful","chronic quiet eye","recurrent","alternating"]],
+  ["Red eye",["episcleritis","scleritis","necrotising scleritis","posterior scleritis"]],
  ["Anterior",["fine KP","mutton-fat KP","stellate KP","fibrin","hypopyon","posterior synechiae","no synechiae","iris nodules","iris atrophy","heterochromia","raised IOP","reduced corneal sensation"]],
  ["Vitreous",["vitritis","no vitritis","dense vitritis","snowballs","sheets of cells","glass-wool vitreous"]],
- ["Fundus",["retinitis","peripheral retinitis","next to a pigmented scar","vasculitis","occlusive vasculitis","candle-wax","serous RD","disc swelling","CMO","no CMO","cream ovoid spots","white dots","placoid lesions","punched-out lesions","choroidal granuloma","sub-RPE infiltrates"]],
+ ["Fundus",["retinitis","peripheral retinitis","next to a pigmented scar","vasculitis","occlusive vasculitis","sheathing","branch artery occlusion","candle-wax","serous RD","disc swelling","CMO","no CMO","cream ovoid spots","white dots","placoid lesions","punched-out lesions","choroidal granuloma","sub-RPE infiltrates"]],
  ["Systemic",["back pain","psoriasis","IBD","oral ulcers","genital ulcers","erythema nodosum","cough","headache","tinnitus","vitiligo","rash on palms","renal disease","steroid-resistant"]]
 ];
 /* diagnosis → its card on the Imaging tab */
@@ -3844,9 +3972,39 @@ const VFX=[  // "more detail" (expandable)
  {k:'srd',l:'Serous RD',o:VPA},{k:'nv',l:'Neovascularisation',o:VPA},
  {k:'img',l:'Imaging done today',t:'multi',o:['OCT','FFA','ICG','FAF','B-scan','other'],w:1},
  {k:'note',l:'Exam note',t:'area',w:1}];
-const VDEF=Object.fromEntries([...VF,...VFX,{k:'vaf',l:'VA format',o:VAF}].map(f=>[f.k,f]));
+/* Phase 3 (docs/phase3-vasculitis-scleritis.md): per-eye retinal vasculitis and scleritis detail, collapsed in each eye card,
+   plus a few both-eyes / systemic clues for the visit (stored as visit.B). Blank = not recorded. */
+const VRV=[
+ {k:'rvVes',l:'Vessel involved',o:['artery','vein','capillary','mixed','not assessed']},
+ {k:'rvOcc',l:'Occlusive',o:['yes','no','not assessed']},
+ {k:'rvSig',l:'Vessel signs',t:'multi',w:1,o:['sheathing / cuffing','severe frosted-branch sheathing','vessel-wall staining (FFA)','leakage (FFA)','occlusion','attenuated / ghost vessels','aneurysms / macroaneurysms','neovascularisation']},
+ {k:'rvDist',l:'Distribution',t:'multi',w:1,o:['posterior pole','mid-periphery','far periphery','diffuse']},
+ {k:'rvQuad',l:'Quadrants (if easy)',t:'multi',w:1,o:['superotemporal','superonasal','inferotemporal','inferonasal']},
+ {k:'rvCon',l:'Retinal consequences',t:'multi',w:1,o:['haemorrhages','cotton-wool spots','capillary non-perfusion / ischaemia','macular oedema','serous RD','vitreous haemorrhage','disc swelling / hyperfluorescence','neuroretinitis / macular star','hard exudates']},
+ {k:'rvDam',l:'Old damage (not activity)',t:'multi',w:1,o:['old occlusion / sclerosed vessels','retinal atrophy','collateral / shunt vessels']},
+ {k:'rvFFA',l:'FFA',o:['not done','done — standard field','done — ultra-widefield']}];
+const VSC=[
+ {k:'scPain',l:'Pain',o:['none','mild discomfort / irritation','moderate','severe, deep / boring']},
+ {k:'scNight',l:'Pain wakes at night',o:['yes','no']},
+ {k:'scTend',l:'Tender globe',o:['yes','no']},
+ {k:'scRed',l:'Redness pattern',o:['none','sectoral','diffuse','nodular']},
+ {k:'scHue',l:'Colour',o:['bright red / salmon pink','violaceous / bluish-red','white avascular patch']},
+ {k:'scThin',l:'Sclera',o:['normal','scleral oedema','thinning (blue-grey uvea showing)','necrosis with inflammation','necrosis in a white eye (scleromalacia)']},
+ {k:'scNod',l:'Nodule',o:['none','mobile (episcleral) nodule','fixed scleral nodule']},
+ {k:'scDis',l:'Discharge',o:['none','watery','mucopurulent / purulent']},
+ {k:'scVis',l:'Vision',o:['normal for this eye','reduced']},
+ {k:'scCor',l:'Cornea',o:['clear','keratitis','peripheral ulcerative keratitis (PUK)','corneal ulcer / infiltrate']},
+ {k:'scPost',l:'Posterior signs',t:'multi',w:1,o:['serous RD','disc swelling','choroidal folds','T-sign on B-scan','scleral thickening on B-scan / OCT','ciliochoroidal effusion']},
+ {k:'scHx',l:'Surgery / infection risk (this eye)',t:'multi',w:1,o:['eye surgery (any time)','trauma','contact lens','organic matter / foreign body','herpes zoster or HSV in this eye']},
+ {k:'scPhen',l:'Phenylephrine 2.5% test (not definitive)',o:['not done','redness blanched','did not blanch']}];
+const VB=[
+ {k:'bSys',l:'Systemic clues',t:'multi',w:1,o:['hearing loss / tinnitus','encephalopathy / confusion / new headache','oral ulcers','genital ulcers','skin lesions (erythema nodosum, pathergy)','joint pain / arthritis','sinus / nose / ENT disease','blood or protein in urine / kidney disease','cough / chest disease','bowel symptoms / IBD','ear or nose cartilage inflammation','neurological symptoms (MS-like)','rash (palms / soles)','immunocompromised / HIV risk']},
+ {k:'bRisk',l:'Vascular risk',t:'multi',w:1,o:['hypertension','diabetes','smoker','raised lipids','clotting disorder / previous thrombosis','sickle cell / haemoglobinopathy']},
+ {k:'bDrug',l:'Drug exposure linked to retinal vasculitis',t:'multi',w:1,o:['intravitreal anti-VEGF (esp. brolucizumab)','intracameral / intravitreal vancomycin','intravitreal complement inhibitor (e.g. pegcetacoplan)','checkpoint inhibitor / other immune therapy','other drug (write in the note)']},
+ {k:'bTempo',l:'Tempo',o:['acute','subacute','chronic','relapsing']}];
+const VDEF=Object.fromEntries([...VF,...VFX,...VRV,...VSC,...VB,{k:'vaf',l:'VA format',o:VAF}].map(f=>[f.k,f]));
 const vEsc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-const vEye=e=>e==='R'?'Right eye':'Left eye';
+const vEye=e=>e==='R'?'Right eye':e==='L'?'Left eye':'Both eyes';
 const vDate=iso=>/^\d{4}-\d{2}-\d{2}$/.test(iso||'')?new Date(Date.parse(iso+'T00:00:00Z')).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}):'no date';
 const vG=g=>String(g||'').split(' ')[0];                              // "2+ (16–25)" -> "2+"
 const vRec=(x,k)=>{const v=(x||{})[k];return v===undefined||v===''||v==='not assessed'||(Array.isArray(v)&&!v.length)?null:v;};
@@ -3885,6 +4043,282 @@ function visDerived(){const o={signs:{},vit:[],ret:[],hyp:[],srd:0,haze:null,fla
   ['haze','flare'].forEach(k=>{const i=VGR(k).indexOf(x[k]);if(i>=0&&(!o[k]||i>o[k].i))o[k]={i,g:x[k],e:E};});});
  o.n=Object.values(o.signs).reduce((a,b)=>a+b.length,0)+o.vit.length+o.ret.length+o.hyp.length;
  return o;}
+
+/* ============ PHASE 3 — RETINAL VASCULITIS (IUSG ReViSe language) + SCLERITIS / EPISCLERITIS ============
+   Spec: docs/phase3-vasculitis-scleritis.md (clinician brief, 17 Dec 2026). Reads the LATEST visit only (VRV, VSC per eye; VB for
+   the visit). Terminology after the IUSG Retinal Vasculitis Study (ReViSe): Cifuentes-González et al., Report 1 (Surv Ophthalmol
+   2025, doi 10.1016/j.survophthal.2025.01.012), Report 2 (Surv Ophthalmol 2026, doi 10.1016/j.survophthal.2025.09.011), Report 5
+   (Ocul Immunol Inflamm, doi 10.1080/09273948.2025.2503337) and Report 6 on terminology (Ocul Immunol Inflamm 2025,
+   doi 10.1080/09273948.2025.2566981). Leakage is a sign, not a diagnosis: retinal vasculitis needs intraocular inflammation
+   plus vessel-wall involvement or damage attributable to it. Sensitive defaults: when unsure, the app says "possible" and warns. */
+const P3SRC='IUSG Retinal Vasculitis Study (ReViSe): Cifuentes-González et al., Surv Ophthalmol 2025 (Report 1) and 2026 (Report 2); Ocul Immunol Inflamm 2025 (Report 6, terminology)';
+const P3CLS={
+ rv:'Retinal vasculitis',
+ rvinf:'Retinal vasculitis with retinitis / frosted-branch sheathing: treat as infectious retinal vasculitis until proven otherwise',
+ possible:'Possible retinal vasculitis: intraocular inflammation with leakage or vascular damage, but vessel-wall involvement not shown',
+ uncertain:'Possible retinal vasculitis: vessel-wall signs recorded, intraocular inflammation not recorded',
+ periv:'Vessel sheathing / staining without intraocular inflammation: retinal perivasculitis or old sheathing, not definite retinal vasculitis',
+ farleak:'Far-peripheral vascular leakage with intraocular inflammation: a sign (common in intermediate uveitis), not retinal vasculitis on its own',
+ vasculopathy:'Retinal vasculopathy without recorded intraocular inflammation: not definite retinal vasculitis',
+ leak:'Vascular leakage / vasculopathy: not definite retinal vasculitis',
+ farleak0:'Isolated far-peripheral vascular leakage: not retinal vasculitis on its own',
+ recorded:'Vessel details recorded, no vessel sign yet'};
+const P3RVSET=['rv','rvinf','possible','uncertain'];
+function p3RvEye(x){x=x||{};const has=(k,o)=>(x[k]||[]).includes(o),S=o=>has('rvSig',o),C=o=>has('rvCon',o);
+ const any=VRV.some(f=>f.k!=='rvFFA'&&vRec(x,f.k)!==null)||x.vasc==='present';
+ if(!any)return null;
+ const gi=k=>{const v=vRec(x,k);return v?vG(v):null;},infl=[];
+ const c=gi('cells'),fl=gi('flare'),vc=gi('vcells'),hz=gi('haze');
+ if(c&&c!=='0')infl.push('AC cells '+c);if(fl&&fl!=='0')infl.push('AC flare '+fl);if(vc&&vc!=='0')infl.push('vitreous cells '+vc);if(hz&&hz!=='0')infl.push('vitreous haze '+hz);
+ const ret=x.ret==='present',chor=x.chor==='present';if(ret)infl.push('retinitis');if(chor)infl.push('choroiditis');
+ const inflKnown=infl.length>0||[c,vc,hz].some(v=>v!==null);
+ const o={x,infl,inflKnown,ret,chor,sheath:S('sheathing / cuffing'),frost:S('severe frosted-branch sheathing'),stain:S('vessel-wall staining (FFA)'),leak:S('leakage (FFA)'),
+  occl:S('occlusion')||x.rvOcc==='yes',ghost:S('attenuated / ghost vessels'),aneur:S('aneurysms / macroaneurysms'),nv:S('neovascularisation')||x.nv==='present',
+  nonperf:C('capillary non-perfusion / ischaemia'),vh:C('vitreous haemorrhage'),haem:C('haemorrhages'),cws:C('cotton-wool spots'),mo:C('macular oedema')||x.cmo==='present',
+  srd:C('serous RD')||x.srd==='present',disc:C('disc swelling / hyperfluorescence')||x.disc==='swollen',nrt:C('neuroretinitis / macular star'),exud:C('hard exudates'),
+  dam:(x.rvDam||[]).length>0,asserted:x.vasc==='present',ves:vRec(x,'rvVes'),dist:x.rvDist||[],quad:x.rvQuad||[],ffa:vRec(x,'rvFFA')};
+ o.wall=o.sheath||o.frost||o.stain||o.asserted;
+ o.abn=o.occl||o.aneur||o.nv||o.nonperf||o.vh||o.haem||o.cws||o.ghost||o.dam;
+ o.farOnly=o.dist.length===1&&o.dist[0]==='far periphery';
+ o.periph=o.dist.some(d=>d==='mid-periphery'||d==='far periphery');
+ o.art=o.ves==='artery'||o.ves==='mixed';o.ven=o.ves==='vein'||o.ves==='mixed';
+ o.active=o.leak||o.sheath||o.frost||o.stain||infl.length>0;
+ let k;
+ if(infl.length&&(o.wall||o.occl))k=(ret||o.frost)?'rvinf':'rv';
+ else if(infl.length&&o.leak&&o.farOnly&&!o.abn)k=ret?'rvinf':'farleak';
+ else if(infl.length&&(o.leak||o.abn))k=ret?'rvinf':'possible';
+ else if(!inflKnown&&(o.wall||o.occl))k='uncertain';
+ else if(o.wall)k='periv';
+ else if(o.abn)k='vasculopathy';
+ else if(o.leak)k=o.farOnly?'farleak0':'leak';
+ else k='recorded';
+ o.k=k;o.label=P3CLS[k]+(['vasculopathy','leak','farleak0','periv'].includes(k)&&!inflKnown?' (intraocular inflammation not recorded: record AC and vitreous)':'')+
+  (P3RVSET.includes(k)&&!o.active&&(o.dam||o.ghost)?' — old damage only, no activity recorded':'');
+ return o;}
+const P3SC_SEVERE='severe, deep / boring';
+function p3ScEye(x){x=x||{};const any=VSC.some(f=>vRec(x,f.k)!==null&&!(f.k==='scPhen'&&x.scPhen==='not done'));if(!any)return null;
+ const sc=[],ep=[],has=(k,o)=>(x[k]||[]).includes(o),A=(arr,w,t)=>arr.push([w,t]);
+ const pain=x.scPain;
+ if(pain===P3SC_SEVERE)A(sc,3,'severe deep pain');else if(pain==='moderate')A(sc,1,'moderate pain');else if(pain)A(ep,2,pain==='none'?'no pain':'mild irritation only');
+ if(x.scNight==='yes')A(sc,2,'pain wakes at night');
+ if(x.scTend==='yes')A(sc,2,'tender globe');else if(x.scTend==='no')A(ep,.5,'not tender');
+ if(x.scHue==='violaceous / bluish-red')A(sc,2,'violaceous hue');else if(x.scHue==='white avascular patch')A(sc,3,'white avascular patch');else if(x.scHue)A(ep,.5,'bright red / salmon pink');
+ if(x.scThin==='scleral oedema')A(sc,1.5,'scleral oedema');else if(x.scThin&&x.scThin!=='normal')A(sc,3,'scleral thinning / necrosis');
+ if(x.scNod==='fixed scleral nodule')A(sc,1.5,'fixed scleral nodule');else if(x.scNod==='mobile (episcleral) nodule')A(ep,1,'mobile episcleral nodule');
+ if(x.scRed==='sectoral')A(ep,1,'sectoral redness');
+ if(x.scVis==='reduced')A(sc,1.5,'reduced vision');else if(x.scVis)A(ep,1,'normal vision');
+ if(x.scCor==='keratitis'||x.scCor==='peripheral ulcerative keratitis (PUK)')A(sc,2,x.scCor==='keratitis'?'keratitis':'PUK');else if(x.scCor==='corneal ulcer / infiltrate')A(sc,1,'corneal ulcer / infiltrate');
+ const c=vRec(x,'cells');if(c&&vG(c)!=='0')A(sc,1,'associated uveitis (AC cells '+vG(c)+')');
+ if(x.scPhen==='redness blanched')A(ep,.5,'blanched with phenylephrine (supportive only)');else if(x.scPhen==='did not blanch')A(sc,.5,'did not blanch with phenylephrine (supportive only)');
+ const post=(x.scPost||[]).slice();if(x.srd==='present'&&!post.includes('serous RD'))post.push('serous RD');if(x.disc==='swollen'&&!post.includes('disc swelling'))post.push('disc swelling');
+ const painMod=pain===P3SC_SEVERE||pain==='moderate'||x.scNight==='yes'||x.scTend==='yes';
+ const posterior=has('scPost','T-sign on B-scan')||has('scPost','scleral thickening on B-scan / OCT')||(post.length>0&&(painMod||x.scVis==='reduced'||has('scPost','choroidal folds')));
+ const Sa=sc.reduce((a,b)=>a+b[0],0),E=ep.reduce((a,b)=>a+b[0],0);   // anterior evidence, before the posterior signs
+ const redFront=(x.scRed&&x.scRed!=='none')||!!x.scHue||(x.scThin&&x.scThin!=='normal')||!!x.scNod&&x.scNod!=='none';
+ if(posterior)A(sc,3,'posterior signs: '+post.join(', '));
+ const S=sc.reduce((a,b)=>a+b[0],0);
+ const necro=/^necrosis/.test(x.scThin||'')||x.scHue==='white avascular patch',thin=x.scThin==='thinning (blue-grey uvea showing)';
+ const hx=x.scHx||[],surg=hx.includes('eye surgery (any time)'),risk=hx.filter(h=>h!=='herpes zoster or HSV in this eye');
+ const infect=!!((risk.length&&(necro||thin||x.scDis==='mucopurulent / purulent'||x.scCor==='corneal ulcer / infiltrate'))||(x.scDis==='mucopurulent / purulent'&&S>0));
+ const herpes=hx.includes('herpes zoster or HSV in this eye');
+ let k,label;
+ if(necro){k='nec';label=x.scThin==='necrosis in a white eye (scleromalacia)'?'Necrotising anterior scleritis without inflammation (scleromalacia perforans)':'Necrotising anterior scleritis with inflammation';}
+ else if(thin){k='nec';label='Scleral thinning: treat as possible necrotising scleritis until a senior has seen it';}
+ else if(Sa>0&&Sa>=E&&(redFront||!posterior)){k='ant';label='Anterior scleritis, '+(x.scNod==='fixed scleral nodule'||x.scRed==='nodular'?'nodular':'diffuse')+' (favoured over episcleritis'+(Sa===E?'; uncertain — treat as scleritis until reviewed':'')+')';}
+ else if(E>Sa&&!posterior){k='epi';label='Episcleritis, '+(x.scNod==='mobile (episcleral) nodule'||x.scRed==='nodular'?'nodular':x.scRed==='diffuse'?'diffuse':'simple / sectoral')+' (favoured over scleritis)';}
+ else if(posterior){k='post';label='Posterior scleritis';}
+ else {k='none';label='Red-eye details recorded: not enough yet to separate scleritis from episcleritis';}
+ if(posterior&&k!=='post')label+='; with posterior scleritis';
+ if(infect)label+='. Possible infectious scleritis';
+ return {x,k,label,S,E,sc,ep,posterior,post,necro,thin,infect,surg,herpes,sins:surg&&(necro||thin),hx};}
+/* one analysis of the latest visit; everything else (differential, alerts, Investigations, Visits guide, Summary) reads this */
+function p3Analyse(){const out={rv:{eyes:{},any:false,flags:{}},sc:{eyes:{},any:false},dx:[],any:false,B:{},risk:[],sysAny:[],age:null,visit:null};
+ const v=(typeof VIS!=='undefined'&&VIS&&VIS.visits&&VIS.visits.length)?visLatest():null;if(!v)return out;
+ const B=v.B||{},bs=o=>(B.bSys||[]).includes(o),risk=B.bRisk||[],drug=B.bDrug||[],qk=window._quick||{},age=qk.age!=null?qk.age:null;
+ const dx={},add=(d,w,t)=>{(dx[d]=dx[d]||{w:0,sup:[],opp:[]}).w+=w;if(t&&!dx[d].sup.includes(t))dx[d].sup.push(t);},opp=(d,t)=>{if(dx[d]&&!dx[d].opp.includes(t))dx[d].opp.push(t);};
+ ['R','L'].forEach(e=>{const r=p3RvEye(v[e]);if(r)out.rv.eyes[e]=r;const s=p3ScEye(v[e]);if(s)out.sc.eyes[e]=s;});
+ const RE=Object.entries(out.rv.eyes),SE=Object.entries(out.sc.eyes),rv=RE.map(([,o])=>o),anyE=f=>rv.some(f);
+ out.rv.any=RE.length>0;out.sc.any=SE.length>0;
+ /* systemic clues count whenever recorded */
+ const SYSW=[['hearing loss / tinnitus',{Susac:1.5,VKH:1.5,Cogan:1.5}],['encephalopathy / confusion / new headache',{Susac:1.5,lymphoma:.5}],['oral ulcers',{"Behçet":2.5}],['genital ulcers',{"Behçet":2.5,syphilis:.5}],
+  ['skin lesions (erythema nodosum, pathergy)',{"Behçet":1,sarcoid:1}],['joint pain / arthritis',{RA:1,SLE:1,sarcoid:.5}],['sinus / nose / ENT disease',{GPA:2.5}],['blood or protein in urine / kidney disease',{GPA:1.5,SLE:1,sysvasc:1}],
+  ['cough / chest disease',{sarcoid:1.5,TB:1.5}],['bowel symptoms / IBD',{IBD:2.5}],['ear or nose cartilage inflammation',{polychondritis:3}],['neurological symptoms (MS-like)',{MS:2}],['rash (palms / soles)',{syphilis:2.5}],
+  ['immunocompromised / HIV risk',{CMV:1.5,ARN:.5,syphilis:.5}]];
+ SYSW.forEach(([o,m])=>{if(bs(o))Object.entries(m).forEach(([d,w])=>add(d,w,o));});
+ if(drug.length)add('drug',3,'drug exposure: '+drug.join(', '));
+ const sysAny=(B.bSys||[]).filter(o=>o!=='immunocompromised / HIV risk');
+ /* ---- retinal vasculitis ---- */
+ const rvE=RE.filter(([,o])=>P3RVSET.includes(o.k)),occE=RE.filter(([,o])=>o.occl);
+ const RV=rvE.length>0,OCC=occE.length>0,ART=anyE(o=>o.art),VEN=anyE(o=>o.ven),infl=anyE(o=>o.infl.length>0),bil=rvE.length===2||(RE.length===2&&OCC&&occE.length===2);
+ const ret=anyE(o=>o.ret),frost=anyE(o=>o.frost),nv=anyE(o=>o.nv),vh=anyE(o=>o.vh),nonperf=anyE(o=>o.nonperf),aneur=anyE(o=>o.aneur),nrt=anyE(o=>o.nrt),disc=anyE(o=>o.disc),periph=anyE(o=>o.periph);
+ const hear=bs('hearing loss / tinnitus'),enc=bs('encephalopathy / confusion / new headache'),relapse=B.bTempo==='relapsing';
+ out.rv.flags={RV,OCC,ART,VEN,infl,bil,ret,frost,nv,vh,nonperf,aneur,nrt,disc,periph,hear,enc,relapse};
+ if(RV||OCC){
+  add('TB',1,'retinal vasculitis: TB must be excluded');add('syphilis',1.5,'retinal vasculitis: syphilis must be excluded');
+  if(VEN){add('sarcoid',2,'venous involvement / periphlebitis');add('TB',1.5,'venous involvement');add('MS',1,'venous involvement');}
+  if(VEN&&periph&&anyE(o=>o.infl.some(i=>/vitreous/.test(i))))add('pars planitis',1,'peripheral venous involvement with vitritis');
+  if(OCC){add("Behçet",2,'occlusive vasculitis');add('SLE',1,'occlusive vasculitis');add('APS',1,'occlusive vasculitis');add('TB',.5,'occlusive vasculitis');}
+  if(ART){add('SLE',1,'arterial involvement');add('sysvasc',1.5,'arterial involvement');}
+  if(anyE(o=>o.ves==='capillary'||o.dist.includes('diffuse')))add("Behçet",1.5,'diffuse capillary involvement');
+  if(ret){add('ARN',ART?2.5:1.5,'retinitis with vasculitis');add('toxoplasma',1,'retinitis with vasculitis');add('syphilis',1,'retinitis with vasculitis');}
+  if(frost){add('FBA',5,'severe frosted-branch sheathing');add('CMV',1.5,'frosted-branch sheathing');add('toxoplasma',.5,'frosted-branch sheathing');}
+  if(ART&&OCC)add('Susac',3,'branch retinal artery occlusion');if(ART&&hear)add('Susac',OCC?3:1.5,'hearing loss / tinnitus with arterial involvement');if(ART&&enc)add('Susac',2,'encephalopathy with arterial involvement');
+  if(aneur){add('IRVAN',2.5,'retinal (macro)aneurysms');if(nrt||disc)add('IRVAN',2.5,'neuroretinitis / disc involvement');if(anyE(o=>o.exud))add('IRVAN',.5,'exudation');if(nonperf||nv)add('IRVAN',.5,'ischaemia / neovascularisation');}
+  if(periph&&(OCC||nonperf)&&(VEN||anyE(o=>o.sheath))){add('Eales',2.5,'peripheral occlusive periphlebitis');if(nv||vh)add('Eales',1.5,'neovascularisation / vitreous haemorrhage');add('TB',1,'Eales-like pattern: TB association');}
+  if(OCC){add('RVO',1,'vessel occlusion');if(risk.length)add('RVO',1.5,'vascular risk: '+risk.join(', '));if(age!==null&&age>=50)add('RVO',1,'age '+age);
+   if(!infl)add('RVO',1.5,'no intraocular inflammation recorded');
+   if(infl)opp('RVO','intraocular inflammation');if(bil)opp('RVO','both eyes');if(ART)opp('RVO','arterial involvement');if(relapse)opp('RVO','relapsing / recurrent occlusions');
+   if(anyE(o=>o.quad.length>1))opp('RVO','sheathing / occlusion beyond one venous territory');if(sysAny.length)opp('RVO','systemic features recorded');}
+  if(risk.includes('sickle cell / haemoglobinopathy')&&(nonperf||nv))add('sickle',2,'haemoglobinopathy with peripheral ischaemia');
+  if(dx.Eales&&sysAny.length)opp('Eales','systemic features recorded: look for a secondary cause first');
+  if(dx.Eales&&ART)opp('Eales','arterial involvement (Eales is mainly venous)');
+  if(dx.Susac&&!ART)opp('Susac','no arterial involvement recorded');
+  if(dx["Behçet"]&&!bs('oral ulcers'))opp("Behçet",'recurrent oral ulcers not recorded: ask (near-universal in Behçet)');
+  if(dx.IRVAN&&!aneur)opp('IRVAN','no aneurysms recorded');}
+ else if(RE.some(([,o])=>o.k==='farleak'))add('pars planitis',1.5,'far-peripheral leakage with vitritis');
+ /* ---- scleritis ---- */
+ const sv=SE.map(([,o])=>o),sAny=f=>sv.some(f);
+ if(out.sc.any){const scl=sAny(o=>['ant','nec','post'].includes(o.k));
+  if(sAny(o=>o.k==='epi'))add('episcl',4,'mild, sectoral, normal vision');
+  if(sAny(o=>o.k==='ant'))add('sclant',4,'deep pain / tenderness / violaceous hue');
+  if(sAny(o=>o.k==='nec'))add('sclnec',5,'scleral necrosis / thinning');
+  if(sAny(o=>o.posterior))add('scleritis',5,'posterior signs');
+  if(sAny(o=>o.infect))add('sclinf',4,'infection risk with necrosis, ulcer or discharge');
+  if(sAny(o=>o.herpes)){add('VZV',2,'zoster / HSV history in this eye');add('HSV',1,'zoster / HSV history in this eye');}
+  if(scl){add('RA',1.5,'scleritis');add('GPA',1.5,'scleritis');add('polychondritis',.5,'scleritis');add('IBD',.5,'scleritis');add('SLE',.5,'scleritis');add('syphilis',.5,'scleritis');add('TB',.5,'scleritis');}
+  if(sAny(o=>o.k==='nec')){add('GPA',1.5,'necrotising scleritis');add('RA',1.5,'necrotising scleritis');add('polychondritis',1,'necrotising scleritis');}}
+ out.dx=Object.entries(dx).filter(([,o])=>o.w>0).map(([d,o])=>[d,o.w,o.sup,o.opp]).sort((a,b)=>b[1]-a[1]);
+ out.any=out.rv.any||out.sc.any||out.dx.length>0;
+ out.B=B;out.age=age;out.risk=risk;out.sysAny=sysAny;out.visit=v;
+ return out;}
+/* plain-language pattern sentence, e.g. "Bilateral occlusive venular retinal vasculitis with peripheral ischaemia." */
+function p3Pattern(P){const RE=Object.entries(P.rv.eyes);if(!RE.length)return '';
+ const rvE=RE.filter(([,o])=>P3RVSET.includes(o.k));
+ if(!rvE.length)return RE.map(([e,o])=>vEye(e)+': '+o.label).join('. ')+'.';
+ const os=rvE.map(([,o])=>o),f=g=>os.some(g),ves=new Set(os.map(o=>o.ves).filter(v=>v&&v!=='not assessed'));
+ const lat=rvE.length===2?'Bilateral':(rvE[0][0]==='R'?'Right-eye':'Left-eye');
+ const definite=f(o=>o.k==='rv'||o.k==='rvinf');
+ const occ=f(o=>o.occl)?'occlusive ':os.every(o=>o.x.rvOcc==='no')?'non-occlusive ':'';
+ let vw='';if(ves.has('mixed')||(ves.has('artery')&&ves.has('vein')))vw='arteriolar and venular ';else if(ves.has('artery'))vw='arteriolar ';else if(ves.has('vein'))vw='venular ';else if(ves.has('capillary'))vw='capillary ';
+ const w=[];
+ if(f(o=>o.nonperf))w.push(f(o=>o.nonperf&&o.periph)?'peripheral ischaemia':'ischaemia');
+ if(f(o=>o.nv))w.push('neovascularisation');if(f(o=>o.vh))w.push('vitreous haemorrhage');if(f(o=>o.ret))w.push('retinitis');if(f(o=>o.frost))w.push('frosted-branch sheathing');
+ if(f(o=>o.aneur))w.push('aneurysms');if(f(o=>o.nrt))w.push('neuroretinitis');if(f(o=>o.mo))w.push('macular oedema');
+ const wt=w.length?' with '+(w.length>1?w.slice(0,-1).join(', ')+' and '+w[w.length-1]:w[0]):'';
+ let s=(definite?lat:'Possible '+lat.toLowerCase())+' '+occ+vw+'retinal vasculitis'+wt;
+ const tempo=(P.B||{}).bTempo;if(tempo)s+=' ('+tempo+')';
+ if(!f(o=>o.active))s+=' — old damage only, no activity recorded';
+ s+='.';
+ if(f(o=>o.k==='rvinf'))s+=' Treat as infectious until proven otherwise.';
+ const other=RE.filter(([,o])=>!P3RVSET.includes(o.k));if(other.length)s+=' '+other.map(([e,o])=>vEye(e)+': '+o.label).join('. ')+'.';
+ if(rvE.length===2&&rvE[0][1].k!==rvE[1][1].k)s+=' Asymmetric: right — '+P.rv.eyes.R.label.toLowerCase()+'; left — '+P.rv.eyes.L.label.toLowerCase()+'.';
+ return s;}
+/* the guide: plain-language prompts in the order a senior would give them */
+function p3Guide(P){const G={rv:null,sc:null};const DN=d=>(DXMETA[d]||{}).name||d;
+ if(P.rv.any){const F=P.rv.flags,RE=Object.entries(P.rv.eyes),os=RE.map(([,o])=>o),f=g=>os.some(g),isRV=F.RV;
+  const leakOnly=!isRV&&!F.OCC;
+  const causes=P.dx.filter(([d])=>!['episcl','sclant','sclnec','sclinf','scleritis'].includes(d)).slice(0,6).map(([d,w,sup,op])=>({d,n:DN(d),sup,op}));
+  const mnm=[];
+  if(F.ret||F.frost)mnm.push('Infection: viral retinitis (HSV, VZV, CMV), toxoplasma, syphilis, TB — sample and give antimicrobial cover before any steroid alone');
+  else mnm.push('Syphilis and TB: they cause any pattern of retinal vasculitis, and steroid alone can worsen them');
+  if(F.nonperf||F.nv||F.vh)mnm.push('Ischaemia / neovascularisation: needs the specialist laser / anti-VEGF pathway, not steroid alone');
+  if(F.ART&&F.OCC)mnm.push('Susac syndrome (branch retinal artery occlusions): ask about hearing and brain symptoms now — do not wait for the full triad');
+  if(F.OCC)mnm.push('Behçet, SLE / antiphospholipid syndrome and other systemic vasculitides (PAN, GPA) when the vasculitis is occlusive');
+  if(P.age!==null&&P.age>=50&&f(o=>o.infl.some(i=>/vitreous/.test(i))))mnm.push('Lymphoma masquerade in an older patient with vitritis');
+  if((P.B.bDrug||[]).length)mnm.push('Drug-associated retinal vasculitis (e.g. after intravitreal brolucizumab or vancomycin): discuss the drug with the prescriber before the next dose');
+  const T=[];const uwf=f(o=>o.ffa==='done — ultra-widefield');
+  T.push(uwf?'Ultra-widefield FFA done: use it to grade leakage, wall staining, occlusion and non-perfusion in both eyes':'Ultra-widefield FFA of both eyes: the pivot test — it separates vasculitis from leakage / vasculopathy and maps non-perfusion (unless contraindicated)');
+  T.push('OCT macula for oedema and ischaemia clues (OCTA as an adjunct, not a replacement for FFA)');
+  if(!leakOnly||F.infl){T.push('Syphilis (treponemal) serology and TB test (IGRA) before any steroid or immunosuppression, plus an HIV test');
+   if(F.ret||F.frost||(P.B.bSys||[]).includes('immunocompromised / HIV risk'))T.push('Aqueous / vitreous PCR (HSV, VZV, CMV, toxoplasma) the same day');
+   if(F.ART&&(F.OCC||F.hear||F.enc))T.push('Susac: audiogram, MRI brain (look at the corpus callosum), neurology / rheumatology');
+   T.push('BP, FBC, U&E, ESR/CRP, urinalysis, ACE / lysozyme and chest imaging (CXR or CT)');
+   if(F.OCC||F.ART)T.push('ANA, ANCA and antiphospholipid antibodies (occlusive or arterial pattern)');
+   if(F.OCC&&(P.risk.length||(P.age!==null&&P.age>=50)))T.push('Glucose / HbA1c and lipids (vascular risk); thrombophilia screen if young or recurrent');
+   if((P.B.bSys||[]).some(o=>o==='oral ulcers'||o==='genital ulcers'))T.push('Behçet: HLA-B51 (supportive only) and pathergy; rheumatology');
+   if(F.VEN&&(P.B.bSys||[]).includes('neurological symptoms (MS-like)'))T.push('MRI brain for demyelination');
+   if(P.dx.some(([d])=>d==='Eales'))T.push('Eales pattern: IGRA and chest imaging for TB; exclude sickle cell disease and diabetes');
+   if(F.nonperf||F.nv||F.vh)T.push('Senior review: PRP / anti-VEGF decision by the specialist pathway, and close follow-up');}
+  else T.push('Look for the source of the leakage first: diabetes, vein occlusion, hypertension, macular oedema or inflammation next to it; record AC and vitreous cells');
+  const chg=[];
+  if(leakOnly)chg.push('Intraocular inflammation plus sheathing, vessel-wall staining or occlusion would make this retinal vasculitis; leakage alone does not');
+  if(RE.some(([,o])=>o.k==='possible'))chg.push('Vessel-wall staining, sheathing or occlusion would confirm vessel-wall involvement; leakage only next to a retinitis / choroiditis lesion, or from macular oedema, would not');
+  if(RE.some(([,o])=>o.k==='uncertain'))chg.push('Record AC and vitreous cells: intraocular inflammation would make this retinal vasculitis; a truly quiet eye points to perivasculitis, old sheathing or a vasculopathy');
+  if(isRV){chg.push('Retinitis or frosted-branch sheathing: infection pathway first');chg.push('A positive syphilis or TB result: treat the infection with specialist advice before immunosuppression');
+   chg.push('Arterial occlusions with hearing or brain symptoms: Susac. Aneurysms with neuroretinitis: IRVAN. Peripheral non-perfusion / new vessels with periphlebitis and no systemic disease: Eales, only after TB, sarcoid and sickle are excluded');}
+  if(F.nonperf||F.nv)chg.push('FFA showing new vessels or wide non-perfusion: specialist laser / anti-VEGF pathway');
+  const senior=['Same day: retinitis, frosted-branch sheathing, neovascularisation or vitreous haemorrhage, branch retinal artery occlusion, sudden vision loss, or an only seeing eye',
+   'Before any systemic steroid or immunosuppression: every new retinal vasculitis or possible vasculitis, with syphilis and TB results known'];
+  let rvo=null;if(F.OCC){const q=os.some(o=>o.quad.length>1);rvo=[
+   'Age / vascular risk: '+(P.age!==null?'age '+P.age:'age not recorded')+(P.risk.length?'; '+P.risk.join(', '):'; no vascular risk recorded')+' — these favour vein occlusion but never exclude vasculitis',
+   'Both eyes: '+(F.bil?'yes — favours vasculitis':'no / not recorded'),
+   'Intraocular inflammation (AC / vitreous cells): '+(F.infl?'yes — favours vasculitis':'not recorded'),
+   'Sheathing or occlusion beyond one venous territory: '+(q||F.bil?'yes — favours vasculitis':'not recorded'),
+   'Arterial involvement: '+(F.ART?'yes — favours vasculitis / Susac':'not recorded'),
+   'Recurrent or multifocal occlusions: '+(F.relapse||F.bil||q?'yes — favours vasculitis':'not recorded'),
+   'Systemic features: '+(P.sysAny.length?P.sysAny.join(', ')+' — favours vasculitis':'none recorded'),
+   'Age or hypertension never excludes vasculitis.'];}
+  const eales=P.dx.some(([d])=>d==='Eales')?'Eales disease is a diagnosis of exclusion: exclude TB (IGRA, chest imaging), sarcoid, sickle cell disease and diabetes first.':'';
+  G.rv={pattern:p3Pattern(P),eyes:RE.map(([e,o])=>[e,o.label]),causes,mnm,tests:T,chg,senior,rvo,eales,
+   note:'Fluorescein leakage is a sign, not a diagnosis. Retinal vasculitis needs intraocular inflammation plus vessel-wall involvement or damage from it (IUSG ReViSe terminology).'};}
+ if(P.sc.any){const SE=Object.entries(P.sc.eyes),sv=SE.map(([,o])=>o),f=g=>sv.some(g),scl=f(o=>['ant','nec','post'].includes(o.k)),epiOnly=!scl&&f(o=>o.k==='epi');
+  const mnm=['Necrotising scleritis (thinning, white avascular patch, PUK)','Infectious scleritis (surgery, trauma, organic matter, contact lens, ulcer, discharge, zoster)',
+   'Surgically induced necrotising scleritis after any eye surgery','Posterior scleritis with serous RD (B-scan if pain or reduced vision)',
+   'Systemic vasculitis: GPA, rheumatoid arthritis, relapsing polychondritis, IBD, SLE','Syphilis, TB and herpes'];
+  const T=epiOnly?['No blood tests routinely for a first, typical episcleritis','If recurrent or atypical: BP, FBC, ESR/CRP, urinalysis, RF / anti-CCP, ANCA, syphilis serology']:
+   ['BP, FBC, U&E, LFT, ESR/CRP and urinalysis','ANCA, RF / anti-CCP; ANA where indicated','Syphilis (treponemal) serology and TB test (IGRA) before immunosuppression','Chest imaging and targeted systemic tests by features (sinus, ear, joints, bowel)'];
+  if(f(o=>o.posterior))T.push('B-scan (T-sign, scleral thickening), OCT and, as advised, FFA / ICG');
+  if(f(o=>o.infect))T.push('Scrapings / swab / biopsy for microscopy, culture and PCR as the specialist advises, before steroid');
+  const tx=epiOnly?['Supportive: reassure; cool compresses and lubricants; a topical NSAID or a short mild topical steroid only by local protocol if symptomatic. Usually settles within 1–3 weeks.']:
+   ['Scleritis usually needs systemic treatment (an oral NSAID for mild non-necrotising anterior disease; oral steroid ± immunosuppression for severe, necrotising or posterior disease) by severity and senior / local protocol. Topical steroid alone does not control scleritis. This app does not prescribe.',
+    'Avoid sub-conjunctival / periocular steroid injection in necrotising or infectious scleritis unless the specialist directs.'];
+  if(f(o=>o.k==='nec'||o.infect||o.posterior))tx.unshift('Urgent senior / specialist review today (necrotising, infectious or posterior disease).');
+  const ret=epiOnly?'Return the same day if the pain becomes severe or deep, wakes them at night, the eye becomes tender, the redness turns purple / bluish, vision drops or light hurts; otherwise review if it has not settled in 2–3 weeks.':'';
+  const phen=f(o=>o.x.scPhen&&o.x.scPhen!=='not done')?'Phenylephrine result recorded: supportive only, not definitive — deep scleral vessels do not blanch, but a partly blanching eye can still be scleritis.':'';
+  G.sc={eyes:SE.map(([e,o])=>({e,label:o.label,sc:o.sc.map(x=>x[1]),ep:o.ep.map(x=>x[1]),sins:o.sins})),mnm:epiOnly?mnm.slice(0,2):mnm,tests:T,tx,ret,phen};}
+ return G;}
+function p3GuideHTML(){const P=p3Analyse(),G=p3Guide(P);if(!G.rv&&!G.sc)return '';const e=vEsc,li=a=>'<ul>'+a.map(x=>'<li>'+e(x)+'</li>').join('')+'</ul>';
+ let h='<div class="p3g" id="p3guide"><div class="vchg-h">Vasculitis / scleritis guide<small>latest visit</small></div>';
+ if(G.rv){const R=G.rv;
+  h+=`<div class="p3sec" data-p3="rv"><b>Retinal vessels</b><p class="p3pat" id="p3pattern">${e(R.pattern)}</p>
+   <div class="p3mnm"><b>Must not miss</b>${li(R.mnm)}</div>
+   <div><b>Next tests, in order</b><ol class="p3tests">${R.tests.map(t=>'<li>'+e(t)+'</li>').join('')}</ol></div>
+   ${R.eales?`<div class="p3note p3eales">${e(R.eales)}</div>`:''}
+   <details class="p3more"><summary>Likely causes, vein occlusion or vasculitis, what would change the decision, when to get help</summary>
+    ${R.causes.length?'<b>Most likely causes</b><ul class="p3causes">'+R.causes.map(c=>`<li data-dx="${e(c.d)}"><b>${e(c.n)}</b>${c.sup.length?' — supports: '+e(c.sup.join('; ')):''}${c.op.length?' — against: '+e(c.op.join('; ')):''}</li>`).join('')+'</ul>':''}
+    ${R.rvo?'<div class="p3rvo"><b>Vein occlusion or occlusive vasculitis?</b>'+li(R.rvo)+'</div>':''}
+    ${R.chg.length?'<b>What would change the decision</b>'+li(R.chg):''}
+    <b>When to get senior / specialist help</b>${li(R.senior)}
+    <div class="p3note">${e(R.note)}</div></details></div>`;}
+ if(G.sc){const S=G.sc;
+  h+=`<div class="p3sec" data-p3="sc"><b>Red eye: scleritis or episcleritis</b>${S.eyes.map(x=>`<p class="p3pat" data-eye="${x.e}">${e(vEye(x.e))}: ${e(x.label)}</p>${x.sc.length?`<div class="p3fav">Favours scleritis: ${e(x.sc.join('; '))}</div>`:''}${x.ep.length?`<div class="p3fav">Favours episcleritis: ${e(x.ep.join('; '))}</div>`:''}${x.sins?'<div class="p3note">After eye surgery with necrosis: surgically induced necrotising scleritis — infectious until proven otherwise.</div>':''}`).join('')}
+   ${S.ret?`<div class="p3ret"><b>Return / escalation advice</b> ${e(S.ret)}</div>`:''}
+   ${S.phen?`<div class="p3note">${e(S.phen)}</div>`:''}
+   <div class="p3mnm"><b>Must not miss</b>${li(S.mnm)}</div>
+   <details class="p3more"><summary>Tests and treatment guide</summary><b>Tests</b>${li(S.tests)}<b>Treatment guide (no prescribing)</b>${li(S.tx)}</details></div>`;}
+ return h+'<div class="vfoot">Source for the terms: '+e(P3SRC)+'.</div></div>';}
+function p3SummaryLines(){const P=p3Analyse(),G=p3Guide(P);if(!G.rv&&!G.sc)return [];const L=['','RETINAL VASCULITIS / SCLERITIS (latest visit'+(P.visit?' '+vDate(P.visit.date):'')+'):'];
+ if(G.rv){const R=G.rv;L.push('  Pattern: '+R.pattern);R.eyes.forEach(([e,l])=>L.push('  '+vEye(e)+': '+l));
+  if(R.causes.length)L.push('  Most likely causes: '+R.causes.map(c=>c.n).join('; '));
+  L.push('  Must not miss:');R.mnm.forEach(x=>L.push('    ! '+x));if(R.eales)L.push('  '+R.eales);
+  L.push('  Next tests, in order:');R.tests.forEach((t,i)=>L.push('    '+(i+1)+'. '+t));
+  if(R.rvo){L.push('  Vein occlusion or occlusive vasculitis?');R.rvo.forEach(x=>L.push('    - '+x));}}
+ if(G.sc){const S=G.sc;S.eyes.forEach(x=>{L.push('  '+vEye(x.e)+' (red eye): '+x.label);if(x.sc.length)L.push('    Favours scleritis: '+x.sc.join('; '));if(x.ep.length)L.push('    Favours episcleritis: '+x.ep.join('; '));});
+  if(S.ret)L.push('  Return / escalation: '+S.ret);if(S.phen)L.push('  '+S.phen);
+  L.push('  Must not miss (red eye):');S.mnm.forEach(x=>L.push('    ! '+x));L.push('  Tests (red eye):');S.tests.forEach(t=>L.push('    - '+t));
+  L.push('  Treatment guide (no prescribing):');S.tx.forEach(t=>L.push('    - '+t));}
+ // investigations ordered / pending: key results not yet entered on the Results tab
+ const want=[['trep','Syphilis treponemal'],['igra','IGRA'],['hiv','HIV']];
+ if(G.sc&&G.sc.tests.length>2)want.push(['anca','ANCA'],['rf','RF'],['ccp','Anti-CCP']);
+ if(G.rv&&(P.rv.flags.OCC||P.rv.flags.ART))want.push(['ana','ANA'],['anca','ANCA']);
+ want.push(['cxr','Chest imaging']);if(G.rv&&(P.rv.flags.ret||P.rv.flags.frost))want.push(['pcr','Aqueous/vitreous PCR']);
+ const W=[...new Map(want.map(w=>[w[0],w])).values()];
+ const pend=W.filter(([k])=>!lab[k]||lab[k]==='not done').map(([,l])=>l),done=W.filter(([k])=>lab[k]&&lab[k]!=='not done').map(([k,l])=>l+' '+lab[k]);
+ if(G.rv&&!Object.values(P.rv.eyes).some(o=>o.ffa&&o.ffa!=='not done'))pend.unshift('FFA');
+ L.push('  Investigations: '+(done.length?'results — '+done.join('; ')+'. ':'')+(pend.length?'pending / not yet recorded — '+pend.join(', '):'key results recorded'));
+ const tx=TXP_DRUGS.filter(([k])=>TXP.d[k]).map(([,l])=>l);L.push('  Treatment (current or planned): '+(tx.length?tx.join(', '):'none ticked on the Treatment tab'));
+ const rev=['R','L'].map(e=>vRec((P.visit||{})[e],'rev')).filter(Boolean);L.push('  Review in: '+(rev.length?[...new Set(rev)].join(' / '):'not recorded'));
+ return L;}
 
 /* ---- change since last visit: per eye, against the most recent earlier visit that has that eye recorded ---- */
 const VGUIDE={
@@ -3968,7 +4402,7 @@ function visFindings(x){const T=[],nr=[];x=x||{};
  const cmt=vNum(x,'cmt');if(cmt!==null&&!isNaN(cmt))T.push('CMT '+CF.t(cmt,0)+' µm');else nr.push('CMT');
  const disc=vRec(x,'disc');if(disc)T.push('Disc '+disc+(x.discn?' ('+x.discn+')':''));else nr.push('Optic disc');
  const act=vRec(x,'act');if(act)T.push('Activity '+act);else nr.push('Activity impression');
- VFX.forEach(f=>{const v=vRec(x,f.k);if(v)T.push(f.l+': '+(Array.isArray(v)?v.join(', '):v));});
+ [...VFX,...VRV,...VSC].forEach(f=>{const v=vRec(x,f.k);if(v)T.push(f.l+': '+(Array.isArray(v)?v.join(', '):v));});
  return {T,nr};}
 function visTx(x){x=x||{};const T=[];
  T.push('Steroid drops: '+(vRec(x,'drops')||'not recorded')+(x.dropn?' ('+x.dropn+')':''));
@@ -3983,6 +4417,7 @@ function visSummaryLines(){if(typeof VIS==='undefined'||!VIS)return [];const S=v
  L.push('  Latest visit: '+vDate(v.date)+(v.copied?' (copied from '+vDate(v.copied)+(v.edited?', then edited':', NOT yet edited')+')':'')+' · '+S.length+' visit'+(S.length>1?'s':'')+' recorded');
  ['R','L'].forEach(e=>{const f=visFindings(v[e]);L.push('  '+vEye(e).toUpperCase()+': '+(f.T.length?f.T.join(' · '):'nothing recorded'));
   if(f.T.length&&f.nr.length)L.push('    Not recorded: '+f.nr.join(', '));});
+ {const b=VB.map(f=>{const x=vRec(v.B,f.k);return x?f.l+': '+(Array.isArray(x)?x.join(', '):x):null;}).filter(Boolean);if(b.length)L.push('  BOTH EYES: '+b.join(' · '));}
  L.push('','  CHANGE SINCE LAST VISIT:');
  ['R','L'].forEach(e=>{const E=C.eyes[e];
   if(!E.today){L.push('  '+vEye(e)+': nothing recorded at the latest visit.');return;}
@@ -4006,7 +4441,9 @@ function vFldHTML(e,f,x){const v=x[f.k],d=`data-e="${e}" data-f="${f.k}"`,wide=f
  return `<label class="cfld vfld${wide}"><span>${f.l}</span><select class="csel vin" ${d} ${aria}><option value="">—</option>${f.o.map(o=>`<option value="${vEsc(o)}"${o===v?' selected':''}>${vEsc(o)}</option>`).join('')}</select></label>`;}
 function vCardHTML(e,x){const more=VFX.some(f=>vRec(x,f.k)!==null);
  return `<div class="vcard" data-eye="${e}"><div class="vcard-h">${vEye(e)}<small>${e==='R'?'RE':'LE'}</small></div><div class="cgrid">${VF.map(f=>vFldHTML(e,f,x)).join('')}</div>
- <details class="vmore"${more?' open':''}><summary>More detail: KPs, synechiae, hypopyon / fibrin, posterior segment, imaging, note</summary><div class="cgrid">${VFX.map(f=>vFldHTML(e,f,x)).join('')}</div></details></div>`;}
+ <details class="vmore"${more?' open':''}><summary>More detail: KPs, synechiae, hypopyon / fibrin, posterior segment, imaging, note</summary><div class="cgrid">${VFX.map(f=>vFldHTML(e,f,x)).join('')}</div></details>
+ <details class="vmore vp3" data-p3="rv"${VRV.some(f=>vRec(x,f.k)!==null)?' open':''}><summary>Retinal vasculitis: vessels, occlusion, ischaemia</summary><div class="vp3n">AC / vitreous cells, retinitis and choroiditis above count as the inflammation. Leakage alone is a sign, not a diagnosis.</div><div class="cgrid">${VRV.map(f=>vFldHTML(e,f,x)).join('')}</div></details>
+ <details class="vmore vp3" data-p3="sc"${VSC.some(f=>vRec(x,f.k)!==null)?' open':''}><summary>Scleritis / episcleritis: red eye</summary><div class="vp3n">IOP, AC cells, serous RD and disc above are used too. Phenylephrine blanching is supportive only.</div><div class="cgrid">${VSC.map(f=>vFldHTML(e,f,x)).join('')}</div></details></div>`;}
 function visRenderEditor(){const box=document.getElementById('vedit');if(!box)return;const S=visSorted();
  if(!S.length){box.innerHTML='<div class="empty">No visits yet. Tap <b>+ Add visit (today)</b> to start. Leave anything you did not examine blank: blank means not recorded.</div>';return;}
  let v=visGet(VIS_CUR);if(!v){v=S[0];VIS_CUR=v.id;}
@@ -4017,6 +4454,7 @@ function visRenderEditor(){const box=document.getElementById('vedit');if(!box)re
   ${same?'<div class="vcopied">Another visit has the same date: the one added later counts as the latest.</div>':''}
   ${v.date>todayISO()?'<div class="vcopied">This date is in the future: check it.</div>':''}</div>
   <div class="veyes">${['R','L'].map(e=>vCardHTML(e,v[e]||{})).join('')}</div>
+  <details class="vmore vp3 vboth" data-p3="b"${VB.some(f=>vRec(v.B,f.k)!==null)?' open':''}><summary>Both eyes: systemic clues, vascular risk, drugs, tempo (vasculitis / scleritis)</summary><div class="cgrid">${VB.map(f=>vFldHTML('B',f,v.B||{})).join('')}</div></details>
   <div class="vbar"><button type="button" class="vbtn del" data-act="vdel" data-id="${v.id}">Delete this visit</button>${isLatest?'':'<button type="button" class="vbtn" data-act="vlatest">Back to the latest visit</button>'}</div>`;
  ['R','L'].forEach(e=>['va','iop','cmt'].forEach(k=>visWarn(e,k,v[e]||{})));}
 function visWarn(e,k,x){const w=document.querySelector(`#vedit .vwarn[data-w="${e}-${k}"]`);if(!w)return;
@@ -4044,7 +4482,7 @@ function visRenderList(){const box=document.getElementById('vlist');if(!box)retu
 const VID_RE=/\b\d{3}[ -]?\d{3}[ -]?\d{4}\b|\b\d{7,}\b|\b\d{1,2}[\/.-]\d{1,2}[\/.-](19|20)?\d{2}\b|\b(dob|d\.o\.b|date of birth|born|nhs|mrn|hospital (no|number)|hosp no)\b/i;
 function visIdCheck(){const texts=[VIS.label||''];(VIS.visits||[]).forEach(v=>['R','L'].forEach(e=>['lensn','discn','dropn','adv','plan','iris','note'].forEach(k=>{if(v[e]&&v[e][k])texts.push(v[e][k]);})));
  const el=document.getElementById('vanon');if(el)el.classList.toggle('warn',texts.some(t=>VID_RE.test(t)));}
-function visRefresh(){const c=document.getElementById('vchg');if(c)c.innerHTML=visChangeHTML();visRenderList();visIdCheck();recompute();buildSummary();}
+function visRefresh(){const c=document.getElementById('vchg');if(c)c.innerHTML=visChangeHTML();const g=document.getElementById('p3g');if(g){const op=[...g.querySelectorAll('details.p3more')].map(d=>d.open);g.innerHTML=p3GuideHTML();g.querySelectorAll('details.p3more').forEach((d,i)=>{if(op[i])d.open=true;});}if(document.getElementById('pbout'))renderPBOut();visRenderList();visIdCheck();recompute();buildSummary();}
 function visRender(){const l=document.getElementById('vlabel');if(l&&l!==document.activeElement)l.value=VIS.label||'';visRenderEditor();visRefresh();}
 
 /* ---- state ---- */
@@ -4062,20 +4500,20 @@ function visValidate(obj){const bad=m=>({err:m});
  const out={label:V.label||'',seq:0,visits:[]},ids=new Set();
  for(let i=0;i<V.visits.length;i++){const v=V.visits[i],w0='Visit '+(i+1)+': ';
   if(!v||typeof v!=='object'||Array.isArray(v))return bad(w0+'not a visit record.');
-  const known=['id','n','date','R','L','copied','edited'],unk=Object.keys(v).find(k=>!known.includes(k));if(unk)return bad(w0+'unknown entry "'+unk+'".');
+  const known=['id','n','date','R','L','B','copied','edited'],unk=Object.keys(v).find(k=>!known.includes(k));if(unk)return bad(w0+'unknown entry "'+unk+'".');
   if(typeof v.id!=='string'||!/^v\d{1,6}$/.test(v.id)||ids.has(v.id))return bad(w0+'missing or repeated visit id.');
   if(!Number.isInteger(v.n)||v.n<1)return bad(w0+'missing visit number.');
   if(typeof v.date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(v.date)||isNaN(Date.parse(v.date+'T00:00:00Z')))return bad(w0+'missing or invalid date.');
-  const w={id:v.id,n:v.n,date:v.date,R:{},L:{}};
+  const w={id:v.id,n:v.n,date:v.date,R:{},L:{}};const VBK=new Set(VB.map(f=>f.k));
   if(v.copied!==undefined){if(typeof v.copied!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(v.copied))return bad(w0+'invalid "copied from" date.');w.copied=v.copied;}
   if(v.edited!==undefined){if(typeof v.edited!=='boolean')return bad(w0+'invalid "edited" mark.');w.edited=v.edited;}
-  for(const e of ['R','L']){const x=v[e];if(x===undefined)continue;if(!x||typeof x!=='object'||Array.isArray(x))return bad(w0+vEye(e)+' is not a record.');
+  for(const e of ['R','L','B']){const x=v[e];if(x===undefined)continue;if(e==='B')w.B={};if(!x||typeof x!=='object'||Array.isArray(x))return bad(w0+vEye(e)+' is not a record.');
    for(const [k,val] of Object.entries(x)){const f=VDEF[k],W=w0+vEye(e)+' '+(f?f.l:'"'+k+'"')+': ';
-    if(!f)return bad(W+'unknown field.');
+    if(!f||(e==='B')!==VBK.has(k))return bad(W+'unknown field.');
     if(f.t==='multi'){if(!Array.isArray(val)||val.some(o=>!f.o.includes(o))||new Set(val).size!==val.length)return bad(W+'not a valid list.');}
     else if(typeof val!=='string')return bad(W+'not text.');
     else if(f.o&&!f.o.includes(val))return bad(W+'"'+val.slice(0,40)+'" is not one of the options.');
-    else if(val.length>(f.t==='text'||f.t==='area'?2000:40))return bad(W+'too long.');
+    else if(val.length>(f.t==='text'||f.t==='area'?2000:60))return bad(W+'too long.');
     w[e][k]=Array.isArray(val)?val.slice():val;}}
   ids.add(v.id);out.visits.push(w);out.seq=Math.max(out.seq,v.n);}
  if(V.seq!==undefined){if(!Number.isInteger(V.seq)||V.seq<0)return bad('The visit counter is not valid.');out.seq=Math.max(out.seq,V.seq);}
@@ -4128,8 +4566,8 @@ function vTwoTap(b,label,fn){if(b.dataset.sure){clearTimeout(b._t);fn();return;}
  root.addEventListener('input',onIn);root.addEventListener('change',ev=>{if(ev.target.id==='vfile'){visImportFile(ev.target.files[0],'vimp');ev.target.value='';return;}onIn(ev);});
  root.addEventListener('click',ev=>{const b=ev.target.closest('button[data-act]');if(!b)return;const a=b.dataset.act;
   if(a==='vadd'){const v=visNew(todayISO());VIS.visits.push(v);VIS_CUR=v.id;visRender();}
-  else if(a==='vcopy'){const L=visLatest();if(!L)return;const v=visNew(todayISO()),c=JSON.parse(JSON.stringify({R:L.R||{},L:L.L||{}}));
-   delete c.R.img;delete c.L.img;v.R=c.R;v.L=c.L;v.copied=L.date;v.edited=false;VIS.visits.push(v);VIS_CUR=v.id;visRender();}
+  else if(a==='vcopy'){const L=visLatest();if(!L)return;const v=visNew(todayISO()),c=JSON.parse(JSON.stringify({R:L.R||{},L:L.L||{},B:L.B||{}}));
+   delete c.R.img;delete c.L.img;v.R=c.R;v.L=c.L;if(Object.keys(c.B).length)v.B=c.B;v.copied=L.date;v.edited=false;VIS.visits.push(v);VIS_CUR=v.id;visRender();}
   else if(a==='vopen'){VIS_CUR=b.dataset.id;visRenderEditor();visRenderList();const ed=document.getElementById('vedit');if(ed.scrollIntoView)ed.scrollIntoView({block:'start'});}
   else if(a==='vlatest'){VIS_CUR=(visLatest()||{}).id;visRenderEditor();visRenderList();}
   else if(a==='vdel'){const id=b.dataset.id,v=visGet(id);if(!v)return;
