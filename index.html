@@ -492,6 +492,39 @@ body.hasalerts{padding-bottom:max(140px,calc(var(--gdb,0px) + 76px))}
 @keyframes swr{from{opacity:.35;transform:translateX(-28px)}to{opacity:1;transform:none}}
 .view.sw-l{animation:swl .16s ease-out}.view.sw-r{animation:swr .16s ease-out}
 @media(prefers-reduced-motion:reduce){.view.sw-l,.view.sw-r{animation:none}}
+/* Phase 7: history questionnaire (History tab) */
+.hqwrap{margin:4px 0 18px}.hqwrap h2.sys{margin-top:8px}
+.hqanon{font-size:12.5px;background:#fff8ea;border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:6px;padding:5px 9px;margin:4px 0 6px}
+.hqbox{background:var(--paper2);border:1px solid var(--line);border-radius:7px;padding:6px 10px;margin:6px 0}
+.hqh{font-variant:small-caps;letter-spacing:.05em;font-weight:bold;font-size:14px;color:var(--ink);cursor:default}
+details.hqver>summary{cursor:pointer}.hqsm{font-size:12px;color:var(--ink2);font-style:italic;font-weight:normal;font-variant:normal;letter-spacing:0}
+.hqfs{font-size:12px;color:var(--ink2);margin:5px 0 1px;font-variant:small-caps;letter-spacing:.04em}
+.hqgo{display:block;width:100%;text-align:left;font-family:inherit;font-size:13px;line-height:1.35;background:#fff;border:1px solid var(--line);border-left:3px solid var(--rust);border-radius:6px;padding:5px 9px;margin:3px 0;color:var(--ink);cursor:pointer;overflow-wrap:anywhere}
+.hqgo.weak{border-left-color:var(--gold);background:#fffdf6}.hqcl .hqgo{background:#fff8ea}
+.hqgo.hqv{border-left-color:var(--ok)}.hqgo.hqv.flag{border-left-color:var(--rust)}.hqflag{color:var(--rust);font-weight:bold;white-space:nowrap}
+.hqg{border:1px solid var(--line);border-radius:7px;margin:6px 0;background:var(--paper2)}
+.hqg>summary{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 10px;padding:8px 11px;cursor:pointer;font-size:14.5px}
+.hqgt{font-weight:bold}.hqcnt{font-size:12px;color:var(--ink2)}
+.hqgb{padding:2px 10px 8px}.hqsub{font-variant:small-caps;letter-spacing:.05em;font-size:13px;color:var(--rust);margin:9px 0 2px}
+.hqi{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:5px 0;border-top:1px dashed var(--line)}
+.hqi.hqy{background:#f6e3da}.hqi.hqm{background:#f7efd8}.hqi.hqflash{outline:2px solid var(--rust)}
+.hqq{flex:1 1 220px;font-size:14px;min-width:0;overflow-wrap:anywhere}
+.hqsrc,.hqlink{font-size:10.5px;color:#8a7c5e;border:1px solid var(--line);border-radius:8px;padding:0 5px;margin-left:5px;white-space:nowrap;font-style:italic}
+.hqseg{display:flex;flex:0 0 auto}
+.hqb{font-family:inherit;font-size:12px;border:1px solid var(--ink2);background:transparent;color:var(--ink2);padding:3px 9px;cursor:pointer;margin-left:-1px}
+.hqb:first-child{border-radius:14px 0 0 14px;margin-left:0}.hqb:last-child{border-radius:0 14px 14px 0}
+.hqb.hqna{font-size:11px;border-style:dashed}
+.hqb.hqy.on{background:var(--rust);border-color:var(--rust);color:#fff}.hqb.hqn.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.hqb.hqm.on{background:var(--gold);border-color:var(--gold);color:#fff}.hqb.hqna.on{background:#e7ddc4;border-style:solid;color:var(--ink)}
+.hqt,.hqrel{font-family:inherit;font-size:14px;flex:1 1 100%;min-width:0;width:100%;border:1px solid var(--line);border-radius:5px;padding:5px 7px;background:#fff;color:var(--ink)}
+.hqrel{flex:0 1 220px;font-size:13px}
+.hqt3{display:flex;flex-wrap:wrap;gap:6px;flex:1 1 100%}.hqt3 label{display:flex;flex-direction:column;font-size:12px;color:var(--ink2);flex:1 1 90px;min-width:0}
+.hqchips{display:flex;flex-wrap:wrap;gap:5px;flex:1 1 100%}
+.hqc{font-family:inherit;font-size:12.5px;border:1px solid var(--ink2);background:transparent;color:var(--ink2);border-radius:14px;padding:3px 10px;cursor:pointer}
+.hqc.on{background:var(--ink);border-color:var(--ink);color:#fff}
+@media(max-width:600px){.hqseg{flex:1 1 100%}.hqb{flex:1 1 0}.hqrel{flex:1 1 100%}}
+@media(pointer:coarse){.hqb{min-height:40px;font-size:14px}.hqb.hqna{font-size:12.5px}.hqc{min-height:38px;font-size:14px}.hqt,.hqrel{min-height:42px;font-size:16px}.hqgo{min-height:40px;font-size:14px}}
+@media print{.hqwrap{display:none}}
 </style>
 </head>
 <body>
@@ -2778,6 +2811,7 @@ function renderQ(container,data,prefix){
        else{flagged.delete(id);denied.delete(id);card.classList.remove('pos');}
        p6SyncQ(card);
        card.classList.toggle('yesq',flagged.has(id));
+       if(window._hqReady)hqFromQ(id);   // Phase 7: the linked questionnaire items share this answer
        recompute();}));
      card.querySelector('.qhead').addEventListener('click',()=>card.classList.toggle('pos'));
      if(CLARIFY[id]){const c=document.createElement('div');c.className='clar';
@@ -3494,6 +3528,7 @@ function recompute(){
    ${QTESTS[d]?`<div class="qtest"><b>Next:</b> ${QTESTS[d]}</div>`:''}
    ${QATLAS[d]?`<button class="qcard" type="button" onclick="qOpenAtlas('${QATLAS[d].replace(/'/g,"\\'")}')">Imaging signature →</button>`:''}</div>`).join('');
  renderAlerts();
+ if(window._hqReady)hqRefresh();   // Phase 7: prompts that read eye findings (tattoo + uveitis, scleritis)
 }
 
 /* tabs */
@@ -3589,6 +3624,7 @@ function buildSummary(){
  const posRos=[...flagged].filter(id=>id[0]==='r').map(id=>qText[id]);
  if(posHx.length){L.push('','HISTORY — positive:');posHx.forEach(t=>L.push('  • '+pad(t)));}
  if(posRos.length){L.push('','REVIEW OF SYSTEMS — positive:');posRos.forEach(t=>L.push('  • '+pad(t)));}
+ const hqL=window._hqReady?hqSummaryLines():[];L.push(...hqL);   // Phase 7
  // eye signs
  const eyeS=[...examSel].filter(id=>examMeta[id].src==='eye'),imgS=[...examSel].filter(id=>examMeta[id].src==='img');
  const sunL=SUN.filter(f=>sunVal[f.k]).map(f=>'  • '+f.l.replace(' (1×1 mm beam)','')+': '+sunVal[f.k]);
@@ -3623,7 +3659,7 @@ function buildSummary(){
  const tset=[];
  flagged.forEach(id=>{const t=qTests[id];if(t)t.forEach(x=>{if(!tset.includes(x))tset.push(x);});});
  if(tset.length){L.push('','SUGGESTED NEXT TESTS:');tset.forEach(t=>L.push('  • '+t));}
- if(posHx.length+posRos.length+examSel.size+labLines.length+sunL.length+critM.length+txL.length+calcL.length+visL.length===0)L.push('','(Nothing entered yet — work through the tabs and this fills in.)');
+ if(posHx.length+posRos.length+hqL.length+examSel.size+labLines.length+sunL.length+critM.length+txL.length+calcL.length+visL.length===0)L.push('','(Nothing entered yet — work through the tabs and this fills in.)');
  document.getElementById('summaryout').textContent=L.join('\n');
  renderAlerts();
 }
@@ -3962,6 +3998,7 @@ function resetAll(){flagged.clear();
  if(typeof outReset==='function')outReset();
  document.querySelectorAll('.q').forEach(c=>c.classList.remove('yesq'));
  denied.clear();examAbs.clear();document.querySelectorAll('.tbtn.na').forEach(b=>b.classList.add('on'));p6SyncAbs();   // Phase 6: back to Not asked / not assessed
+ if(window._hqReady)hqReset();   // Phase 7
  renderInterp();recompute();buildSummary();
 }
 
@@ -5313,7 +5350,8 @@ function visValidate(obj){const bad=m=>({err:m});
  if(V.seq!==undefined){if(!Number.isInteger(V.seq)||V.seq<0)return bad('The visit counter is not valid.');out.seq=Math.max(out.seq,V.seq);}
  const wk=obj.workup;if(wk!==undefined&&(!wk||typeof wk!=='object'||Array.isArray(wk)))return bad('The rest of the workup in the file is not valid.');
  if(wk&&wk.out!==undefined){const oe=outValidate(wk.out);if(oe)return bad(oe);}
- if(wk){const pe=p6ValidateWk(wk);if(pe)return bad(pe);}   // Phase 6: Yes / No answers and absent findings (files without them still import)   // Phase 5 saved drafts (files without them still import)
+ if(wk){const pe=p6ValidateWk(wk);if(pe)return bad(pe);}
+ if(wk){const he=hqValidate(wk);if(he)return bad(he);}   // Phase 7: questionnaire answers (files without them still import)   // Phase 6: Yes / No answers and absent findings (files without them still import)   // Phase 5 saved drafts (files without them still import)
  return {vis:out,workup:wk||null};}
 /* export one case: its saved snapshot split into visits + the rest of the workup (file format unchanged, version 1) */
 function visExport(snapIn){const snap=JSON.parse(JSON.stringify(snapIn||snapshot())),vis=snap.vis||{label:'',seq:0,visits:[]};delete snap.vis;delete snap.tab;
@@ -5482,8 +5520,9 @@ function outLetter(){const L=[],G=[],S=visSorted(),v=S[0],P=p3Analyse();
  const hx=[...flagged].filter(id=>id[0]==='h').map(id=>pad(qText[id])),ros=[...flagged].filter(id=>id[0]==='r').map(id=>pad(qText[id]));
  const bs=v?VB.map(f=>{const x=vRec(v.B,f.k);return x?f.l+': '+(Array.isArray(x)?x.join(', '):x):null;}).filter(Boolean):[];
  L.push('','RELEVANT HISTORY AND SYSTEMIC FEATURES');
- if(hx.length+ros.length+bs.length===0)L.push('  None recorded as positive (not the same as absent).');
- hx.forEach(t=>L.push('  • '+t));ros.forEach(t=>L.push('  • '+t));bs.forEach(t=>L.push('  • '+t));
+ const hql=window._hqReady?hqLetterLine():'';   // Phase 7: one short questionnaire line
+ if(hx.length+ros.length+bs.length===0&&!hql)L.push('  None recorded as positive (not the same as absent).');
+ hx.forEach(t=>L.push('  • '+t));ros.forEach(t=>L.push('  • '+t));if(hql)L.push('  • '+hql);bs.forEach(t=>L.push('  • '+t));
  L.push('','EXAMINATION'+(v?' ('+vDate(v.date)+')':''));
  if(!v){L.push('  No visit recorded in the app: right and left eye findings '+oNR+'.');G.push('Examination: no visit recorded (right and left eye)');}
  else oEyes.forEach(e=>{L.push('  '+vEye(e).toUpperCase()+':');oEyeExam(v[e],e,P,G,vEye(e)).forEach(t=>L.push('    '+t));});
@@ -5711,6 +5750,294 @@ function outPrint(){let p=document.getElementById('oprint');if(!p){p=document.cr
   else if(a==='doreset'&&_oPend==='reset'){const k=OCUR;_oPend=null;delete OUT[k];OWORK[k]=OBASE[k]=OGEN[k];saveNow();outRender();
    document.getElementById('oconf').innerHTML='<div class="vimpbox">Fresh draft made from the case data.</div>';}});
 })();
+/* ============ PHASE 7 — HISTORY QUESTIONNAIRE (spec docs/phase7-history-questionnaire.md, clinician brief 19 Dec 2026) ============
+   The clinician-approved patient form (Whitcup & Nussenblatt, Uveitis 5th ed., Appendix pp.408–409 + Ch.2 pp.29–30, with clinic
+   additions and merged online-form items), item by item, in the same 7 sections, wording and answer options. Name / date of birth /
+   date today are deliberately left out (anonymised cases only); Age is kept.
+   Answer states: Yes / No / Maybe / Not assessed where the form has Yes / No / Maybe (sections 2, 5, 7); Yes / No / Not assessed
+   where it has Yes / No (section 3 ticks, section 6). Default = Not assessed, which never counts as absent.
+   Source field (s): W = Whitcup appendix / Ch.2; A = [added] clinic addition; CEENTA, Pautler, VISTA, Wheaton = merged online-form
+   items (VISTA also gave the 6-to-12-month timeframe of section 6). Non-Whitcup items carry a small tag in the UI.
+   Scoring: the questionnaire itself adds NO weight. Only items that clearly mean the same as an existing History / ROS question
+   share that question's answer (HQMAP) — answering in either place updates both — and so act through the existing weights.
+   Maybe = not assessed for scoring (zero weight) but goes on the "Follow up verbally" list. Cluster prompts are text only. */
+const HQS=[
+ {n:1,t:'Your eye story',items:[
+  ['e_prob','What eye problem brings you here?','t','W'],
+  ['e_first','When was your first flare / episode? (month and year)','t','CEENTA'],
+  ['e_eye','Which eye is affected?','c','W',['Right eye','Left eye','Both eyes','Both at the same time','Alternates between eyes','Not sure']],
+  ['e_count','How many flares have you had, and how long between flares?','t','CEENTA'],
+  ['e_onset','How does a flare start, and how long does it last?','c','Pautler',['Starts suddenly','Starts gradually','Lasts days','Lasts weeks','Lasts months','Never fully settles']],
+  ['e_trig','Anything that brings a flare on, or makes it better or worse?','t','Pautler'],
+  ['e_follow','Do eye symptoms follow an illness or problem elsewhere in the body?','t','W'],
+  ['e_sym','Symptoms — tick all that apply','c','Pautler',['Pain','Redness','Watering / tearing','Light sensitivity','Floating dots','Blurred vision','Loss of vision','Blind spots','Straight lines look wavy']],
+  ['e_past','Past eye inflammation, or diagnoses you have been given:','t','W'],
+  ['e_tests','Blood tests, X-rays or scans already done for this:','t','CEENTA'],
+  ['e_tx','Treatments tried (drops, injections, tablets) — and did they help?','t','CEENTA'],
+  ['e_ster','Does it come back when steroids are reduced? Any steroid side effects?','t','A'],
+  ['e_ops','Eye operations, laser, injections or implants (with dates):','t','W'],
+  ['e_inj','Eye injuries, especially penetrating injuries:','t','W'],
+  ['e_cl','Contact lens wear:','t','A'],
+  ['e_hsv','Cold sores or shingles affecting the eye:','t','A']]},
+ {n:2,t:'Family history',note:'Parents, grandparents, children, brothers and sisters, aunts and uncles. Please write which relative beside anything you tick Yes for.',items:[
+  ['f_cancer','Cancer','ynm','W'],['f_diab','Diabetes','ynm','W'],['f_allergy','Allergies','ynm','W'],['f_arth','Arthritis / rheumatism','ynm','W'],
+  ['f_syph','Syphilis','ynm','W'],['f_tb','Tuberculosis','ynm','W'],['f_sickle','Sickle cell disease / trait','ynm','W'],['f_lyme','Lyme disease','ynm','W'],
+  ['f_eyeinf','Eye inflammation (iritis / uveitis / scleritis)','ynm','Wheaton'],['f_joints','Warm, red, swollen joints','ynm','A'],
+  ['f_ibd','Inflammatory bowel disease','ynm','A'],['f_back','Low back pain / stiffness','ynm','A'],
+  ['f_autoimm','Autoimmune disease, or sees a rheumatologist','ynm','A'],['f_blind','Blindness (please note cause)','ynm','Wheaton'],
+  ['f_glauc','Glaucoma / high eye pressure','ynm','Wheaton'],
+  ['f_eyes','Eyes','ynm','W','Family medical problems affecting the:'],['f_skin','Skin','ynm','W'],['f_kidney','Kidneys','ynm','W'],
+  ['f_lung','Lungs','ynm','W'],['f_bowel','Stomach / bowel','ynm','W'],['f_neuro','Nervous system / brain','ynm','W']]},
+ {n:3,t:'Social history and exposures',items:[
+  ['s_age','Age:','t','W'],['s_job','Current job, past jobs and hobbies:','t','W'],['s_born','Country of birth and ancestry:','t','W'],
+  ['s_abroad','Have you lived outside the UK? Where, and when?','t','W'],['s_travel','Travel in the past 10 years (where?):','t','VISTA'],
+  ['s_jobeye','Is your job harmful to your eyes? How?','t','Pautler'],
+  ['s_dog','Owned a dog','yn','W'],['s_cat','Owned a cat','yn','W'],['s_rawmeat','Eaten raw meat / uncooked sausage','yn','W'],
+  ['s_sickanim','Exposed to sick animals','yn','W'],['s_water','Drunk untreated stream, well or lake water','yn','W'],['s_dairy','Eaten unpasteurised dairy','yn','W'],
+  ['s_soil','Soil, gardening or farm exposure','yn','A'],['s_fresh','Freshwater exposure (rivers / lakes)','yn','A'],['s_smoke','Smoke cigarettes','yn','W'],
+  ['s_ivdu','Injected drugs','yn','W'],['s_prison','Ever been in prison','yn','Wheaton'],['s_pill','Take the contraceptive pill','yn','W'],
+  ['s_sti','Sexually transmitted infection, or tested for one','yn','W'],
+  ['s_alcohol','Alcoholic drinks per day:','t','W'],['s_sexhx','Anything about your sexual history relevant to infection risk:','t','W']]},
+ {n:4,t:'Medicines, allergies and operations',items:[
+  ['m_allergy','Are you allergic to any medicines? Which ones?','t','W'],
+  ['m_meds','Medicines you take now, including non-prescription ones (for example aspirin, ibuprofen, paracetamol, antihistamines, heartburn medicines):','t','W'],
+  ['m_drops','Eye drops you use now:','t','A'],['m_bone','Bone medicines — alendronate, risedronate or ibandronate?','t','CEENTA'],
+  ['m_rifab','Rifabutin, checkpoint inhibitors, BRAF/MEK inhibitors or biologic medicines?','t','A'],
+  ['m_recent','Recent antibiotics, antivirals or vaccines?','t','Wheaton'],
+  ['m_hw','Height / Usual weight / Current weight','t3','CEENTA',['Height','Usual weight','Current weight']],
+  ['m_ops','Other operations, with dates:','t','W'],['m_inj','Serious injuries or hospital admissions:','t','CEENTA'],
+  ['m_adher','Can you take medicines reliably and attend regular blood monitoring?','t','A']]},
+ {n:5,t:'Past illnesses — have you ever had any of these?',items:[
+  ['p_cancer','Cancer'],['p_diab','Diabetes'],['p_hep','Hepatitis'],['p_htn','High blood pressure'],['p_anaem','Anaemia'],['p_pneum','Pneumonia / pleurisy'],
+  ['p_tb','Tuberculosis'],['p_herpes','Herpes (cold sores)'],['p_cpox','Chickenpox'],['p_shingles','Shingles'],['p_rubella','Rubella (German measles)'],
+  ['p_measles','Measles'],['p_mumps','Mumps'],['p_chlam','Chlamydia / trachoma'],['p_syph','Syphilis'],['p_sti','Other sexually transmitted infection'],
+  ['p_leprosy','Leprosy'],['p_lepto','Leptospirosis'],['p_lyme','Lyme disease'],['p_zika','Zika',0,'A'],['p_histo','Histoplasmosis'],['p_cand','Candidiasis (thrush)'],
+  ['p_cocci','Coccidioidomycosis'],['p_sporo','Sporotrichosis'],['p_crypto','Cryptococcal infection'],['p_toxo','Toxoplasmosis'],['p_amoeba','Amoeba infection'],
+  ['p_giard','Giardiasis'],['p_toxoc','Toxocariasis'],['p_cyst','Cysticercosis'],['p_trich','Trichinosis'],['p_whip','Whipple disease'],['p_hiv','HIV / AIDS'],
+  ['p_hay','Hay fever / allergies'],['p_vasc','Vasculitis'],['p_arth','Arthritis'],['p_ra','Rheumatoid arthritis'],['p_sle','Lupus (SLE)'],['p_scl','Scleroderma'],
+  ['p_react','Reactive arthritis'],['p_colitis','Colitis'],['p_crohn','Crohn disease'],['p_uc','Ulcerative colitis'],['p_behcet','Behçet disease'],
+  ['p_sarc','Sarcoidosis'],['p_as','Ankylosing spondylitis'],['p_en','Erythema nodosum'],['p_ta','Temporal arteritis'],['p_ms','Multiple sclerosis'],
+  ['p_serp','Serpiginous choroidopathy'],['p_fuchs','Fuchs heterochromic iridocyclitis'],['p_vkh','VKH syndrome']].map(x=>[x[0],x[1],'ynm',x[3]||'W'])},
+ {n:6,t:'Review of systems — in the past 6 to 12 months',items:[
+  ['General',['r_chills','Chills'],['r_fever','Persistent or recurrent fevers'],['r_sweats','Night sweats'],['r_fatigue','Fatigue'],['r_appetite','Poor appetite'],
+   ['r_wtloss','Unexplained weight loss'],['r_sick','Feeling sick'],['r_viral','Recent cold, flu or viral illness','Wheaton']],
+  ['Nervous system',['r_head','Frequent or severe headaches'],['r_faint','Fainting'],['r_numb','Numbness or tingling'],['r_weak','Weakness or paralysis'],
+   ['r_seiz','Seizures'],['r_psych','Psychiatric conditions']],
+  ['Ears',['r_hear','Hearing loss'],['r_ring','Ringing in the ears'],['r_earinf','Frequent or severe ear infections'],['r_lobes','Painful or swollen ear lobes']],
+  ['Nose and throat',['r_mouth','Sores in the nose or mouth'],['r_nosebleed','Severe or recurrent nosebleeds'],['r_sneeze','Frequent sneezing'],['r_sinus','Sinus trouble'],
+   ['r_hoarse','Persistent hoarseness'],['r_teeth','Tooth or gum infections']],
+  ['Skin',['r_rash','Rashes'],['r_sores','Skin sores'],['r_photo','Burn easily in the sun (photosensitivity)'],['r_white','White patches of skin or hair'],
+   ['r_hair','Hair loss'],['r_tick','Tick or severe insect bites'],['r_cold','Painfully cold fingers'],['r_itch','Severe itching'],['r_tattoo','Tattoo swelling or irritation','Pautler']],
+  ['Chest and breathing',['r_colds','Severe or frequent colds'],['r_cough','Constant coughing'],['r_haemop','Coughing up blood'],['r_wheeze','Wheezing or asthma'],
+   ['r_breath','Difficulty breathing']],
+  ['Heart and blood',['r_chest','Chest pain'],['r_sob','Shortness of breath'],['r_leg','Leg swelling'],['r_bruise','Easy bruising'],['r_bleed','Easy bleeding'],
+   ['r_transf','Blood transfusions']],
+  ['Stomach and bowel',['r_swallow','Trouble swallowing'],['r_diarr','Diarrhoea'],['r_bloodst','Bloody stools'],['r_ulcer','Stomach ulcers'],['r_jaund','Jaundice / yellow skin']],
+  ['Bones and joints',['r_stiffj','Stiff joints'],['r_joints','Painful or swollen joints'],['r_stiffback','Stiff lower back'],['r_backbed','Back pain in bed or on waking'],
+   ['r_muscle','Muscle aches']],
+  ['Kidneys, bladder and genitals',['r_kidney','Kidney problems'],['r_bladder','Bladder trouble'],['r_haemat','Blood in urine'],['r_discharge','Urinary discharge'],
+   ['r_genital','Genital sores or ulcers'],['r_prost','Prostatitis'],['r_testis','Testicular pain'],['r_preg','Currently pregnant'],['r_planpreg','Planning pregnancy']]
+ ].flatMap(([g,...xs])=>xs.map((x,i)=>[x[0],x[1],'yn',x[2]||'W',i?undefined:g]))},
+ {n:7,t:'Before immune-suppressing treatment',note:'These help us plan treatment safely. Tick Maybe if you are unsure.',items:[
+  ['t_tb','Contact with tuberculosis, or treated for TB','ynm','A'],['t_hep','Tested for hepatitis','ynm','A'],['t_hiv','Tested for HIV','ynm','A'],
+  ['t_vzv','Immune to chickenpox, or vaccinated','ynm','A'],['t_live','Recent live vaccines','ynm','A'],['t_cancer','Cancer, current or past','ynm','A'],
+  ['t_hf','Heart failure','ynm','A'],['t_ms','Multiple sclerosis or demyelination','ynm','A'],['t_preg','Pregnancy or contraception plans','ynm','A'],
+  ['t_else','Anything else you think we should know?','t','A'],['t_bother','What bothers you most about your eyes or vision?','t','A'],
+  ['t_affect','How does it affect your work, driving or daily life?','t','A']]}];
+// one flat index: id -> {id, q (form wording), k (t | t3 | c | yn | ynm), s (source), o (options / parts), g (sub-heading), sec}
+const HQI={},HQL=[];
+HQS.forEach(S=>S.items.forEach(([id,q,k,s,x])=>{const it={id,q,k,s,sec:S.n};if(k==='c'||k==='t3')it.o=x;else if(x)it.g=x;
+ HQI[id]=it;HQL.push(it);}));
+HQL.filter(i=>i.sec===2).forEach((it,i,a)=>{const gi=a.findIndex(x=>x.g);if(gi>=0&&i>=gi)it.lp='Family medical problems affecting the';});
+const hqSrcTag=s=>s==='W'?'':s==='A'?'added':s;
+const hqLbl=id=>{const it=HQI[id];if(!it)return id;const q=it.q.replace(/:$/,'');return it.lp?it.lp+' '+q.toLowerCase():it.sec===2?'Family: '+q:q;};
+/* shared answers with the existing History / ROS questions (Phase 6 Yes / No / Not asked).
+   it = questionnaire items that each mean the same as (a part of) question q; full = the items together cover the whole question,
+   so all of them No means the question is No. Item Yes → question Yes; question No → every item No; question Not asked clears
+   the item Yes answers (and, when full, the No answers). Maybe stays Maybe and never sets the question. */
+const HQMAP=[
+ {q:'r0_0',it:['r_fever','r_sweats']},{q:'r0_1',it:['r_wtloss','r_appetite']},
+ {q:'r1_0',it:['r_backbed'],full:1},{q:'r1_1',it:['r_joints','r_stiffj'],full:1},{q:'r1_3',it:['r_muscle']},
+ {q:'r2_0',it:['p_en'],full:1},{q:'r2_1',it:['r_tattoo']},{q:'r2_4',it:['r_white']},{q:'r2_5',it:['r_photo','r_hair','r_cold']},
+ {q:'r3_0',it:['r_mouth'],full:1},{q:'r3_1',it:['r_genital'],full:1},{q:'r4_0',it:['r_diarr','r_bloodst'],full:1},{q:'r4_2',it:['r_jaund']},
+ {q:'r5_0',it:['r_haemat','r_kidney']},{q:'r5_1',it:['r_discharge']},{q:'r5_2',it:['r_testis']},
+ {q:'r6_0',it:['r_cough','r_breath']},{q:'r6_1',it:['r_haemop'],full:1},{q:'r7_1',it:['r_leg']},
+ {q:'r8_0',it:['r_hear','r_ring'],full:1},{q:'r8_2',it:['r_nosebleed','r_sinus']},{q:'r9_0',it:['r_numb','r_weak']},{q:'r9_2',it:['r_head','r_seiz']},
+ {q:'r11_0',it:['r_bruise','r_bleed'],full:1},{q:'r11_1',it:['r_transf']},{q:'r12_1',it:['r_tick']},{q:'r13_0',it:['r_preg','r_planpreg']},
+ {q:'h6_1',it:['p_diab','p_htn']},{q:'h6_2',it:['p_cancer','t_cancer'],full:1},{q:'h6_3',it:['p_tb','t_tb'],full:1},{q:'h6_4',it:['s_sti']},
+ {q:'h7_1',it:['s_dog'],full:1},{q:'h7_2',it:['s_cat'],full:1},{q:'h7_3',it:['s_rawmeat','s_dairy'],full:1},{q:'h7_4',it:['s_sickanim']},
+ {q:'h7_5',it:['s_water'],full:1},{q:'h7_7',it:['s_ivdu'],full:1},{q:'h7_10',it:['s_pill']},
+ {q:'h8_0',it:['f_arth','f_joints','f_ibd','f_back']},{q:'h8_1',it:['f_syph','f_tb','f_lyme'],full:1},{q:'h8_2',it:['f_sickle']},
+ {q:'h8_3',it:['f_eyeinf','f_blind']},{q:'h8_4',it:['f_cancer','f_diab','f_allergy','f_kidney','f_lung','f_skin','f_bowel','f_neuro'],full:1}];
+const HQM={};HQMAP.forEach(m=>m.it.forEach(i=>{HQM[i]=m;}));
+/* the "re-ask" checklist (Ch.2: questionnaires contain errors). t = free-text items: blank = not assessed, "no / none / nil / never" = No */
+const HQV=[{l:'TB (contact, treated or past)',it:['t_tb','p_tb']},{l:'STI / syphilis',it:['s_sti','p_syph','p_sti']},{l:'Injected drugs',it:['s_ivdu']},
+ {l:'Eye injury / trauma',it:['e_inj']},{l:'Prior episodes / past eye inflammation',it:['e_past','e_count']},
+ {l:'Pregnancy or pregnancy plans',it:['r_preg','r_planpreg','t_preg']}];
+/* cluster prompts: each part needs at least one Yes (questionnaire item, or the existing History / ROS question in hx, or a case fact fn).
+   Prompts are text only; they never change a score. */
+const hqUveitis=()=>HQS[0].items.some(([id])=>hqAnswered(id))||[...examSel].some(id=>examMeta[id]&&examMeta[id].src==='eye')||((VIS||{}).visits||[]).length>0||((window._quick||{}).n||0)>0;
+const hqScleritis=()=>{const P=p3Analyse();return Object.values(P.sc.eyes||{}).some(e=>e&&['nec','ant','post','und'].includes(e.k))
+ ||/\bscleritis\b/i.test(document.getElementById('qtext').value)||/\bscleritis\b/i.test((HQ.t.e_past||'')+' '+(HQ.t.e_prob||''));};
+const HQC=[
+ {k:'behcet',n:'Behçet disease',parts:[{l:'mouth ulcers',it:['r_mouth'],hx:['r3_0']},{l:'genital ulcers',it:['r_genital'],hx:['r3_1']},
+  {l:'skin',it:['r_rash','r_sores','p_en'],hx:['r2_0','r2_7']},{l:'joints',it:['r_joints','p_arth'],hx:['r1_1']}],
+  ask:'Ask: mouth ulcers 3 or more times in 12 months, skin reaction at needle sites (pathergy), blood clots, family ancestry. Check: occlusive retinal vasculitis, hypopyon. Consider HLA-B51 and rheumatology referral.'},
+ {k:'sarc',n:'sarcoidosis',parts:[{l:'cough',it:['r_cough'],hx:['r6_0']},{l:'erythema nodosum',it:['p_en'],hx:['r2_0']},{l:'arthritis',it:['r_joints','p_arth'],hx:['r1_1']}],
+  ask:'Ask: breathlessness, ankle swelling, dry eyes or mouth. Tests: chest X-ray (or CT chest), serum ACE and lysozyme, calcium, liver tests.'},
+ {k:'b27',n:'HLA-B27 / axial spondyloarthritis',parts:[{l:'inflammatory back pain',it:['r_backbed','r_stiffback'],hx:['r1_0']}],
+  ask:'Ask: morning stiffness over 30 minutes, better with exercise and worse with rest, buttock pain, psoriasis, bowel symptoms. Tests: HLA-B27; rheumatology referral (MRI of the sacroiliac joints).'},
+ {k:'vkh',n:'Vogt–Koyanagi–Harada disease',parts:[{l:'hearing loss / tinnitus',it:['r_hear','r_ring'],hx:['r8_0']},{l:'poliosis / vitiligo',it:['r_white'],hx:['r2_4']}],
+  ask:'Ask: headache, neck stiffness, scalp tenderness, any eye injury or surgery (sympathetic ophthalmia). Check: bilateral serous detachments and disc swelling (OCT; FFA / ICGA).'},
+ {k:'rp',n:'relapsing polychondritis',parts:[{l:'painful ear lobes',it:['r_lobes'],hx:['r8_1']},{l:'nose',it:['r_nosebleed','r_sinus'],hx:['r8_2']},{l:'scleritis',it:[],fn:()=>hqScleritis()}],
+  ask:'Ask: exactly where the ear is red and painful (true chondritis usually spares the lobe), saddle nose, hoarseness, joint pain. Tests: urine dipstick, creatinine; rheumatology referral.'},
+ {k:'gpa',n:'granulomatosis with polyangiitis (GPA)',parts:[{l:'nosebleeds / sinus',it:['r_nosebleed','r_sinus'],hx:['r8_2']},{l:'coughing up blood',it:['r_haemop'],hx:['r6_1']},{l:'blood in urine',it:['r_haemat'],hx:[]}],
+  ask:'Tests: ANCA (PR3 / MPO), urine dipstick and protein:creatinine ratio, creatinine, chest X-ray. Coughing up blood or kidney involvement: same-day medical referral.'},
+ {k:'tbly',n:'tuberculosis or lymphoma',parts:[{l:'fever / night sweats / weight loss',it:['r_fever','r_sweats','r_wtloss'],hx:['r0_0']}],
+  ask:'Ask: how long, cough, TB contact, travel, lumps. Tests: IGRA, chest X-ray, full blood count, LDH; examine the lymph nodes. Over 50 with vitritis: think of vitreoretinal lymphoma (MRI brain, vitreous biopsy).'},
+ {k:'ibd',n:'inflammatory bowel disease or reactive arthritis',parts:[{l:'diarrhoea / bloody stools',it:['r_diarr','r_bloodst'],hx:['r4_0']},{l:'arthritis',it:['r_joints','p_arth','p_react'],hx:['r1_1']}],
+  ask:'Ask: did diarrhoea or urethritis come 1–4 weeks before the eye, weight loss, mouth ulcers. Tests: HLA-B27, faecal calprotectin (GP), stool culture if acute.'},
+ {k:'sle',n:'systemic lupus erythematosus (SLE)',parts:[{l:'photosensitivity',it:['r_photo']},{l:'rash',it:['r_rash']},{l:'hair loss',it:['r_hair']}],
+  ask:'Ask: mouth ulcers, joint pain, Raynaud’s, pleurisy, miscarriages. Tests: ANA, dsDNA, C3 / C4, full blood count, urine dipstick. Check: retinal vasculitis, cotton-wool spots.'},
+ {k:'tattoo',n:'sarcoidosis (tattoo reaction with uveitis)',parts:[{l:'tattoo swelling',it:['r_tattoo']},{l:'uveitis',it:[],fn:()=>hqUveitis()}],
+  ask:'Examine the tattoo; biopsy if raised or nodular. Tests: chest X-ray (or CT chest), serum ACE and lysozyme, calcium.'}];
+const HQ0=()=>({a:{},t:{},c:{},r:{}});
+let HQ=HQ0();
+const HQW={y:'Yes',n:'No',m:'Maybe'};
+function hqAnswered(id){const it=HQI[id];if(!it)return false;
+ if(it.k==='t')return !!String(HQ.t[id]||'').trim();
+ if(it.k==='t3')return it.o.some((_,j)=>String(HQ.t[id+'_'+j]||'').trim());
+ if(it.k==='c')return (HQ.c[id]||[]).length>0;return !!HQ.a[id];}
+const hqQ=id=>flagged.has(id)?'y':denied.has(id)?'n':'';
+function hqSetQ(id,st){if(hqQ(id)===st)return;
+ flagged.delete(id);denied.delete(id);if(st==='y')flagged.add(id);else if(st==='n')denied.add(id);
+ const card=document.getElementById(id);if(card){p6SyncQ(card);card.classList.toggle('yesq',st==='y');if(st!=='y')card.classList.remove('pos');}}
+/* a questionnaire answer changed → the linked question */
+function hqToQ(id,prev){const m=HQM[id];if(!m)return;const v=m.it.map(i=>HQ.a[i]||''),anyY=v.includes('y'),allN=v.every(x=>x==='n'),q=hqQ(m.q);
+ if(anyY)hqSetQ(m.q,'y');
+ else if(m.full&&allN)hqSetQ(m.q,'n');
+ else if(q==='n'&&!allN)hqSetQ(m.q,'');
+ else if(q==='y'&&prev==='y')hqSetQ(m.q,'');}
+/* the History / ROS question changed → its questionnaire items */
+function hqFromQ(qid){if(_restoring)return;const st=hqQ(qid);HQMAP.filter(m=>m.q===qid).forEach(m=>{
+ if(st==='n')m.it.forEach(i=>{HQ.a[i]='n';});
+ else if(st==='y'){if(m.it.length===1&&m.full)HQ.a[m.it[0]]='y';else if(m.full&&m.it.every(i=>HQ.a[i]==='n'))m.it.forEach(i=>{delete HQ.a[i];});}
+ else m.it.forEach(i=>{if(HQ.a[i]==='y'||(m.full&&HQ.a[i]==='n'))delete HQ.a[i];});});
+ hqRefresh();}
+/* after a load: make the two places agree (old cases: questions answered before Phase 7 fill the linked items; nothing new is invented) */
+function hqReconcile(){HQMAP.forEach(m=>{const v=m.it.map(i=>HQ.a[i]||'');
+ if(v.includes('y')&&hqQ(m.q)!=='y')hqSetQ(m.q,'y');
+ const st=hqQ(m.q);
+ if(st==='n')m.it.forEach(i=>{HQ.a[i]='n';});
+ else if(st==='y'&&m.it.length===1&&m.full)HQ.a[m.it[0]]='y';
+ else if(st===''&&m.full&&m.it.every(i=>HQ.a[i]==='n'))hqSetQ(m.q,'n');});}
+function hqSet(id,v){const it=HQI[id];if(!it||!(it.k==='yn'||it.k==='ynm'))return;if(v==='m'&&it.k!=='ynm')return;
+ const prev=HQ.a[id]||'';if(v)HQ.a[id]=v;else delete HQ.a[id];hqToQ(id,prev);hqRefresh();recompute();}
+/* answer of one verify row: worst-first, so a single Yes is enough to clear the flag */
+function hqVerify(){return HQV.map(V=>{const parts=V.it.map(id=>{const it=HQI[id];
+  if(it.k==='t'){const t=String(HQ.t[id]||'').trim();return {id,l:hqLbl(id),st:!t?'':/^(no|none|nil|never|n\/a|not applicable)\b/i.test(t)?'n':'y',txt:t};}
+  return {id,l:hqLbl(id),st:HQ.a[id]||''};});
+ const any=s=>parts.some(p=>p.st===s),st=any('y')?'y':any('m')?'m':parts.every(p=>p.st==='n')?'n':any('n')?'np':'';
+ return {l:V.l,parts,st,flag:st===''||st==='n'||st==='np',first:V.it[0]};});}
+function hqPartSt(P){if((P.it||[]).some(i=>HQ.a[i]==='y')||(P.hx||[]).some(q=>flagged.has(q))||(P.fn&&P.fn()))return 'y';
+ return (P.it||[]).some(i=>HQ.a[i]==='m')?'m':'';}
+function hqClusters(){const out=[];HQC.forEach(C=>{const st=C.parts.map(hqPartSt);if(st.includes(''))return;
+ const weak=st.includes('m'),maybes=C.parts.filter((P,i)=>st[i]==='m').flatMap(P=>P.it.filter(i=>HQ.a[i]==='m').map(hqLbl));
+ const first=C.parts.flatMap(P=>P.it).find(i=>HQ.a[i]==='y'||HQ.a[i]==='m')||C.parts.flatMap(P=>P.it)[0];
+ out.push({k:C.k,n:C.n,weak,maybes,first,why:C.parts.map(P=>P.l).join(' + '),ask:C.ask});});return out;}
+function hqClusterText(c){return c.weak?'Possible pattern, Maybes to confirm: '+c.n+' — '+c.maybes.join(', ')
+ :'Consider '+c.n+' ('+c.why+'). '+c.ask;}
+function hqFollow(){const G=[];HQS.forEach(S=>{const L=[];S.items.forEach(([id])=>{const v=HQ.a[id];if(v!=='y'&&v!=='m')return;
+  const r=S.n===2&&v==='y'&&String(HQ.r[id]||'').trim();L.push({id,v,t:hqLbl(id)+' — '+HQW[v]+(r?' ('+r+')':'')});});
+ if(L.length)G.push({n:S.n,t:S.t,L});});return G;}
+function hqTicks(){return HQL.filter(it=>it.k==='c'&&(HQ.c[it.id]||[]).length).map(it=>it.q.replace(/ — tick all that apply$/,'')+': '+HQ.c[it.id].join(', '));}
+function hqUsed(){return HQL.some(it=>hqAnswered(it.id))||Object.values(HQ.r).some(x=>String(x||'').trim());}
+const hqE=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+function hqItemHTML(it){const tag=hqSrcTag(it.s),m=HQM[it.id];
+ const tags=(tag?`<span class="hqsrc" title="Source: ${tag==='added'?'clinic addition':tag+' (merged online form)'}">${tag}</span>`:'')
+  +(m?`<span class="hqlink" title="Shares its answer with: ${hqE(String(qText[m.q]||'').replace(/<[^>]+>/g,''))}">↔ ${m.q[0]==='h'?'History':'ROS'}</span>`:'');
+ let h=`<div class="hqi" id="hq-${it.id}" data-id="${it.id}"><div class="hqq">${hqE(it.q)}${tags}</div>`;
+ if(it.k==='t')h+=`<input class="hqt" type="text" maxlength="300" data-id="${it.id}" aria-label="${hqE(it.q)}" autocomplete="off">`;
+ else if(it.k==='t3')h+=`<div class="hqt3">${it.o.map((p,j)=>`<label><span>${p}</span><input class="hqt" type="text" maxlength="30" data-id="${it.id}_${j}" aria-label="${p}" autocomplete="off"></label>`).join('')}</div>`;
+ else if(it.k==='c')h+=`<div class="hqchips">${it.o.map(o=>`<button type="button" class="hqc" data-id="${it.id}" data-o="${hqE(o)}" aria-pressed="false">${o}</button>`).join('')}</div>`;
+ else{h+=`<div class="hqseg" role="group" aria-label="Answer">`+(it.k==='ynm'?['y','n','m','']:['y','n','']).map(v=>`<button type="button" class="hqb${v?' hq'+v:' hqna'}" data-id="${it.id}" data-v="${v}" aria-pressed="false">${v?HQW[v]:'Not assessed'}</button>`).join('')+`</div>`;
+  if(it.sec===2)h+=`<input class="hqrel" type="text" maxlength="60" data-id="${it.id}" placeholder="Which relative (optional)" aria-label="Which relative" autocomplete="off">`;}
+ return h+'</div>';}
+function hqRender(){const box=document.getElementById('hqgroups');if(!box)return;
+ box.innerHTML=HQS.map(S=>{let h=`<details class="hqg" data-s="${S.n}"><summary><span class="hqgt">${S.n}. ${S.t}</span><span class="hqcnt"></span></summary><div class="hqgb">`;
+  if(S.note)h+=`<div class="sysnote">${S.note}</div>`;
+  S.items.forEach(([id])=>{const it=HQI[id];if(it.g)h+=`<div class="hqsub">${it.g}</div>`;h+=hqItemHTML(it);});
+  return h+'</div></details>';}).join('');
+ hqRefresh(true);}
+/* refresh states, counts and the top boxes without rebuilding inputs (keeps focus while typing) */
+function hqRefresh(fill){const root=document.getElementById('hq');if(!root)return;
+ root.querySelectorAll('.hqb').forEach(b=>{const on=(HQ.a[b.dataset.id]||'')===b.dataset.v;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);});
+ root.querySelectorAll('.hqc').forEach(b=>{const on=(HQ.c[b.dataset.id]||[]).includes(b.dataset.o);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);});
+ root.querySelectorAll('.hqi').forEach(d=>{const v=HQ.a[d.dataset.id];d.classList.toggle('hqy',v==='y');d.classList.toggle('hqm',v==='m');
+  const r=d.querySelector('.hqrel');if(r)r.style.display=v==='y'?'':'none';});
+ if(fill){root.querySelectorAll('.hqt').forEach(i=>{i.value=HQ.t[i.dataset.id]||'';});root.querySelectorAll('.hqrel').forEach(i=>{i.value=HQ.r[i.dataset.id]||'';});}
+ root.querySelectorAll('.hqg').forEach(g=>{const S=HQS[g.dataset.s-1],ids=S.items.map(x=>x[0]),ans=ids.filter(hqAnswered).length,
+  y=ids.filter(i=>HQ.a[i]==='y').length,m=ids.filter(i=>HQ.a[i]==='m').length;
+  g.querySelector('.hqcnt').textContent=ans+'/'+ids.length+' answered'+(y?' · '+y+' Yes':'')+(m?' · '+m+' Maybe':'');});
+ const top=document.getElementById('hqtop');if(!top)return;
+ const F=hqFollow(),C=hqClusters(),V=hqVerify(),nf=V.filter(v=>v.flag).length;let h='';
+ if(C.length)h+=`<div class="hqbox hqcl"><div class="hqh">Patterns to consider <span class="hqsm">(prompts only; scores unchanged)</span></div>`+C.map(c=>`<button type="button" class="hqgo${c.weak?' weak':''}" data-go="${c.first}">${hqE(hqClusterText(c))}</button>`).join('')+'</div>';
+ h+=`<div class="hqbox"><div class="hqh">Follow up verbally</div>`+(F.length?F.map(G=>`<div class="hqfs">${G.n}. ${G.t}</div>`+G.L.map(x=>`<button type="button" class="hqgo hqf ${x.v==='m'?'weak':''}" data-go="${x.id}">${hqE(x.t)}</button>`).join('')).join('')
+  :'<div class="hqsm">Nothing yet: every Yes and Maybe answer appears here.</div>')+'</div>';
+ h+=`<details class="hqbox hqver"><summary class="hqh">Re-ask: questionnaires contain errors <span class="hqsm">(${nf} to re-ask)</span></summary>`+V.map(v=>`<button type="button" class="hqgo hqv${v.flag?' flag':''}" data-go="${v.first}"><b>${v.l}</b>: ${v.parts.map(p=>hqE(p.l)+' — '+(p.txt!==undefined?(p.txt?'“'+hqE(p.txt.slice(0,60))+'”':'not answered'):(p.st?HQW[p.st]:'not assessed'))).join(' · ')}${v.flag?' <span class="hqflag">⚑ re-ask</span>':''}</button>`).join('')+'</details>';
+ const wasOpen=top.querySelector('.hqver')&&top.querySelector('.hqver').open;top.innerHTML=h;if(wasOpen)top.querySelector('.hqver').open=true;}
+function hqGo(id){const el=document.getElementById('hq-'+id);if(!el)return;goTab('hx');const g=el.closest('details');if(g)g.open=true;
+ el.scrollIntoView({block:'center'});el.classList.add('hqflash');setTimeout(()=>el.classList.remove('hqflash'),1500);}
+function hqPlain(){return JSON.parse(JSON.stringify(HQ));}
+function hqSanitize(x){const o=HQ0();if(!x||typeof x!=='object')return o;
+ Object.entries(x.a||{}).forEach(([k,v])=>{const it=HQI[k];if(it&&(it.k==='yn'&&['y','n'].includes(v)||it.k==='ynm'&&['y','n','m'].includes(v)))o.a[k]=v;});
+ Object.entries(x.t||{}).forEach(([k,v])=>{if(hqTextKey(k)&&typeof v==='string'&&v)o.t[k]=v.slice(0,300);});
+ Object.entries(x.c||{}).forEach(([k,v])=>{const it=HQI[k];if(it&&it.k==='c'&&Array.isArray(v)){const l=it.o.filter(z=>v.includes(z));if(l.length)o.c[k]=l;}});
+ Object.entries(x.r||{}).forEach(([k,v])=>{if(HQI[k]&&HQI[k].sec===2&&typeof v==='string'&&v)o.r[k]=v.slice(0,60);});return o;}
+function hqTextKey(k){const it=HQI[k];if(it)return it.k==='t';const m=/^(.+)_(\d)$/.exec(k);return !!(m&&HQI[m[1]]&&HQI[m[1]].k==='t3'&&+m[2]<HQI[m[1]].o.length);}
+/* strict import check (files without hq still import: everything Not assessed) */
+function hqValidate(wk){const x=wk.hq;if(x===undefined)return '';const W='History questionnaire: ';
+ if(!x||typeof x!=='object'||Array.isArray(x))return W+'not a valid record.';
+ const unk=Object.keys(x).find(k=>!['a','t','c','r'].includes(k));if(unk)return W+'unknown entry "'+unk+'".';
+ const obj=v=>v===undefined||(v&&typeof v==='object'&&!Array.isArray(v));if(!['a','t','c','r'].every(k=>obj(x[k])))return W+'not a valid record.';
+ for(const [k,v] of Object.entries(x.a||{})){const it=HQI[k];if(!it||!(it.k==='yn'||it.k==='ynm'))return W+'unknown question "'+String(k).slice(0,40)+'".';
+  if(!(it.k==='ynm'?['y','n','m']:['y','n']).includes(v))return W+'“'+it.q+'” has an answer that is not one of the options.';}
+ for(const [k,v] of Object.entries(x.t||{})){if(!hqTextKey(k))return W+'unknown text question "'+String(k).slice(0,40)+'".';if(typeof v!=='string'||v.length>300)return W+'text answer too long or not text.';}
+ for(const [k,v] of Object.entries(x.c||{})){const it=HQI[k];if(!it||it.k!=='c')return W+'unknown tick list "'+String(k).slice(0,40)+'".';
+  if(!Array.isArray(v)||v.some(o=>!it.o.includes(o))||new Set(v).size!==v.length)return W+'“'+it.q+'” is not a valid list.';}
+ for(const [k,v] of Object.entries(x.r||{})){if(!HQI[k]||HQI[k].sec!==2)return W+'unknown relative entry "'+String(k).slice(0,40)+'".';if(typeof v!=='string'||v.length>60)return W+'relative entry too long.';}
+ const yes=new Set(Array.isArray(wk.yes)?wk.yes:[]),no=new Set(Array.isArray(wk.no)?wk.no:[]);
+ for(const m of HQMAP){const v=m.it.map(i=>(x.a||{})[i]);
+  if(v.includes('y')&&no.has(m.q))return W+'“'+hqLbl(m.it[v.indexOf('y')])+'” is Yes but the linked History / ROS question is No.';
+  if(m.full&&m.it.length===1&&v[0]==='n'&&yes.has(m.q))return W+'“'+hqLbl(m.it[0])+'” is No but the linked History / ROS question is Yes.';}
+ return '';}
+function hqReset(){HQ=HQ0();document.querySelectorAll('#hqgroups details').forEach(d=>{d.open=false;});hqRender();}
+function hqLoad(x){HQ=hqSanitize(x);hqReconcile();hqRender();}
+/* Summary section and the clinic-letter line */
+function hqSummaryLines(){if(!hqUsed())return [];const L=['','HISTORY QUESTIONNAIRE:'];
+ const F=hqFollow(),Y=F.map(G=>({t:G.t,n:G.n,L:G.L.filter(x=>x.v==='y')})).filter(G=>G.L.length),M=F.map(G=>({t:G.t,n:G.n,L:G.L.filter(x=>x.v==='m')})).filter(G=>G.L.length);
+ L.push('  Follow up verbally — positives (Yes):');if(Y.length)Y.forEach(G=>L.push('    '+G.n+'. '+G.t+': '+G.L.map(x=>x.t.replace(/ — Yes/,'')).join('; ')));else L.push('    none');
+ const T=hqTicks();if(T.length){L.push('  Ticked:');T.forEach(t=>L.push('    '+t));}
+ L.push('  Follow up verbally — Maybes:');if(M.length)M.forEach(G=>L.push('    '+G.n+'. '+G.t+': '+G.L.map(x=>x.t.replace(/ — Maybe/,'')).join('; ')));else L.push('    none');
+ const V=hqVerify().filter(v=>v.flag);L.push('  Critical items to re-ask (No or not assessed):');
+ if(V.length)V.forEach(v=>L.push('    '+v.l+': '+(v.st===''?'not assessed':v.st==='n'?'No':'No / partly not assessed')));else L.push('    none');
+ const C=hqClusters();if(C.length){L.push('  Patterns to consider (prompts only; scores unchanged):');C.forEach(c=>L.push('    • '+hqClusterText(c)));}
+ return L;}
+function hqLetterLine(){const ids=HQL.filter(it=>HQ.a[it.id]==='y'&&!(HQM[it.id]&&flagged.has(HQM[it.id].q))).map(it=>hqLbl(it.id));
+ return ids.length?'Questionnaire positives: '+ids.join('; '):'';}
+(function hqInit(){const v=document.getElementById('v-hx');if(!v)return;const s=document.createElement('section');s.id='hq';s.className='hqwrap';
+ s.innerHTML='<h2 class="sys">History questionnaire</h2><div class="hqanon">Anonymised: do not type names, dates of birth or hospital numbers.</div>'
+  +'<div class="sysnote">The patient form, item by item. Blank stays Not assessed and never counts as absent; Maybe goes on the follow-up list. Items marked ↔ share one answer with the History or Review of systems question below.</div>'
+  +'<div id="hqtop"></div><div id="hqgroups"></div>';
+ v.insertBefore(s,v.firstChild);hqRender();
+ s.addEventListener('click',e=>{const b=e.target.closest('.hqb,.hqc,.hqgo');if(!b)return;
+  if(b.classList.contains('hqb')){const id=b.dataset.id,v=b.dataset.v;hqSet(id,(HQ.a[id]||'')===v&&v?'':v);}
+  else if(b.classList.contains('hqc')){const id=b.dataset.id,o=b.dataset.o,l=(HQ.c[id]||[]).slice(),i=l.indexOf(o);i>=0?l.splice(i,1):l.push(o);
+   const it=HQI[id];if(l.length)HQ.c[id]=it.o.filter(z=>l.includes(z));else delete HQ.c[id];hqRefresh();}
+  else hqGo(b.dataset.go);});
+ s.addEventListener('input',e=>{const i=e.target;if(i.classList.contains('hqt')){const v=i.value.slice(0,300);if(v)HQ.t[i.dataset.id]=v;else delete HQ.t[i.dataset.id];hqRefresh();}
+  else if(i.classList.contains('hqrel')){if(i.value)HQ.r[i.dataset.id]=i.value.slice(0,60);else delete HQ.r[i.dataset.id];hqRefresh();}});
+ window._hqReady=true;})();
 /* ---- autosave: an unfinished workup survives a reload, a closed tab or the tablet going to sleep.
    Saved on this device only (no names or numbers that identify anyone are ever entered). ---- */
 const SAVE_KEY='uveitis-workup:v1';
@@ -5730,8 +6057,8 @@ function snapshot(){const g=s=>[...document.querySelectorAll(s)];
   txp:{d:Object.keys(TXP.d),start:TXP.start,bloods:TXP.bloods},plan:planPlain(),ack:[...alertAck],
   clr:Object.fromEntries(Object.keys(CLR0).filter(k=>JSON.stringify(CLR[k])!==JSON.stringify(CLR0[k])).map(k=>[k,CLR[k]])),
   calc:JSON.parse(JSON.stringify(CALC)),vis:visPlain(),out:outPlain(),
-  pbf:Object.keys(PB.flags).filter(k=>PB.flags[k]),q:document.getElementById('qtext').value};}
-function snapEmpty(s){return !(s.yes.length||s.no.length||s.chips.length||(s.abs||[]).length||s.pbf.length||s.q.trim()||Object.keys(s.num).length||Object.keys(s.sel).length||Object.keys(s.pb).length||Object.keys(s.sun||{}).length||(s.crit||[]).length||(s.txp&&((s.txp.d||[]).length||s.txp.start||s.txp.bloods))||(s.plan&&!planEmpty(s.plan))||Object.keys(s.clr||{}).length||(s.calc&&(Object.keys(s.calc.v||{}).length||Object.keys(s.calc.first||{}).length||(s.calc.rows||[]).length))||(s.vis&&((s.vis.visits||[]).length||String(s.vis.label||'').trim()))||Object.keys(s.out||{}).length);}
+  pbf:Object.keys(PB.flags).filter(k=>PB.flags[k]),q:document.getElementById('qtext').value,hq:hqPlain()};}
+function snapEmpty(s){return !(s.yes.length||s.no.length||s.chips.length||(s.abs||[]).length||s.pbf.length||s.q.trim()||Object.keys(s.num).length||Object.keys(s.sel).length||Object.keys(s.pb).length||Object.keys(s.sun||{}).length||(s.crit||[]).length||(s.txp&&((s.txp.d||[]).length||s.txp.start||s.txp.bloods))||(s.plan&&!planEmpty(s.plan))||Object.keys(s.clr||{}).length||(s.calc&&(Object.keys(s.calc.v||{}).length||Object.keys(s.calc.first||{}).length||(s.calc.rows||[]).length))||(s.vis&&((s.vis.visits||[]).length||String(s.vis.label||'').trim()))||Object.keys(s.out||{}).length||(s.hq&&['a','t','c','r'].some(k=>Object.keys(s.hq[k]||{}).length)));}
 function applySaved(s){_restoring=true;
  try{
   const fire=(el,ev)=>el.dispatchEvent(new Event(ev,{bubbles:true}));
@@ -5757,6 +6084,7 @@ function applySaved(s){_restoring=true;
   if(s.vis){const r=visValidate({app:'uveitis-workup',kind:'case',version:1,visits:s.vis});if(r.vis)visLoad(r.vis);}
   alertAck.clear();(s.ack||[]).forEach(k=>alertAck.add(k));
   OUT=outSanitize(s.out);OWORK={};OBASE={};   // Phase 5: saved output drafts belong to this case
+  hqLoad(s.hq);recompute();   // Phase 7: questionnaire answers (old cases: everything Not assessed, linked items follow their History / ROS answers)
   if(s.tab)goTab(s.tab);
  }catch(e){}
  _restoring=false;renderAlerts();buildSummary();}
