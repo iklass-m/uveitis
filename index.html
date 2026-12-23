@@ -6171,9 +6171,30 @@ function caseRenderList(){const box=document.getElementById('clist');if(!box)ret
  root.addEventListener('input',e=>{if(e.target.id==='cname')caseRename(e.target.value,false);else if(e.target.id==='csearch')caseRenderList();});
  root.addEventListener('change',e=>{const t=e.target;if(t.id==='cname')caseRename(t.value,true);else if(t.id==='csort')caseRenderList();else if(t.id==='cfile'){visImportFile(t.files[0],'cimp');t.value='';}});
  document.querySelector('.tab[data-v="cases"]').addEventListener('click',()=>{saveNow();caseRenderList();});
- // the same app open in a second window would overwrite: say so
- window.addEventListener('storage',e=>{if(e.key===CASES_KEY||(CIDX.cur&&e.key===CASE_PFX+CIDX.cur))
-  resBar('This app is also open in another window, and cases were changed there. Reload this window before going on, so nothing is overwritten.',[['Reload',()=>location.reload(),'go']]);});
+ // the same app open in a second window would overwrite: say so. A page that is closing or reloading also saves on its way out,
+ // so first ask whether another window is really there; only a live one answers.
+ const warn=()=>resBar('This app is also open in another window, and cases were changed there. Reload this window before going on, so nothing is overwritten.',[['Reload',()=>location.reload(),'go']]);
+ const ME=Math.random().toString(36).slice(2),bc=('BroadcastChannel' in window)?new BroadcastChannel('uveitis-workup'):null;
+ let leaving=false,touched=false,askT=0,late={};
+ window.addEventListener('pagehide',()=>{leaving=true;});window.addEventListener('pageshow',()=>{leaving=false;});
+ ['pointerdown','keydown','input','change'].forEach(ev=>document.addEventListener(ev,e=>{if(e.isTrusted)touched=true;},true));
+ if(bc)bc.onmessage=e=>{const m=e.data||{};if(m.from===ME)return;
+  if(m.ask&&!leaving)bc.postMessage({from:ME,to:m.from});
+  else if(m.to===ME&&askT){clearTimeout(askT);askT=0;late={};warn();}};
+ // what the closing page saved last, compared with what this window has (times and the open tab do not matter)
+ const core=j=>{try{const s=JSON.parse(j);delete s.t;delete s.tab;return JSON.stringify(s);}catch(e){return '';}};
+ const idxCore=j=>{try{const x=JSON.parse(j);return JSON.stringify([x.cur,x.list.map(c=>[c.id,c.name])]);}catch(e){return '';}};
+ function settle(){askT=0;const L=late;late={};const ck=CASE_PFX+CIDX.cur;
+  const differs=(ck in L&&core(L[ck])!==core(JSON.stringify(snapshot())))||(CASES_KEY in L&&idxCore(L[CASES_KEY])!==idxCore(JSON.stringify(CIDX)));
+  if(!differs)return;
+  let recent=false;try{recent=Date.now()-(+sessionStorage.getItem('uv-late')||0)<10000;sessionStorage.setItem('uv-late',Date.now());}catch(e){recent=true;}
+  if(touched||recent){warn();return;}
+  // nothing typed here yet: keep the closing page's last save and open that
+  try{Object.entries(L).forEach(([k,v])=>localStorage.setItem(k,v));}catch(e){warn();return;}
+  _caseBusy=true;location.reload();}
+ window.addEventListener('storage',e=>{if(!(e.key===CASES_KEY||(CIDX.cur&&e.key===CASE_PFX+CIDX.cur)))return;
+  if(!bc||e.newValue===null){warn();return;}
+  late[e.key]=e.newValue;clearTimeout(askT);askT=setTimeout(settle,700);bc.postMessage({from:ME,ask:1});});
 })();
 /* start-up: reopen the last open case. First run of this version: the old single autosaved case becomes the first case. */
 (function(){let idx=null;try{idx=JSON.parse(localStorage.getItem(CASES_KEY)||'null');}catch(e){}

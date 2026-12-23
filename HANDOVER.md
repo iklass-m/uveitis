@@ -43,6 +43,7 @@ node tests/phase5.js                                   # Phase 5 clinic outputs 
 node tests/nav.js                                      # go-down button + swipe between tabs at 375/800 (touch via CDP) and 1280 (mouse), expect "ALL PASS"
 node tests/phase6.js                                   # Phase 6 absent vs not assessed (docs/phase6-absent-vs-not-assessed.md): acceptance tests 1–11, import checks, widths 375/800/1280, expect "ALL PASS"
 node tests/phase7.js                                   # Phase 7 history questionnaire (docs/phase7-history-questionnaire.md): form parity parsed from the spec, states per case, follow-up + re-ask, 10 cluster prompts (no score change), shared answers, export/import, Summary, widths 375/800/1280, expect "ALL PASS"
+node tests/windows.js                                  # "open in another window" warning: only for a real second window, never after a reload, nothing typed is lost; expect "ALL PASS"
 ```
 Playwright and Chromium are preinstalled in Claude cloud sessions. Also check `document.documentElement.scrollWidth` equals the viewport at 375 px on any new tab.
 
